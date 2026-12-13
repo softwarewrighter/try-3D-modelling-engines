@@ -362,6 +362,7 @@ scripts/build.sh            # build the site in out/ (not committed)
 scripts/publish.py --check  # what publishing would change
 scripts/publish.py          # copy what changed to www/, then commit www/
 scripts/publish-pages.sh    # after committing: www/ to the gh-pages branch (the live site)
+scripts/check-live.sh       # then: wait until Pages serves it, run the anim checks live
 ```
 
 The live site is https://softwarewrighter.github.io/try-forma/: GitHub
@@ -370,6 +371,10 @@ replaces with `www/` (one commit, no history, plus `.nojekyll`), as the
 X_eTaL repositories publish theirs. It refuses a work tree with
 uncommitted changes, or a `www/` that lags the build, so the live site is
 always `www/` of a commit of `main`.
+`scripts/check-live.sh` then waits until the live site serves those
+files byte for byte (pages, scripts and data; `--all` for every file) and
+runs the anim.html browser checks on the live page. The footer's
+`data-sha` says which commit the pages were built from.
 
 A site folder holds the pages, the built files under `files/`, copies of the
 sources the pages link to (`models/`, `xtl/`), and anim.html's script,
