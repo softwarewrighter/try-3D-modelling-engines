@@ -1,8 +1,9 @@
 number = 24
 slug = "check-live"
-status = "in-progress"
+status = "completed"
 description = "scripts/check-live.sh, like X_eTaL-manifolds' (the user said go on next-step ..."
 role = "production"
 context_files = []
 created_at = "2026-12-12T18:54:45"
-commits = []
+completed_at = "2026-12-12T18:59:59"
+commits = ["91ee36c7f6ff4e1a0b75916f5389131ad2b40943"]

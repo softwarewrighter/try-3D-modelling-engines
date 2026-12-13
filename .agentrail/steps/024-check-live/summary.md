@@ -1,0 +1,1 @@
+scripts/check-live.sh: waits until the live site serves www/ byte-equal (default: html/js/json/xtln; --all every file; CHECK_LIVE_TRIES), then runs the anim browser checks on the live anim.html. Passed live (24 files, all anim checks); fails as expected on a stale page. publish-pages.sh points to it; README and CLAUDE.md document it. Gate passed.
