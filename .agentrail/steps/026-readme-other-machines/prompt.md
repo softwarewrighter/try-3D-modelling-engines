@@ -1,0 +1,1 @@
+The user (2026-12-15): after verifying the renamed repo, update the README so it can be pulled on other systems (blogging, videos): clone URL try-sculta, viewing www/ with no build, moving an old try-forma clone to the new name, and what a build needs (sibling layout, pinned commits, Sculta, xetal, wasm-bindgen). Check the instructions in a fresh clone. Gate, commit, push.

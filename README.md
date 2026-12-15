@@ -54,6 +54,57 @@ models/xetal/<name>.xtl --xetal run--> models/gen/<name>.sculta --sculta eval --
 
 [<img src="docs/images/live-xetal.png" width="720" alt="The live X_eTaL models page: a contents list of the model groups, group tabs, and the ring card with its X_eTaL program beside Sculta's four-view render">](https://softwarewrighter.github.io/try-sculta/xetal.html)
 
+## On another machine
+
+To show the demos (a blog post, a video, a talk), clone and serve: the built
+site is committed in `www/`, so nothing needs building.
+
+```bash
+git clone https://github.com/softwarewrighter/try-sculta.git
+cd try-sculta
+cargo install basic-http-server             # once
+basic-http-server -a 0.0.0.0:8765 www       # http://127.0.0.1:8765/
+```
+
+The renders (PNG), blueprints (SVG) and models (GLB) are in `www/files/`.
+
+A clone made when this repo was try-forma only needs its new address
+(GitHub redirects the old one, so this is tidiness) and a pull. Pages moved
+without a redirect: links to softwarewrighter.github.io/try-forma must change.
+
+```bash
+git remote set-url origin https://github.com/softwarewrighter/try-sculta.git   # or git@github.com:softwarewrighter/try-sculta.git
+git pull
+```
+
+To rebuild the models too, clone the sibling repositories beside this one,
+at the commits the models were made with, and Sculta two levels up:
+
+```bash
+# in the directory that holds try-sculta/
+for r in X_eTaL X_eTaL-libraries X_eTaL-extensions X_eTaL-tensors; do
+  git clone https://github.com/softwarewrighter/$r.git
+done
+git -C X_eTaL checkout ce7c608c
+git -C X_eTaL-libraries checkout "$(cat try-sculta/LIBRARIES_COMMIT)"
+git -C X_eTaL-extensions checkout "$(cat try-sculta/EXTENSIONS_COMMIT)"
+git -C X_eTaL-tensors checkout "$(cat try-sculta/TENSORS_COMMIT)"
+(cd X_eTaL && just install)                 # xetal, into ~/.local/bin (put it on PATH)
+git clone https://github.com/wrong-nebula/sculta.git ../wrong-nebula/sculta
+(cd ../wrong-nebula/sculta && cargo build --release)
+cargo install wasm-bindgen-cli --version 0.2.130   # the version in live/Cargo.lock
+cd try-sculta && scripts/build.sh           # builds out/
+```
+
+This needs Rust (rustup), `just`, Python 3 and git. Without the Sculta
+checkout the build uses `npx -y sculta-3d`, which needs Node. The gate
+(`scripts/check.sh`) also needs Node and Chrome; see [Check](#check).
+
+Serve `out/` there, but do not run `scripts/publish.py` unless
+X_eTaL-graphics' host (`../X_eTaL-graphics/host/target/release/xetal-xg`) is
+built too: without it the build skips the six `*.gx*.png` pictures, and
+publishing would remove them from `www/`.
+
 ## Models
 
 | Model | Script | Preview |
