@@ -1,8 +1,9 @@
 number = 25
 slug = "sculta-rename"
-status = "in-progress"
+status = "completed"
 description = "Forma is now Sculta (wrong-nebula/sculta; binary sculta, Sculta-Pipe, *.scult..."
 role = "production"
 context_files = []
 created_at = "2026-12-15T13:34:48"
-commits = []
+completed_at = "2026-12-15T13:44:41"
+commits = ["fd9efc54d4b85bd6ded8e3846a2143e6c3e441e5"]
