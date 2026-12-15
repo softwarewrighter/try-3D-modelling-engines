@@ -6,8 +6,8 @@
 ## node's ball grows with its degree (g:o_utDegree), and each member is
 ## colored by how many members it is from the corner the load path
 ## starts at (breadth-first levels, g:l_evels).
-## Run: XETAL_PATH=xtl:<X_eTaL-libraries' libs/*/src> xetal run models/xetal/space_frame.xtl models/gen/space_frame.forma
-"f:" u_se< "Forma"
+## Run: XETAL_PATH=xtl:<X_eTaL-libraries' libs/*/src> xetal run models/xetal/space_frame.xtl models/gen/space_frame.sculta
+"f:" u_se< "Sculta"
 "g:" u_se< "Graphs"
 
 ### The nodes

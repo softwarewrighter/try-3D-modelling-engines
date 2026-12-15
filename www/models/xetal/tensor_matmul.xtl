@@ -5,8 +5,8 @@
 ## blocks by their row, B's by their column, each block of C by the two
 ## mixed. One output is pulled forward with the row and the column it
 ## sums over the shared axis: C 1 4 is A's row 1 times B's column 4.
-## Run: XETAL_PATH=xtl:<X_eTaL-tensors' libs/*/src> xetal run models/xetal/tensor_matmul.xtl models/gen/tensor_matmul.forma
-"f:" u_se< "Forma"
+## Run: XETAL_PATH=xtl:<X_eTaL-tensors' libs/*/src> xetal run models/xetal/tensor_matmul.xtl models/gen/tensor_matmul.sculta
+"f:" u_se< "Sculta"
 "bk:" u_se< "Blocks"
 "tn:" u_se< "Tensor"
 "cn:" u_se< "Contract"

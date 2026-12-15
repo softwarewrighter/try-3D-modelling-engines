@@ -1,9 +1,9 @@
-## robot_arm_rig posed in X_eTaL-graphics: Forma's GLB loaded whole as a
+## robot_arm_rig posed in X_eTaL-graphics: Sculta's GLB loaded whole as a
 ## node tree (gx:g_ltf!, ask T3), each joint's node posed by a row
 ## (gx:p_ose!) that this program works out from the rig's joint table
 ## with xtl/Kinematics.xtl, as anim.html poses it in Three.js. Two
-## pictures: the pose models/robot_arm.forma is built in, to compare
-## with Forma's own render, and another keyframe of models/anim/arm_poses.xtl.
+## pictures: the pose models/robot_arm.sculta is built in, to compare
+## with Sculta's own render, and another keyframe of models/anim/arm_poses.xtl.
 ## Run (scripts/gx-bridge.sh does), with xtl/ on XETAL_PATH:
 ##   xetal-xg robot_arm_rig.xtl GLB FIRST.png SECOND.png
 "gx:" u_se< "Graphics"
@@ -19,7 +19,7 @@ _ := p_rint! "backend " c_at backend
 arm := gx:g_ltf! glb
 rest := gx:r_est! arm
 
-## Forma's frame (z up, millimetres) to the GLB's (y up, metres): x y z
+## Sculta's frame (z up, millimetres) to the GLB's (y up, metres): x y z
 ## becomes x z -y, times glbScale.
 h:g_lb := { v -> (1 s_elect v) c_at (3 s_elect v) c_at n_eg 2 s_elect v }
 
@@ -50,7 +50,7 @@ h:p_ose := { angles ->
   ((r_ange big) + hit * (big + at) - r_ange big) s_elect rest c_at_1 turned
 }
 
-## Two keyframes of models/anim/arm_poses.xtl: the pose robot_arm.forma
+## Two keyframes of models/anim/arm_poses.xtl: the pose robot_arm.sculta
 ## is built in, and the arm turned to its left and leaning back over its
 ## base, the gripper rolled over.
 built := 30.0 55.0 -75.0 -45.0 20.0

@@ -8,7 +8,7 @@
 ## takes from its ground function). The goblin walks east, turns about,
 ## walks back west and turns again, and loops.
 ## Run: XETAL_PATH=xtl xetal run models/anim/goblin_patrol.xtl models/gen/goblin_patrol.anim.json
-"f:" u_se< "Forma"
+"f:" u_se< "Sculta"
 "r:" u_se< "Rig"
 "k:" u_se< "Kinematics"
 "g:" d_ata< "../gen/goblin_rig.joints.xtln"

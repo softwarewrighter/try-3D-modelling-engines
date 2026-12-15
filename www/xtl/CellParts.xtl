@@ -1,4 +1,4 @@
-## CellParts.xtl -- the assembly cell's parts library as Forma parts.
+## CellParts.xtl -- the assembly cell's parts library as Sculta parts.
 ## The cell (../X_eTaL-extensions/extensions/cell, read, never changed)
 ## describes each part kind in parts/KIND.toml: a body (a box, a
 ## cylinder along x, y or z, or TO-92's cylinder cut flat), its pins (a
@@ -8,17 +8,17 @@
 ## marks: a resistor's color bands, a diode's band, a DIP's notch, a
 ## capacitor's stripe, an LED's dome and rim, a battery snap's studs.
 ## The same here, read with Toml.xtl, in the colors CellModels.xtl
-## gives each kind (cm:parts), drawn with Forma.xtl. Millimeters; the
+## gives each kind (cm:parts), drawn with Sculta.xtl. Millimeters; the
 ## body's center is the origin, z up, the leads down.
 ## Import: "cp:" u_se< "CellParts" (XETAL_PATH: xtl, and the cell's
 ## lib/ and the blender extension's lib/ for CellModels.xtl and Bpy.xtl)
 
 "tm:" u_se< "Toml"
-"f:" u_se< "Forma"
+"f:" u_se< "Sculta"
 "cm:" u_se< "CellModels"
 
 ## cp:cell: the cell extension, from this repository's root (the
-## working directory of xetal-to-forma.sh).
+## working directory of xetal-to-sculta.sh).
 l:cell := "../X_eTaL-extensions/extensions/cell/"
 
 ## cp:kinds: every part kind, boxed, in the order CellModels.xtl lists
@@ -112,7 +112,7 @@ l:f_ield := { (line, k) z ->
 
 ## cp:s_rgb rgb: a linear color (as CellModels.xtl's are: Blender
 ## takes a material's base color as linear, and its glTF keeps it) as
-## sRGB (as Forma takes a color, converting it to linear for glTF), so
+## sRGB (as Sculta takes a color, converting it to linear for glTF), so
 ## both write the same color.
 ## >> "cp:" u_se< "CellParts"
 ## >> cp:s_rgb 0.93 0.45 0.1 0.0
@@ -166,9 +166,9 @@ l:k_it := { (ls, len) z ->
 ## CellModels.xtl draws the resistor (cm:b_ands 10000).
 l:bands := cm:b_ands 10000
 
-### Forma
+### Sculta
 
-# a number as text, Forma.xtl's way
+# a number as text, Sculta.xtl's way
 h:n := { x -> f:n_um x }
 # a cylinder of radius r and length len along axis a ("x", "y" or "z")
 h:c_yl := { (r, len, a) z ->
@@ -178,7 +178,7 @@ h:c_yl := { (r, len, a) z ->
 # a shape moved to at, its operations on one line (an add's argument)
 h:a_t := { shape at -> (f:a_t at) f:w_ith shape }
 
-## cp:b_ody text: a kind's body as a Forma shape at the origin: a box,
+## cp:b_ody text: a kind's body as a Sculta shape at the origin: a box,
 ## a cylinder along its axis, or TO-92's, cut flat toward -y.
 ## >> "cp:" u_se< "CellParts"
 ## >> cp:b_ody cp:t_oml "dip8"
@@ -209,8 +209,8 @@ l:s_ize := { t ->
   d c_at d c_at len
 }
 
-## cp:l_eadShape text: a kind's leads as one Forma shape, a tube along
-## each (8 sides would do; Forma's tube has 12).
+## cp:l_eadShape text: a kind's leads as one Sculta shape, a tube along
+## each (8 sides would do; Sculta's tube has 12).
 ## >> "cp:" u_se< "CellParts"
 ## >> cp:l_eadShape cp:t_oml "to92"
 ## tube([(-1.27, 0, -2.4), (-1.27, 0, -15.1)], r=0.225)
@@ -218,7 +218,7 @@ l:s_ize := { t ->
 ##   | add(tube([(1.27, 0, -2.4), (1.27, 0, -15.1)], r=0.225))
 l:l_eadShape := { t -> (l:l_eads t) h:t_ubes l:t_hick t }
 
-# leads (boxed point lists) and their diameters as one Forma shape
+# leads (boxed point lists) and their diameters as one Sculta shape
 h:t_ubes := { ls ds ->
   t_ube := { k ->
     v := d_isclose k s_elect ls
@@ -326,12 +326,12 @@ h:b_andMarks := { (r, bands) z ->
   'b_and m_ap r_ange 4
 }
 
-## (kind, id, place, group) cp:p_art 0: a part of a kind as Forma
+## (kind, id, place, group) cp:p_art 0: a part of a kind as Sculta
 ## parts, boxed texts: ID_body, ID_leads and a part a mark, each moved
 ## by place (operations: f:r_ot, f:m_ove), in a group (a path, "" for
 ## none), colored as CellModels.xtl colors the kind.
 ## >> "cp:" u_se< "CellParts"
-## >> "f:" u_se< "Forma"
+## >> "f:" u_se< "Sculta"
 ## >> t_ally ("led-5mm", "D1", f:m_ove 10 0 0, "") cp:p_art 0
 ## 3
 l:p_art := { (kind, id, place, group) z ->

@@ -4,8 +4,8 @@
 ## the first back, as two slabs of 3 by 4. Its shape, rank, size (from
 ## tn:d_escribe's numbers) and row-major strides (Layout's ly:s_trides)
 ## stand above it, and an arrow an axis, each in its color, says how long.
-## Run: XETAL_PATH=xtl:<X_eTaL-tensors' libs/*/src> xetal run models/xetal/tensor_rank3.xtl models/gen/tensor_rank3.forma
-"f:" u_se< "Forma"
+## Run: XETAL_PATH=xtl:<X_eTaL-tensors' libs/*/src> xetal run models/xetal/tensor_rank3.xtl models/gen/tensor_rank3.sculta
+"f:" u_se< "Sculta"
 "bk:" u_se< "Blocks"
 "tn:" u_se< "Tensor"
 "ly:" u_se< "Layout"

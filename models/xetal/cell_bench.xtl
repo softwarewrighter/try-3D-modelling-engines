@@ -1,4 +1,4 @@
-## The assembly cell's bench, built with Forma from the numbers its
+## The assembly cell's bench, built with Sculta from the numbers its
 ## Blender models are built from (xtl/Bench.xtl reads the calls
 ## CellModels.xtl writes for Blender): the arm at its home pose, the
 ## tool rack beside it with the eight tools hanging in their slots, the
@@ -6,8 +6,8 @@
 ## parts trays, the first holding the 555 LED blinker's kit in the
 ## pockets circuits/blinker.toml gives each part (xtl/CellParts.xtl).
 ## Where everything stands is the cell's layout, rust/src/layout.rs.
-## Run: scripts/xetal-to-forma.sh
-"f:" u_se< "Forma"
+## Run: scripts/xetal-to-sculta.sh
+"f:" u_se< "Sculta"
 "tm:" u_se< "Toml"
 "cp:" u_se< "CellParts"
 "cm:" u_se< "CellModels"
@@ -27,7 +27,7 @@ beside := 0.0 280.0 100.0
 yaw := (p_i @) * (6 s_elect armBase) / 180.0
 rackPose := ((f_irst armBase) + ((f_irst beside) * c_os yaw) - (2 s_elect beside) * s_in yaw) c_at ((2 s_elect armBase) + ((f_irst beside) * s_in yaw) + (2 s_elect beside) * c_os yaw) c_at ((3 s_elect armBase) + 3 s_elect beside) c_at 3 d_rop armBase
 
-## A pose as Forma operations: the turn (roll pitch yaw, about the
+## A pose as Sculta operations: the turn (roll pitch yaw, about the
 ## origin), then the move.
 h:p_ose := { v -> (f:r_ot 3 d_rop v) c_at f:m_ove 3 t_ake v }
 

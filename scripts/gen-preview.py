@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Generate the preview pages into a site directory (default out/).
 
-index.html: every hand-written model in models/*.forma, with its Forma-Pipe
+index.html: every hand-written model in models/*.sculta, with its Sculta-Pipe
 source and build command. xetal.html: every X_eTaL-controlled model,
-models/xetal/<name>.xtl, with the X_eTaL program, the Forma-Pipe it generated
-(models/gen/<name>.forma) and the commands. On both, each card shows the
+models/xetal/<name>.xtl, with the X_eTaL program, the Sculta-Pipe it generated
+(models/gen/<name>.sculta) and the commands. On both, each card shows the
 results: the 4-view render, the SVG blueprint and an interactive 3D view of the
 .glb, with links to every file. anim.html: the rigs animated in Three.js by
 kinematics computed in X_eTaL (its script is web/anim.js). The pages link to
@@ -13,7 +13,7 @@ each other.
 X_eTaL sources (.xtl, .xtln) are shown as X_eTaL renders them (decorated, by
 `xetal render --html`, syntax-colored), not as typed: a link to one opens a
 collapsed view of it in the page (the server sends such files as downloads),
-which links the file as typed. Links to Forma-Pipe sources open the card's
+which links the file as typed. Links to Sculta-Pipe sources open the card's
 own source the same way.
 
 A site directory holds the pages, the built files under files/ (GLB, PNG,
@@ -25,6 +25,7 @@ Usage: gen-preview.py [SITE_DIR]
 """
 import datetime
 import html
+import os
 import pathlib
 import re
 import socket
@@ -32,7 +33,7 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-MODELS = sorted((ROOT / "models").glob("*.forma"))
+MODELS = sorted((ROOT / "models").glob("*.sculta"))
 XETAL_MODELS = sorted((ROOT / "models" / "xetal").glob("*.xtl"))
 
 # Tabs on each page: (id, label, model names in display order).
@@ -103,18 +104,18 @@ def xetal_path(src: str) -> str:
     return (path + (":" + EXT_PATH if uses_extensions(src) else "")
             + (":" + TEN_PATH if any(n in TEN_LIBS for n in imports(src)) else ""))
 
-XETAL_CMD = ("XETAL_PATH=xtl xetal run models/xetal/{n}.xtl models/gen/{n}.forma\n"
-             "forma eval --strict --critique --scene \\\n"
+XETAL_CMD = ("XETAL_PATH=xtl xetal run models/xetal/{n}.xtl models/gen/{n}.sculta\n"
+             "sculta eval --strict --critique --scene \\\n"
              "  --out out/files/{n}.glb --render out/files/{n}.png --draw out/files/{n}.svg \\\n"
-             "  models/gen/{n}.forma")
+             "  models/gen/{n}.sculta")
 
-CMD = ("forma eval --strict --critique --scene \\\n"
+CMD = ("sculta eval --strict --critique --scene \\\n"
        "  --out out/files/{n}.glb --render out/files/{n}.png --draw out/files/{n}.svg \\\n"
-       "  models/{n}.forma")
+       "  models/{n}.sculta")
 
 
 def title_of(src: str, name: str) -> str:
-    """The first comment line: `# ...` in Forma, `## ...` in X_eTaL."""
+    """The first comment line: `# ...` in Sculta, `## ...` in X_eTaL."""
     first = src.splitlines()[0] if src else ""
     return first.lstrip("# ").strip() if first.startswith("#") else name
 
@@ -267,6 +268,13 @@ def pinned(name: str):
     return f.read_text().strip() if f.exists() else None
 
 
+def sculta_checkout() -> pathlib.Path:
+    """The Sculta checkout the build used: SCULTA's (a binary in its target/), else the sibling."""
+    if os.environ.get("SCULTA"):
+        return pathlib.Path(os.environ["SCULTA"]).resolve().parent
+    return ROOT / "../../wrong-nebula/sculta"
+
+
 def footer(extra: str = "") -> str:
     """The pages' footer, as the X_eTaL repositories' live pages have it: copyright,
     license, the repository, the commits the site was built from, and the build
@@ -275,15 +283,15 @@ def footer(extra: str = "") -> str:
     compares pages, so a page is republished only when its content changes."""
     sep = '<span class="sep">&middot;</span>'
     sha = head(ROOT) or "0000000"
-    deps = [("Forma", "https://github.com/wrong-nebula/forma", head(ROOT / "../../wrong-nebula/forma")),
+    deps = [("Sculta", "https://github.com/wrong-nebula/sculta", head(sculta_checkout())),
             ("X_eTaL", f"{GITHUB}/X_eTaL", head(ROOT / "../X_eTaL")),
             ("X_eTaL-libraries", f"{GITHUB}/X_eTaL-libraries", pinned("LIBRARIES_COMMIT")),
             ("X_eTaL-extensions", f"{GITHUB}/X_eTaL-extensions", pinned("EXTENSIONS_COMMIT")),
             ("X_eTaL-tensors", f"{GITHUB}/X_eTaL-tensors", pinned("TENSORS_COMMIT")),
             ("X_eTaL-graphics", f"{GITHUB}/X_eTaL-graphics", head(ROOT / "../X_eTaL-graphics"))]
     items = ["<span>Copyright (c) 2026 Michael A Wright</span>",
-             '<span><a href="https://github.com/softwarewrighter/try-forma/blob/main/LICENSE">MIT License</a></span>',
-             f'<a href="{GITHUB}/try-forma">GitHub</a>']
+             '<span><a href="https://github.com/softwarewrighter/try-sculta/blob/main/LICENSE">MIT License</a></span>',
+             f'<a href="{GITHUB}/try-sculta">GitHub</a>']
     items += [f'<span>{name} <a href="{url}/commit/{c}">{c[:7]}</a></span>' for name, url, c in deps if c]
     if extra:
         items.append(f"<span>{extra}</span>")
@@ -297,19 +305,19 @@ def footer(extra: str = "") -> str:
 GX = {
     "castle_plains": ("gx/castle_plains.xtl",
                       "Drawn by X_eTaL-graphics (wgpu, offscreen) from X_eTaL: the castle as one lit "
-                      "mesh (gx:m_esh!, Forma's GLB as arrays) and its 144 trees as one tree mesh "
+                      "mesh (gx:m_esh!, Sculta's GLB as arrays) and its 144 trees as one tree mesh "
                       "(plains_tree) at 144 instance rows in one draw (gx:i_nstances!)."),
     "neon_city": ("gx/neon_city.xtl",
-                  "Drawn by X_eTaL-graphics (wgpu, offscreen) from X_eTaL, in fog: Forma's GLB as "
+                  "Drawn by X_eTaL-graphics (wgpu, offscreen) from X_eTaL, in fog: Sculta's GLB as "
                   "parts (tools/glb-to-gx.mjs --parts), its neon, screens, lamps and beacons glowing "
                   "(gx:g_low!, from the GLB's emissive colors) and its 244 cars and fliers as six "
                   "sets of full transforms (gx:t_ransforms!), each vehicle turned its own way. "
                   "The renderer's light is fixed, so the city is not at night."),
     "robot_arm_rig": ("gx/robot_arm_rig.xtl",
-                      "Drawn by X_eTaL-graphics (wgpu, offscreen) from X_eTaL: Forma's GLB loaded "
+                      "Drawn by X_eTaL-graphics (wgpu, offscreen) from X_eTaL: Sculta's GLB loaded "
                       "whole as a node tree (gx:g_ltf!) and posed by rows (gx:p_ose!) that the "
                       "program works out from the joint table with xtl/Kinematics.xtl, as anim.html "
-                      "poses it in Three.js: the pose robot_arm.forma is built in, and another "
+                      "poses it in Three.js: the pose robot_arm.sculta is built in, and another "
                       "keyframe of arm_poses.xtl seen from the side."),
 }
 
@@ -362,7 +370,7 @@ def results_links(n: str, srcs: Sources) -> str:
 
 
 def card(path: pathlib.Path, gid: str) -> str:
-    """A hand-written Forma model: its source and command beside the results."""
+    """A hand-written Sculta model: its source and command beside the results."""
     n = path.stem
     src = path.read_text()
     desc = html.escape(title_of(src, n))
@@ -374,7 +382,7 @@ def card(path: pathlib.Path, gid: str) -> str:
     <h2>{n}</h2>
     <p>{desc}</p>
     <nav>
-      <a href="#{n}-input" class="src" data-src="{n}-input" data-tab="input">{n}.forma</a>
+      <a href="#{n}-input" class="src" data-src="{n}-input" data-tab="input">{n}.sculta</a>
       {links}
     </nav>{srcs.panels()}
   </header>
@@ -390,11 +398,11 @@ def card(path: pathlib.Path, gid: str) -> str:
 
 
 def xetal_card(path: pathlib.Path, gid: str) -> str:
-    """An X_eTaL-controlled model: the program, the Forma-Pipe it generated
+    """An X_eTaL-controlled model: the program, the Sculta-Pipe it generated
     and the commands (code tabs), beside the results."""
     n = path.stem
     src = path.read_text()
-    gen_path = ROOT / "models" / "gen" / f"{n}.forma"
+    gen_path = ROOT / "models" / "gen" / f"{n}.sculta"
     gen = gen_path.read_text() if gen_path.exists() else "(not generated yet: run scripts/build.sh)"
     desc = html.escape(xetal_summary(src, n))
     srcs = Sources(n)
@@ -403,9 +411,9 @@ def xetal_card(path: pathlib.Path, gid: str) -> str:
         cmd = cmd.replace("XETAL_PATH=xtl ", f'XETAL_PATH="{xetal_path(src)}" \\\n  ', 1)
     # The data files a program reads (models/data/), as source views.
     data = "".join(f"\n      {srcs.link(d)}" for d in sorted(set(re.findall(r'"(models/data/[^"]+)"', src))))
-    # The libraries of xtl/ it imports (but Forma.xtl, which every one does).
+    # The libraries of xtl/ it imports (but Sculta.xtl, which every one does).
     libs = "".join(f"\n      {srcs.link(f'xtl/{m}.xtl')}" for m in imports(src)
-                   if m != "Forma" and (ROOT / "xtl" / f"{m}.xtl").exists())
+                   if m != "Sculta" and (ROOT / "xtl" / f"{m}.xtl").exists())
     links = results_links(n, srcs) + data + libs
     results = views(n, srcs)
     return f"""
@@ -415,7 +423,7 @@ def xetal_card(path: pathlib.Path, gid: str) -> str:
     <p>{desc}</p>
     <nav>
       <a href="#{n}-program" class="src" data-src="{n}-program" data-tab="xetal">{n}.xtl</a>
-      <a href="#{n}-forma" class="src" data-src="{n}-forma" data-tab="forma">{n}.forma</a>
+      <a href="#{n}-sculta" class="src" data-src="{n}-sculta" data-tab="sculta">{n}.sculta</a>
       {links}
     </nav>{srcs.panels()}
   </header>
@@ -423,13 +431,13 @@ def xetal_card(path: pathlib.Path, gid: str) -> str:
     <div class="code">
       <div class="ctabs" role="tablist">
         <button class="on" data-code="xetal">X_eTaL program</button>
-        <button data-code="forma">Generated Forma-Pipe</button>
+        <button data-code="sculta">Generated Sculta-Pipe</button>
         <button data-code="cmd">Commands</button>
       </div>
       <pre data-codepane="xetal" id="{n}-program" class="xtl"><code>{rendered(f"models/xetal/{n}.xtl")}</code></pre>
-      <pre data-codepane="forma" id="{n}-forma" hidden><code>{html.escape(gen)}</code></pre>
+      <pre data-codepane="sculta" id="{n}-sculta" hidden><code>{html.escape(gen)}</code></pre>
       <pre data-codepane="cmd" class="cmd" hidden><code>{html.escape(cmd)}</code></pre>
-      <p class="note">{gen.count(chr(10))} lines of Forma-Pipe from {src.count(chr(10))} lines of X_eTaL.</p>
+      <p class="note">{gen.count(chr(10))} lines of Sculta-Pipe from {src.count(chr(10))} lines of X_eTaL.</p>
     </div>{results}
   </div>
 </section>"""
@@ -559,7 +567,7 @@ PAGE = """<!DOCTYPE html>
   }}), {{ rootMargin: "-20% 0px -70% 0px" }});
   cards.forEach(c => io.observe(c));
 
-  // Code tabs (X_eTaL page): program, generated Forma-Pipe, commands.
+  // Code tabs (X_eTaL page): program, generated Sculta-Pipe, commands.
   document.querySelectorAll(".code").forEach(code => {{
     code.querySelectorAll(".ctabs button").forEach(btn => {{
       btn.addEventListener("click", () => {{
@@ -597,17 +605,17 @@ PAGE = """<!DOCTYPE html>
 
 PAGES = [
     # (file, title, heading, lead, models, groups, card builder)
-    ("index.html", "try-forma: Forma models", "try-forma: Forma models",
-     'Models written by hand in Forma-Pipe and built with '
-     '<a href="https://github.com/wrong-nebula/forma">Forma</a>, a pure-Rust headless 3D '
+    ("index.html", "try-sculta: Sculta models", "try-sculta: Sculta models",
+     'Models written by hand in Sculta-Pipe and built with '
+     '<a href="https://github.com/wrong-nebula/sculta">Sculta</a>, a pure-Rust headless 3D '
      'modeling engine. Each card shows the input, the command that built it, and the '
      'results: a 4-view studio render, a dimensioned SVG blueprint and the glTF model '
      '(open the 3D tab to turn it).',
      MODELS, GROUPS, card),
-    ("xetal.html", "try-forma: X_eTaL models", "try-forma: X_eTaL models",
+    ("xetal.html", "try-sculta: X_eTaL models", "try-sculta: X_eTaL models",
      'Models computed by <a href="https://github.com/softwarewrighter/X_eTaL">X_eTaL</a> '
-     'programs: each program imports {{xtl/Forma.xtl}} and writes '
-     'a Forma-Pipe script, which Forma builds. Each card shows the program, the script it '
+     'programs: each program imports {{xtl/Sculta.xtl}} and writes '
+     'a Sculta-Pipe script, which Sculta builds. Each card shows the program, the script it '
      'generated and the commands, beside the results.',
      XETAL_MODELS, XETAL_GROUPS, xetal_card),
 ]
@@ -619,7 +627,7 @@ ANIMATIONS = ["arm", "goblin"]
 
 def switcher(here: str) -> str:
     links = []
-    for f, label, models in (("index.html", "Forma models", MODELS),
+    for f, label, models in (("index.html", "Sculta models", MODELS),
                              ("xetal.html", "X_eTaL models", XETAL_MODELS),
                              ("anim.html", "Animation", ANIMATIONS)):
         cls = ' class="here"' if f == here else ""
@@ -632,7 +640,7 @@ ANIM_PAGE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>try-forma: animation</title>
+<title>try-sculta: animation</title>
 <link rel="icon" href="data:,">
 <style>
   :root {{
@@ -681,7 +689,7 @@ ANIM_PAGE = """<!doctype html>
 <body>
 <main>
   <nav class="pages">{switcher}</nav>
-  <h1>try-forma: animation</h1>
+  <h1>try-sculta: animation</h1>
   <p class="lead">The rigs from the X_eTaL page, moved by kinematics written in X_eTaL
   ({lead_kinematics}). The motions are baked ahead of
   time by X_eTaL programs into per-frame tracks; the goblin's head and arm also answer
@@ -692,7 +700,7 @@ ANIM_PAGE = """<!doctype html>
     <header>
       <h2>Robot arm: a sequence of poses</h2>
       <p>Five keyframes of joint angles, eased from one to the next, played on the arm's
-      rig. The second keyframe is the pose <a href="index.html#robot_arm">robot_arm.forma</a>
+      rig. The second keyframe is the pose <a href="index.html#robot_arm">robot_arm.sculta</a>
       is built in; at it the page compares where Three.js puts each joint with where
       X_eTaL's forward kinematics puts it.</p>
       <nav>{arm_poses}

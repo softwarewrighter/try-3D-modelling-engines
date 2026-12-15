@@ -1,4 +1,4 @@
-## Rig: joint tables for models that move (a library on Forma.xtl).
+## Rig: joint tables for models that move (a library on Sculta.xtl).
 ## Import it with an alias of your choice: "r:" u_se< "Rig". A rig-ready
 ## model builds every part at its rest pose, in model coordinates (z up),
 ## and puts each in the glTF group of the joint that carries it
@@ -14,7 +14,7 @@
 ## its group (a - rest) degrees about the axis through the pivot, after its
 ## parent's turn.
 ## Names with l: are exported; names with h: are private to this file.
-"f:" u_se< "Forma"
+"f:" u_se< "Sculta"
 
 ### JSON
 
@@ -58,7 +58,7 @@ l:j_oint := { (name, group, parent, pp, pivot, axis, limits, rest, parts) ->
 }
 
 ## (model, units, scale, group, parts, joints) r:t_able: the joint table,
-## JSON text. scale is the GLB's meters per model unit (Forma writes
+## JSON text. scale is the GLB's meters per model unit (Sculta writes
 ## meters: 0.001 for a model in mm, 1 for one in m); group is the root
 ## group (the model's name, say) and parts the parts on it that no joint
 ## carries; joints are r:j_oint texts, boxed.
@@ -82,18 +82,18 @@ l:t_able := { (model, units, scale, group, parts, joints) ->
   head c_at frame c_at root c_at "  \"joints\": [\n    " c_at rows c_at "\n  ]\n}\n"
 }
 
-## The path of the joint table for a model written to path p (".forma"
+## The path of the joint table for a model written to path p (".sculta"
 ## becomes ".joints.json").
 ## >> "r:" u_se< "Rig"
-## >> r:t_ablePath "models/gen/arm.forma"
+## >> r:t_ablePath "models/gen/arm.sculta"
 ## models/gen/arm.joints.json
-l:t_ablePath := { p -> ((n_eg 6) d_rop p) c_at ".joints.json" }
+l:t_ablePath := { p -> ((n_eg 7) d_rop p) c_at ".joints.json" }
 
 ## The path of the joint table in X_eTaL notation (".joints.xtln").
 ## >> "r:" u_se< "Rig"
-## >> r:d_ataPath "models/gen/arm.forma"
+## >> r:d_ataPath "models/gen/arm.sculta"
 ## models/gen/arm.joints.xtln
-l:d_ataPath := { p -> ((n_eg 6) d_rop p) c_at ".joints.xtln" }
+l:d_ataPath := { p -> ((n_eg 7) d_rop p) c_at ".joints.xtln" }
 
 ### Rigs as arrays
 

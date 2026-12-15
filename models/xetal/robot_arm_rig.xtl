@@ -1,4 +1,4 @@
-## The 5-DOF robot arm (models/robot_arm.forma), ready to animate: each
+## The 5-DOF robot arm (models/robot_arm.sculta), ready to animate: each
 ## link is its own part, built at the rest pose (upper arm up, forearm and
 ## gripper forward), in the glTF group of the joint that carries it, the
 ## groups nested waist / shoulder / elbow / wrist_pitch / wrist_roll. A
@@ -6,8 +6,8 @@
 ## joint's pivot, axis, limits and rest angle, so a player turns a link by
 ## rotating its group about the pivot; the same table in X_eTaL notation
 ## (robot_arm_rig.joints.xtln) feeds xtl/Kinematics.xtl. Units mm.
-## Run: XETAL_PATH=xtl xetal run models/xetal/robot_arm_rig.xtl models/gen/robot_arm_rig.forma
-"f:" u_se< "Forma"
+## Run: XETAL_PATH=xtl xetal run models/xetal/robot_arm_rig.xtl models/gen/robot_arm_rig.sculta
+"f:" u_se< "Sculta"
 "r:" u_se< "Rig"
 
 ### Dimensions and the rest pose

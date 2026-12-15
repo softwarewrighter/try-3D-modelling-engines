@@ -48,7 +48,7 @@ function __wbg_get_imports() {
     };
     return {
         __proto__: null,
-        "./try_forma_live_bg.js": import0,
+        "./try_sculta_live_bg.js": import0,
     };
 }
 
@@ -221,7 +221,7 @@ async function __wbg_init_once(module_or_path) {
     }
 
     if (module_or_path === undefined) {
-        module_or_path = new URL('try_forma_live_bg.wasm', import.meta.url);
+        module_or_path = new URL('try_sculta_live_bg.wasm', import.meta.url);
     }
     const imports = __wbg_get_imports();
 

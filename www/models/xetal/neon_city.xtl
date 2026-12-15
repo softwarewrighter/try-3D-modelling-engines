@@ -1,19 +1,19 @@
 ## The neon city of X_eTaL-extensions (blender/demos/NeonCity.xtl), built
-## by Forma instead of Blender: an avenue between two walls of towers, 240
+## by Sculta instead of Blender: an avenue between two walls of towers, 240
 ## lots each worked out from a hash of its number and the seed (nc:l_ots),
 ## the towers' tiers and spires, the machines, aerials and beacons on the
 ## roofs, neon bands, screens, the street with its lamps, bridges and the
 ## gate of the great screen, signs, and the cars and fliers where the
 ## film has them halfway through. The same seed is the same city: nc:seed
 ## (7) unless a second argument gives another (xetal run neon_city.xtl
-## out.forma 11).
+## out.sculta 11).
 ## Light-giving things (neon, screens, lamps, beacons, headlights) are
 ## emissive. Left out: the facades' lit windows, the puddles' mirrors,
 ## the lamps' light, the haze and the steam (Cycles' shaders and
 ## volumes), and the camera's flight.
 ## Title: The neon city from a seed
 
-"f:" u_se< "Forma"
+"f:" u_se< "Sculta"
 "nc:" u_se< "NeonCity"
 "ct:" u_se< "City"
 
@@ -52,7 +52,7 @@ strips := 2 7 r_eshape 0.0 -28.0 13.7 24.0 0.3 0.12 0.0  0.0 97.0 17.2 24.0 0.3 
 pylons := 2 7 r_eshape -31.0 252.0 36.0 6.0 6.0 72.0 0.0  31.0 252.0 36.0 6.0 6.0 72.0 0.0
 great := 1 7 r_eshape 0.0 251.0 44.0 56.0 0.5 31.5 0.0
 # the ground: the city's footprint and a margin (Blender's is 1400 m
-# square, a horizon for the flying camera; Forma's views frame it all)
+# square, a horizon for the flying camera; Sculta's views frame it all)
 ground := 1 7 r_eshape 0.0 0.0 -0.5 300.0 560.0 1.0 0.0
 
 # The materials: Cycles.xtl's colors (h:s_kins in NeonCity.xtl). A

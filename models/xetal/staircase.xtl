@@ -2,8 +2,8 @@
 ## outer end of each step and a handrail sweeping over them. Every step's
 ## angle and height come from one index vector, so the number of steps,
 ## the turn and the rise are three numbers.
-## Run: XETAL_PATH=xtl xetal run models/xetal/staircase.xtl models/gen/staircase.forma
-"f:" u_se< "Forma"
+## Run: XETAL_PATH=xtl xetal run models/xetal/staircase.xtl models/gen/staircase.sculta
+"f:" u_se< "Sculta"
 
 n := 18
 turn := 360.0

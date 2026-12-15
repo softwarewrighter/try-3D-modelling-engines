@@ -4,8 +4,8 @@
 ## leads formed through the board, on a two-layer board laid out here
 ## (traces along x on the top, along y on the bottom, vias at the
 ## turns), checked to join each net in one piece and no two nets.
-## Run: scripts/xetal-to-forma.sh
-"f:" u_se< "Forma"
+## Run: scripts/xetal-to-sculta.sh
+"f:" u_se< "Sculta"
 "bd:" u_se< "Board"
 
 parts := f:j_oined '{ b -> "\n" c_at (d_isclose b) c_at "\n" } m_ap ("", "cell_pcb", "", 0.0) bd:b_oard 0

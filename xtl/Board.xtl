@@ -12,7 +12,7 @@
 ## Import: "bd:" u_se< "Board" (on XETAL_PATH: xtl, the X_eTaL-libraries
 ## (Graphs), the cell's lib/ and the blender extension's lib/)
 
-"f:" u_se< "Forma"
+"f:" u_se< "Sculta"
 "tm:" u_se< "Toml"
 "cp:" u_se< "CellParts"
 "g:" u_se< "Graphs"
@@ -26,7 +26,7 @@ h:p_artKey := { (key, k) z -> key tm:t_ext ("[[part]]", k) tm:t_able l:circuit }
 ## bd:ids, bd:kinds: each part's id and kind, boxed, in the circuit's
 ## order.
 ## >> "bd:" u_se< "Board"
-## >> "f:" u_se< "Forma"
+## >> "f:" u_se< "Sculta"
 ## >> f:j_oined '{ b -> (d_isclose b) c_at " " } m_ap bd:ids
 ## U1 R1 R2 R3 C1 C2 D1 BT1
 l:ids := '{ k -> ("id", k) h:p_artKey 0 } m_ap r_ange "[[part]]" tm:c_ount l:circuit
@@ -189,9 +189,9 @@ h:d_istinct := { p ->
 ## >> bd:checked
 ## 7
 l:checked := h:d_istinct (h:s_traight l:steps) + 'h:o_ne e_ach r_ange "[[net]]" tm:c_ount l:circuit
-### Forma
+### Sculta
 
-# a row of points (x y a row) at a height, as Forma's at= list
+# a row of points (x y a row) at a height, as Sculta's at= list
 h:a_ll := { (xy, z) z0 ->
   n := f_irst s_hape xy
   f:a_tAll (3 c_at n) r_eshape (r_avel o_\ xy) c_at n r_eshape z
@@ -208,13 +208,13 @@ h:t_op := { s ->
 }
 
 ## (place, group, held, lift) bd:b_oard 0: the populated board as
-## Forma parts, boxed texts: the board (FR-4, its holes), the copper on
+## Sculta parts, boxed texts: the board (FR-4, its holes), the copper on
 ## its top and its bottom, the vias, the solder under each pin, and
-## every part (in group/ID); each moved by place (Forma operations), in
+## every part (in group/ID); each moved by place (Sculta operations), in
 ## group. The part whose id is held is not down yet: lift mm above its
 ## place (held "" for none).
 ## >> "bd:" u_se< "Board"
-## >> "f:" u_se< "Forma"
+## >> "f:" u_se< "Sculta"
 ## >> t_ally ("", "pcb", "", 0.0) bd:b_oard 0
 ## 38
 l:b_oard := { (place, group, held, lift) z ->

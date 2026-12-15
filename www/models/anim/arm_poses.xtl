@@ -2,11 +2,11 @@
 ## eased from one to the next, a row of angles a frame, for anim.html to
 ## play on robot_arm_rig (it turns each joint's group about its pivot,
 ## which is the forward kinematics the rig defines). The second keyframe
-## is the pose models/robot_arm.forma is built in. As a check for the
+## is the pose models/robot_arm.sculta is built in. As a check for the
 ## player, X_eTaL's own forward kinematics (xtl/Kinematics.xtl) gives each
 ## joint's pivot in that pose, in model units: the page must agree.
 ## Run: XETAL_PATH=xtl xetal run models/anim/arm_poses.xtl models/gen/arm_poses.anim.json
-"f:" u_se< "Forma"
+"f:" u_se< "Sculta"
 "r:" u_se< "Rig"
 "k:" u_se< "Kinematics"
 "a:" d_ata< "../gen/robot_arm_rig.joints.xtln"

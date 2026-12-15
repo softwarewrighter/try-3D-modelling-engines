@@ -1,18 +1,18 @@
 # The bridge to X_eTaL-graphics
 
-How Forma's output maps onto X_eTaL-graphics (`../X_eTaL-graphics`, read at
+How Sculta's output maps onto X_eTaL-graphics (`../X_eTaL-graphics`, read at
 3d2787a, 2026-12-09; never changed from here), what works today and what
 does not. The asks that follow from it are in
 [xetal-graphics-asks.md](xetal-graphics-asks.md).
 
 ## The two sides
 
-**Forma** writes a GLB per model:
+**Sculta** writes a GLB per model:
 
-- metres, y up (Forma's model (x, y, z) is glTF's (x, z, -y));
+- metres, y up (Sculta's model (x, y, z) is glTF's (x, z, -y));
 - one node a named part (`keep`, `outer_tower_3`, `leaves`);
 - POSITION and NORMAL, no texture coordinates;
-- a material per part, its base color as a linear factor (Forma converts
+- a material per part, its base color as a linear factor (Sculta converts
   the sRGB color it was given), metallic and roughness, and alpha for a
   translucent one (castle_coast's sea);
 - a mesh reused by moving it: the castles' tower roofs are one mesh drawn by
@@ -32,10 +32,10 @@ the graphics package linked in):
 | `thing gx:g_low! r g b` | light a mesh, grid or set gives off (glTF's emissive), after the lighting and before the fog; a set's times each row's color |
 | `(set c_at first) gx:r_ows! rows` | rows rewritten in place, so a frame sends only what moved |
 | `gx:c_amera! @`, `camera gx:e_ye! x y z yaw pitch`, `gx:f_og!` | a first-person eye (70 degrees, 0.05 to 1000 m) |
-| `gx:t_arget! w h`, `(target c_at camera) gx:r_ender! items`, `target gx:s_ave! path` | offscreen drawing to a PNG (an sRGB target: vertex colors are linear, as Forma's) |
+| `gx:t_arget! w h`, `(target c_at camera) gx:r_ender! items`, `target gx:s_ave! path` | offscreen drawing to a PNG (an sRGB target: vertex colors are linear, as Sculta's) |
 | `gx:w_indow!`, `gx:n_ext!`, `gx:c_ontrols!` | a native window, its events and the keys and mouse |
 
-So the frames agree (y up, metres) and so do the colors (linear). A Forma
+So the frames agree (y up, metres) and so do the colors (linear). A Sculta
 GLB maps onto `gx:m_esh!` by flattening it: every node's mesh moved by its
 node's transform, its normals by the inverse transpose, its material's base
 color on each vertex, u v and layer 0.
@@ -100,17 +100,17 @@ to send.
   step 21: gx/robot_arm_rig.xtl poses robot_arm_rig by rows, each joint's
   node turned about its pivot (`k:a_bout`, moved into the GLB's frame: y
   up, metres) less its rest angle, as anim.html turns each joint's group.
-  The pose models/robot_arm.forma is built in draws as Forma renders it.
+  The pose models/robot_arm.sculta is built in draws as Sculta renders it.
 - **glTF itself.** Every model goes through the converter, losing the node
   names, the hierarchy, the reuse and the materials beyond their color.
   Ask T3: glTF import with the nodes is done in X_eTaL-graphics' Saga 5
   step 2 (`gx:g_ltf!`); robot_arm_rig is loaded that way (15 nodes, 7
   draws), the others still go through the converter.
-- **Skinning.** Forma's rigs are rigid parts (a part a joint), which T2
+- **Skinning.** Sculta's rigs are rigid parts (a part a joint), which T2
   covers; a skinned character (one mesh bent by weighted joints) needs Saga
   5's skeletal animation. Ask T4.
 - **Materials.** Metallic, roughness and alpha are dropped (the sea draws
-  opaque); there is no texture coordinate to put Forma's colors on a
+  opaque); there is no texture coordinate to put Sculta's colors on a
   texture. Ask T6: metal-roughness and alpha are done in X_eTaL-graphics'
   Saga 5 step 3 (read from GLBs), not yet used here (the converter drops
   them).
@@ -148,7 +148,7 @@ instancing.
 
 Its castle scene and this repository's castles meet there: castle_plains is
 already terrain from a height field, pieces seated on it and trees to
-instance. With T1, T2 and T3 met (T2 and T3 used for the robot arm), a Forma castle would load as
+instance. With T1, T2 and T3 met (T2 and T3 used for the robot arm), a Sculta castle would load as
 glTF and keep its parts, its roofs as instances and its trees as rows; with T2, the goblin
 on castle_coast's wall walk could be drawn there as anim.html draws it, its
 joint angles from the same X_eTaL kinematics (xtl/Kinematics.xtl).

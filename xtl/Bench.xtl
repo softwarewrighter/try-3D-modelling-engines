@@ -1,4 +1,4 @@
-## Bench.xtl -- the assembly cell's bench drawn with Forma from the
+## Bench.xtl -- the assembly cell's bench drawn with Sculta from the
 ## numbers its Blender models are built from. The cell
 ## (../X_eTaL-extensions/extensions/cell, read, never changed) describes
 ## each tool and fixture in lib/CellModels.xtl as calls into its Blender
@@ -6,8 +6,8 @@
 ## between two points, a ball), each in a named node (an empty: its
 ## parent, where, turned). Here those same calls, as CellModels.xtl
 ## writes them (cm:tools, cm:fixtures, cm:arm), are read back and drawn
-## as Forma parts (their colors converted from Blender's linear to
-## Forma's sRGB, cp:s_rgb): a shape's own move and turn, then its node's, its
+## as Sculta parts (their colors converted from Blender's linear to
+## Sculta's sRGB, cp:s_rgb): a shape's own move and turn, then its node's, its
 ## node's parent's, up to the model, then the model's place in the
 ## cell. The arm is built as build_arm builds it: its pivots from the
 ## cell's arm (rigs/arm.toml, Denavit-Hartenberg rows), a housing at
@@ -19,7 +19,7 @@
 ## Import: "bn:" u_se< "Bench" (on XETAL_PATH: xtl, the cell's lib/ and
 ## the blender extension's lib/)
 
-"f:" u_se< "Forma"
+"f:" u_se< "Sculta"
 "tm:" u_se< "Toml"
 "cp:" u_se< "CellParts"
 "cm:" u_se< "CellModels"
@@ -40,7 +40,7 @@ l:model := '+ s_\ l:starts
 
 ## bn:models: every model these calls build, boxed, in their order.
 ## >> "bn:" u_se< "Bench"
-## >> "f:" u_se< "Forma"
+## >> "f:" u_se< "Sculta"
 ## >> f:j_oined '{ b -> (d_isclose b) c_at " " } m_ap bn:models
 ## tweezers iron solder clip welder cutter wire wrapper rack tray stage scope
 l:models := '{ b -> (d_isclose b, 1) cp:f_ield 0 } m_ap (w_here l:starts) s_elect l:calls
@@ -54,9 +54,9 @@ h:i_ndex := { key bs ->
 # a field of a call line as numbers
 h:n_ums := { (b, k) z -> n_umbers (d_isclose b, k) cp:f_ield 0 }
 
-### Forma
+### Sculta
 
-# a number's text, Forma.xtl's way
+# a number's text, Sculta.xtl's way
 h:t_urn := { v ->
   0 = '+ r_/ a_bs v ? ""
   f:r_ot v
@@ -105,10 +105,10 @@ l:n_ode := { (name, node) z ->
 }
 
 ## (name, id, place) bn:m_odel 0: a model as CellModels.xtl's calls
-## build it, as Forma parts, boxed texts: ID_PART each, in group
-## ID/NODE, moved by place (Forma operations) into the cell.
+## build it, as Sculta parts, boxed texts: ID_PART each, in group
+## ID/NODE, moved by place (Sculta operations) into the cell.
 ## >> "bn:" u_se< "Bench"
-## >> "f:" u_se< "Forma"
+## >> "f:" u_se< "Sculta"
 ## >> t_ally ("stage", "stage", "") bn:m_odel 0
 ## 5
 l:m_odel := { (name, id, place) z ->
@@ -173,11 +173,11 @@ h:a_rmChain := { (k, q) z ->
 }
 
 ## (id, q, place) bn:a_rmModel 0: the arm posed at joint angles q (6,
-## degrees), as Forma parts, boxed texts, as build_arm builds it: the
+## degrees), as Sculta parts, boxed texts, as build_arm builds it: the
 ## base plate, a housing at each joint along its axis, two rods a link
 ## (up its d, then out its a; none of length 0), the flange disc.
 ## >> "bn:" u_se< "Bench"
-## >> "f:" u_se< "Forma"
+## >> "f:" u_se< "Sculta"
 ## >> t_ally ("arm", bn:home, "") bn:a_rmModel 0
 ## 14
 l:a_rmModel := { (id, q, place) z ->

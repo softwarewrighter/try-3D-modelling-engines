@@ -1,11 +1,16 @@
-# Plan: demoing Forma's capabilities
+# Plan: demoing Sculta's capabilities
 
-[Forma](https://github.com/wrong-nebula/forma) is a small pure-Rust headless 3D
+[Sculta](https://github.com/wrong-nebula/sculta) is a small pure-Rust headless 3D
 modeling engine (CLI, WASM/npm, MCP server) driven by a declarative pipe
-language, `Forma-Pipe`. This repo tries it out by building small, self-contained
+language, `Sculta-Pipe`. This repo tries it out by building small, self-contained
 models, each one chosen to show a specific group of features.
 
-Each demo is one `models/<name>.forma` script. `scripts/build.sh` turns it into
+Sculta was originally shipped as Forma (`forma`, `Forma-Pipe`, `*.forma`); it
+was renamed on 2026-12-15, and so was this repo (try-forma, now try-sculta).
+The phases below were written, and their models built, with Forma 0.4.5;
+the text now uses the new names.
+
+Each demo is one `models/<name>.sculta` script. `scripts/build.sh` turns it into
 `out/<name>.glb` (3D), `out/<name>.png` (4-view studio render) and
 `out/<name>.svg` (dimensioned blueprint).
 
@@ -13,22 +18,22 @@ Each demo is one `models/<name>.forma` script. `scripts/build.sh` turns it into
 
 | Demo | File | Capabilities shown |
 |---|---|---|
-| Mounting flange | `models/flange.forma` | `box`, semantic `bevel(vertical)`, `cut` with batched `at=[...]` holes, PBR `mat` |
-| Spur gear pair | `models/gears.forma` | `units("mm")`, scalar parameters, `def` macros, list comprehensions, involute `gear`, `_tmp` local helpers, multi-part scene |
-| Coffee mug | `models/mug.forma` | `shell(open_top)`, `bevel(bottom_rim)`, `arc_tube` handle, boolean `add` |
-| Toy rocket | `models/rocket.forma` | `revolve` lathe profile, `extrude2d`, `radial` patterning, `cone`, axis-aligned `cyl` |
-| Side table | `models/table.forma` | Multi-part furniture assembly, `bevel(outer_rim)`, batch placement, cut-outs |
-| Hex bolt | `models/bolt.forma` | `cyl(segs=6)` hex head, helical `thread`, `align_z0` |
-| 5-DOF robot arm | `models/robot_arm.forma` | Forward kinematics in the script: joint angles `j1..j5` drive `cos`/`sin` link placement; transforms applied in order (roll, aim, move, waist rotation) |
-| Lazy-susan turntable | `models/turntable.forma` | `pipe` races, a ring of 28 bearing balls from a `def ring(...)` comprehension, translucent glass (`alpha`, `transmission`, `ior`) |
-| Pick-and-place soldering machine | `models/pick_and_place.forma` | 18-part assembly, position scalars `gx/gy/gz` for the gantry, rows of parts from comprehensions, solder wire as a `tube` along a `bezier`, emissive screen and iron tip |
-| Goblin, elf, dwarf, orc, troll | `models/{goblin,elf,dwarf,orc,troll}.forma` | Organic characters: `def` helpers for ellipsoids (`sphere` -> `scale` -> `rot` -> `move`) and capsules (`tube` + spheres), many-way `add` unions, `smooth()` shading, one part per material, emissive eyes |
+| Mounting flange | `models/flange.sculta` | `box`, semantic `bevel(vertical)`, `cut` with batched `at=[...]` holes, PBR `mat` |
+| Spur gear pair | `models/gears.sculta` | `units("mm")`, scalar parameters, `def` macros, list comprehensions, involute `gear`, `_tmp` local helpers, multi-part scene |
+| Coffee mug | `models/mug.sculta` | `shell(open_top)`, `bevel(bottom_rim)`, `arc_tube` handle, boolean `add` |
+| Toy rocket | `models/rocket.sculta` | `revolve` lathe profile, `extrude2d`, `radial` patterning, `cone`, axis-aligned `cyl` |
+| Side table | `models/table.sculta` | Multi-part furniture assembly, `bevel(outer_rim)`, batch placement, cut-outs |
+| Hex bolt | `models/bolt.sculta` | `cyl(segs=6)` hex head, helical `thread`, `align_z0` |
+| 5-DOF robot arm | `models/robot_arm.sculta` | Forward kinematics in the script: joint angles `j1..j5` drive `cos`/`sin` link placement; transforms applied in order (roll, aim, move, waist rotation) |
+| Lazy-susan turntable | `models/turntable.sculta` | `pipe` races, a ring of 28 bearing balls from a `def ring(...)` comprehension, translucent glass (`alpha`, `transmission`, `ior`) |
+| Pick-and-place soldering machine | `models/pick_and_place.sculta` | 18-part assembly, position scalars `gx/gy/gz` for the gantry, rows of parts from comprehensions, solder wire as a `tube` along a `bezier`, emissive screen and iron tip |
+| Goblin, elf, dwarf, orc, troll | `models/{goblin,elf,dwarf,orc,troll}.sculta` | Organic characters: `def` helpers for ellipsoids (`sphere` -> `scale` -> `rot` -> `move`) and capsules (`tube` + spheres), many-way `add` unions, `smooth()` shading, one part per material, emissive eyes |
 
 Note for characters: mirrored left/right limbs can line up exactly with the
 other side's overlaps and break the watertight check; moving one side by a few
 millimetres fixes it.
 
-Forma-Pipe has no nested comprehensions and no `%`/`floor`, so grids are built
+Sculta-Pipe has no nested comprehensions and no `%`/`floor`, so grids are built
 one row at a time (`add(..., at=[... for i in range(n)])` per row).
 
 Checks for every demo: `WT=ok NM=0` (watertight, manifold), and look over the
@@ -38,14 +43,14 @@ Checks for every demo: `WT=ok NM=0` (watertight, manifold), and look over the
 
 - **Lint / critique:** fix the warnings the rocket and table currently raise
   (`FLOATING_SHELL`, `PART_INTERSECTION`, `EXTREME_ASPECT`), using `on(base)`,
-  `align(...)` and unions, to show `forma lint --json` going clean.
+  `align(...)` and unions, to show `sculta lint --json` going clean.
 - **Spatial queries:** `section(part, z)` on the mug (wall area per slice),
   `clearance(pinion, wheel)` on the gears to show backlash.
-- **Feature extraction:** `forma inspect out/flange.stl` to list planes, bores
+- **Feature extraction:** `sculta inspect out/flange.stl` to list planes, bores
   and wall thickness.
 - **Strict rollback:** a deliberately broken script that `--strict` rejects.
 
-## Phase 3: advanced geometry (`forma spec --topic ...`)
+## Phase 3: advanced geometry (`sculta spec --topic ...`)
 
 - `curves`: a `sweep` of a profile along a `bezier` path (e.g. a bent handrail
   or a wire coat hook).
@@ -62,8 +67,8 @@ Checks for every demo: `WT=ok NM=0` (watertight, manifold), and look over the
   `.3mf`/`.stl` (3D printing), `.obj`.
 - **Views:** `--view iso|front|top` single renders next to `quad`.
 - **Import round trip:** `load("out/mug.glb") | decimate(0.5)`.
-- **WASM / npm:** run the same scripts with `npx -y forma-3d` (no Rust build).
-- **MCP:** register `forma-mcp` with Claude Code and build a model one step at
+- **WASM / npm:** run the same scripts with `npx -y sculta-3d` (no Rust build).
+- **MCP:** register `sculta-mcp` with Claude Code and build a model one step at
   a time with `eval` / `tx checkpoint` / `export`, recording the session.
 
 ## Phase 5: presentation
@@ -76,10 +81,10 @@ Checks for every demo: `WT=ok NM=0` (watertight, manifold), and look over the
 - Timing table: run `scripts/build.sh` with `time` to show the per-model cost
   in milliseconds.
 
-## Next goal: X_eTaL generates the inputs for Forma
+## Next goal: X_eTaL generates the inputs for Sculta
 
 Write the models as [X_eTaL](https://github.com/softwarewrighter/X_eTaL)
-programs that print Forma-Pipe, instead of writing Forma-Pipe by hand. Array
+programs that print Sculta-Pipe, instead of writing Sculta-Pipe by hand. Array
 programming suits geometry: rings, grids, lattices, profiles and poses are
 whole-array expressions, and the X_eTaL ecosystem already has the pieces:
 
@@ -87,26 +92,26 @@ whole-array expressions, and the X_eTaL ecosystem already has the pieces:
 |---|---|
 | `../X_eTaL` | the language and `xetal run`; standard libraries `Geometry3D` (3 x N point matrices, rotations), `Svg` (a model for a text-emitting library), `Turtle` |
 | `../X_eTaL-libraries` | 31 libraries (`Polynomials`, `Graphs`, `Csv`, `Stats`, matrices, ...), for profiles, truss connectivity and data-driven models |
-| `../X_eTaL-extensions` | `cell` (an assembly bench: arm, turntable, iron, parts library in `parts/*.toml`), `blender` (X_eTaL writes `bpy` Python and runs Blender: the path Forma can replace), `three` / `NeonCity` (a city from a seed) |
+| `../X_eTaL-extensions` | `cell` (an assembly bench: arm, turntable, iron, parts library in `parts/*.toml`), `blender` (X_eTaL writes `bpy` Python and runs Blender: the path Sculta can replace), `three` / `NeonCity` (a city from a seed) |
 | `../X_eTaL-tensors` | tensor shapes and layouts, to draw as 3D blocks |
-| `../X_eTaL-graphics` | a wgpu renderer; a later consumer of Forma's GLB output |
+| `../X_eTaL-graphics` | a wgpu renderer; a later consumer of Sculta's GLB output |
 
 ### Spike result (2026-12-06)
 
-A 7-line X_eTaL program printed a ring of eight `cyl` posts as Forma-Pipe, and
-`forma eval --strict` built it watertight. Problems found:
+A 7-line X_eTaL program printed a ring of eight `cyl` posts as Sculta-Pipe, and
+`sculta eval --strict` built it watertight. Problems found:
 
 - `xetal run` also prints the value of every top-level expression, so the
-  Forma text has to be separated from the rest of the output.
+  Sculta text has to be separated from the rest of the output.
 - `f_ormat` of a float gives full precision and noise (`3.06e-15`); coordinates
   need rounding to a fixed number of decimals.
 - A top-level `p_rint!` prints twice (the print and the value).
 - Language notes: `r_ange n` is 1..n; a top-level function is named `u:f_oo`
   (program) or `h:f_oo` (helper); a lambda is mapped with `'{ i -> ... } m_ap`.
 
-### Forma.xtl (saga step 2)
+### Sculta.xtl (saga step 2)
 
-`xtl/Forma.xtl`: numbers (three decimals, no noise), points and point
+`xtl/Sculta.xtl`: numbers (three decimals, no noise), points and point
 matrices, the shapes (box, cyl, cone, sphere, torus, pipe, revolve,
 extrude2d, tube, loft, text3d), keyword arguments (`f:w_ith`, `f:k_w`,
 `f:a_t`, `f:a_tAll`), operations (move, rot, scale, add, cut, intersect,
@@ -116,12 +121,12 @@ a file with `[]N_PUT`, which also answers the spike's printing problems.
 
 ### Pipeline (saga step 3)
 
-`models/xetal/*.xtl` -> `scripts/xetal-to-forma.sh` -> `models/gen/*.forma`
+`models/xetal/*.xtl` -> `scripts/xetal-to-sculta.sh` -> `models/gen/*.sculta`
 -> `scripts/build.sh` -> `out/`. The first model, `ring.xtl`, places its
 posts and caps from one computed 3 x n matrix. Its first run had a bug that
 reading the generated script made obvious: `f:m_ove 0 0 6 + h - 6` moved by
 `(34, 34, 40)`, because the sum applies to the whole strand (right to left).
-Generated Forma text is easy to review, which is a point in favor of
+Generated Sculta text is easy to review, which is a point in favor of
 generating text over driving an API.
 
 ### Array geometry (saga step 5)
@@ -134,7 +139,7 @@ superscript power, `h:s_ubdivide^2`. What was awkward: right-to-left
 evaluation caught me twice more (`(p_i @) / 180 / f_loat m` divides 180 by m
 first; a computed coordinate needs `c_at`); a parenthesized value does not
 strand with literals (`(outer - inner) c_at 0.36 0.05`); `m_ap` results are
-boxed, so `f:j_oined` (added to Forma.xtl) joins them. Forma took 250
+boxed, so `f:j_oined` (added to Sculta.xtl) joins them. Sculta took 250
 shortened tubes in one part (disjoint unions) in 1.3 s and `shell` hollowed
 a lofted, twisted vase.
 
@@ -143,15 +148,15 @@ a lofted, twisted vase.
 `castle_coast` and `castle_plains` on generated terrain, from a new library,
 `xtl/Castle.xtl` (26 doc examples): walls, gate walls, round and square
 towers, roofs, a terrain helper, and a two-argument arctangent (X_eTaL has only
-`a_tan`); `Forma.xtl` gained `f:s_heet`. Each piece is its own part, so the
-only booleans are inside a piece. Terrain lessons: a Forma `sheet` folded down
+`a_tan`); `Sculta.xtl` gained `f:s_heet`. Each piece is its own part, so the
+only booleans are inside a piece. Terrain lessons: a Sculta `sheet` folded down
 at its edges into skirts passes through itself when thickened, so the skirts
 are four separate vertical sheets; noise with a period near the grid spacing,
 or a narrow spike, also self-intersects when thickened, so crags need periods
 of several cells and sea stacks flat tops. One more right-to-left slip: `a +
 (b) * c + d` multiplies b by c + d. Each piece is seated with the same ground
 function that shapes the terrain (lowest ground under it minus 3, highest plus
-its height). Forma finding: its GLB export of the fluted vase (a lofted,
+its height). Sculta finding: its GLB export of the fluted vase (a lofted,
 shelled solid) is not byte-for-byte deterministic between runs; every other
 model is, so the vase's GLB changed bytes on every build (see "Build output
 and the published site").
@@ -160,11 +165,11 @@ and the published site").
 
 `robot_arm_rig` and `goblin_rig`: parts at the rest pose, nested in glTF
 groups by joint, and a joint table each (`xtl/Rig.xtl`, 11 doc examples;
-`f:g_roup` in Forma.xtl). Findings: Forma's `group("a/b")` makes glTF nodes
+`f:g_roup` in Sculta.xtl). Findings: Sculta's `group("a/b")` makes glTF nodes
 with no transform of their own, so parts stay in model coordinates and the
 pivots go in the table (a player rotates a group about its pivot, as a skin
-uses bind matrices); Forma writes the GLB y up and in meters, so the table
-carries `glbScale`; Forma's mesh deduplication reuses one mesh for parts of
+uses bind matrices); Sculta writes the GLB y up and in meters, so the table
+carries `glbScale`; Sculta's mesh deduplication reuses one mesh for parts of
 the same shape (the three pins) through node scale and translation. The rest
 pose of the arm is upright with the forearm level, every link square to the
 axes; the goblin's rest pose is the original's. The rig checker's first run
@@ -179,7 +184,7 @@ are site roots: the two pages, `files/` (GLB, PNG, SVG) and copies of the
 linked sources. Publishing copies a file only when it changed meaningfully.
 The cause of the vase's churn, traced: its `fluted` part is `loft | shell`;
 the loft alone is byte-stable, the shell is not, and a shelled cylinder is
-(Forma's shell has a fast path for z-prisms and otherwise subtracts a cavity
+(Sculta's shell has a fast path for z-prisms and otherwise subtracts a cavity
 with a boolean, where a `HashMap` iteration order leaks into vertex order).
 Two runs give the same vertices and the same 6,140 triangles, numbered
 differently, so publish compares GLBs by JSON and triangle corners (position
@@ -192,7 +197,7 @@ checks, in the gate). The rigs now describe their joints as arrays and
 `r:r_ig` writes the table as JSON and as `.xtln`, X_eTaL's data notation,
 which `d_ata<` imports with exact types, so the tests (and the animation
 baking to come) run on the rigs' real data; the refactor left every
-generated `.forma` and `.json` byte-identical. Findings: X_eTaL has no
+generated `.sculta` and `.json` byte-identical. Findings: X_eTaL has no
 `acos` (atan2 of sqrt(1 - c^2) and c), and an atan2 had to be written
 (the half-angle formula, elementwise); a guard cannot sit inside an
 assignment; `p_ower` over a tuple state builds the joint transforms in order.
@@ -207,7 +212,7 @@ checks, and targets out of the leg's reach.
 `anim.html` (generated by `gen-preview.py`, script `web/anim.js`, Three.js r170
 vendored from X_eTaL-extensions' three extension with its license). The arm's
 poses and the goblin's patrol are baked by X_eTaL programs in `models/anim/`
-(run by `xetal-to-forma.sh`, checked by `--check`) into per-frame JSON tracks;
+(run by `xetal-to-sculta.sh`, checked by `--check`) into per-frame JSON tracks;
 the castle program now also writes its wall walks as data
 (`castle_coast.walls.xtln`), which the patrol reads. Three.js poses a rig by
 giving each joint's group T(pivot) R(axis, angle - rest) T(-pivot): the groups
@@ -253,7 +258,7 @@ into Blender (`lib/CellModels.xtl` writes Python for
 - `xtl/Toml.xtl` (alias `tm:`) reads the small TOML the cell writes
   (tables, arrays of tables, numbers, texts, number arrays); 17 doc tests.
 - `xtl/CellParts.xtl` (`cp:`): every part kind from its TOML file as
-  Forma parts (body, leads, marks), a DIP's pins worked out from its pin
+  Sculta parts (body, leads, marks), a DIP's pins worked out from its pin
   pattern as the simulator does (`rust/src/parts.rs`), colored as
   CellModels.xtl colors them (its `cm:parts` call read back), a resistor's
   bands from its value (`cm:b_ands`); and leads formed for a board.
@@ -266,11 +271,11 @@ into Blender (`lib/CellModels.xtl` writes Python for
   need none: 15 routes, 10 vias. The library checks the routes with
   `Graphs` (`g:c_omponents`): each net one piece, no two nets joined.
   `cell_pcb` is the board; `pick_and_place_pcb` reads
-  `models/pick_and_place.forma` as it is, leaves out its placeholder
+  `models/pick_and_place.sculta` as it is, leaves out its placeholder
   board and chips, moves the gantry over the board and lays the board in
   the fixture with its NE555 still under the nozzle.
 - `xtl/Bench.xtl` (`bn:`) reads the very calls CellModels.xtl writes for
-  Blender (`cm:tools`, `cm:fixtures`, `cm:arm`) and draws them with Forma:
+  Blender (`cm:tools`, `cm:fixtures`, `cm:arm`) and draws them with Sculta:
   each shape moved and turned in its node, its node in its parent, up to
   the model; the arm built as `build_arm` builds it, its pivots from
   `rigs/arm.toml` (Denavit-Hartenberg rows), posable. `cell_bench` places
@@ -279,35 +284,35 @@ into Blender (`lib/CellModels.xtl` writes Python for
   vise, the microscope's gantry, two trays, the blinker's kit in the
   pockets its circuit file gives.
 
-**Forma against Blender, the same 25 models from the same numbers**
+**Sculta against Blender, the same 25 models from the same numbers**
 (M1 Ultra; Blender 5.3 run in a scratch directory with the cell's own
 launcher and script, its `*.in.json` copied from the cell's last run):
 
-| | Blender (CellModels.xtl, cell_models.py) | Forma (Bench.xtl, CellParts.xtl) |
+| | Blender (CellModels.xtl, cell_models.py) | Sculta (Bench.xtl, CellParts.xtl) |
 | --- | --- | --- |
-| write the inputs | X_eTaL writes the Python | X_eTaL writes 25 Forma-Pipe files: 0.34 s |
-| build 25 GLBs | 2.2 s (0.85 s of it Blender starting) | 0.16 s (25 `forma eval --strict`) |
+| write the inputs | X_eTaL writes the Python | X_eTaL writes 25 Sculta-Pipe files: 0.34 s |
+| build 25 GLBs | 2.2 s (0.85 s of it Blender starting) | 0.16 s (25 `sculta eval --strict`) |
 | check | 1.5 s more: each GLB read back against its rig | in the build: watertight, manifold |
 | GLB bytes | 683,316 | 339,092 |
 | meshes stored | 222 | 86 |
 | triangles drawn | 8,264 | 9,242 |
 
-- **File size and meshes.** Forma stores a shape once and draws it again
+- **File size and meshes.** Sculta stores a shape once and draws it again
   by node: the rack's 16 posts are one mesh, the tray's 8 pockets another.
-  Blender writes a mesh an object. Forma draws a few more triangles: its
+  Blender writes a mesh an object. Sculta draws a few more triangles: its
   tubes have 12 sides where `cell_models.py` gives leads 8.
 - **Looks.** The same shapes in the same places; Blender's stills are
-  EEVEE renders under a sun, Forma's previews its quad views, with a
+  EEVEE renders under a sun, Sculta's previews its quad views, with a
   blueprint SVG beside them. The colors were not the same at first:
-  Blender takes a material's color as linear and its glTF keeps it, Forma
-  takes sRGB and converts, so CellModels' numbers came out darker in Forma.
+  Blender takes a material's color as linear and its glTF keeps it, Sculta
+  takes sRGB and converts, so CellModels' numbers came out darker in Sculta.
   `cp:s_rgb` converts them; both GLBs now hold the same base colors.
 - **Rigs.** Blender's models carry the cell's asset contract: one node a
   joint, placed and turned, its local z the axis, and its check reads the
-  pivots back. Forma's groups are nodes without transforms (parts stay in
+  pivots back. Sculta's groups are nodes without transforms (parts stay in
   model coordinates), so its arm cannot be posed by turning a node: the
-  Forma bench is a picture of the cell, not an asset its player can drive.
-  The pose is chosen when the Forma-Pipe is written (`bn:a_rmModel` takes
+  Sculta bench is a picture of the cell, not an asset its player can drive.
+  The pose is chosen when the Sculta-Pipe is written (`bn:a_rmModel` takes
   joint angles).
 - **Writing it.** CellModels.xtl and cell_models.py are about 660 lines,
   X_eTaL and Python; Bench.xtl and CellParts.xtl are about 600, X_eTaL
@@ -334,24 +339,24 @@ and calls the same functions (`nc:l_ots`, `nc:t_owers`, `nc:r_oofs`,
 furniture is in values NeonCity.xtl does not export, so its expressions
 are copied (a first copy misread their right-to-left order: 120 blocks of
 sidewalk for 60). `xtl/City.xtl` (alias `ct:`, 12 doc tests) turns those
-rows into Forma parts, one a material joined by `add`, the
+rows into Sculta parts, one a material joined by `add`, the
 light-giving materials emissive; the signs into `text3d` letters (stacked
 ones one below another), and the traffic into `inst` sets of a car and a
 flier made once.
 
-The same seed is the same city: seed 7 writes byte-identical Forma-Pipe
-and GLB run after run; `xetal run models/xetal/neon_city.xtl out.forma 11`
+The same seed is the same city: seed 7 writes byte-identical Sculta-Pipe
+and GLB run after run; `xetal run models/xetal/neon_city.xtl out.sculta 11`
 writes another (1,055 of 1,377 lines differ, another skyline). Two choices
-for Forma's previews, which frame every part: the ground is the city's
+for Sculta's previews, which frame every part: the ground is the city's
 footprint (300 by 560 m) where Blender's is a 1400 m horizon for its
 flying camera, and the traffic stands where the film has it halfway (at
 the start the fliers wait 330 m out).
 
-**Forma against Blender, the same city from the same calls** (M1 Ultra,
+**Sculta against Blender, the same city from the same calls** (M1 Ultra,
 Blender 5.3 run in a scratch directory with the extension's launcher, the
 screens' media read from the extension; three runs each, under load):
 
-| | Blender (Cycles.xtl's Python) | Forma (City.xtl's Forma-Pipe) |
+| | Blender (Cycles.xtl's Python) | Sculta (City.xtl's Sculta-Pipe) |
 | --- | --- | --- |
 | X_eTaL writes the input | 0.08 s (125 KB of Python) | 0.40 s (1,377 lines) |
 | build | 1.0 s starting, 0.2 s building the scene | 0.98 s, booleans and watertight checks included |
@@ -362,24 +367,24 @@ screens' media read from the extension; three runs each, under load):
 
 - **Size.** The geometry is the same within 6 percent. Blender's GLB is
   larger by its texture coordinates (309 KB) and the film's motion: 70
-  animations (the cars, the fliers, the camera). Forma's is a still scene.
+  animations (the cars, the fliers, the camera). Sculta's is a still scene.
 - **Time.** Blender builds the scene in memory faster (0.2 s: it makes
   boxes and does not join or check them); starting it and exporting a GLB
-  cost 2.6 s. Forma's whole path is a second.
+  cost 2.6 s. Sculta's whole path is a second.
 - **Looks.** Not close, and not for geometry: the night is Cycles' shaders.
   A rough Cycles still (640 by 360, 16 samples, Metal: 12 s for two) shows
   lit windows on every facade (`cy:f_acade` works them out on the wall),
   wet street mirroring the neon (`cy:w_et`), screens playing slides and
-  videos, haze, steam and bloom. Forma has no procedural shaders, no
+  videos, haze, steam and bloom. Sculta has no procedural shaders, no
   textures, no lights or volumes: its towers are flat-colored boxes, its
   neon, screens, lamps and beacons emissive colors (glTF
   `emissiveFactor`, so a viewer with bloom makes them glow). The same
   tiers, spires, aerials, bands, signs and traffic stand in both.
 - **What carries over.** Everything NeonCity.xtl decides (where, how big,
   which skin, which color) came through unchanged; everything Cycles.xtl
-  draws with shaders did not. A Forma city that looked like the film would
+  draws with shaders did not. A Sculta city that looked like the film would
   need lit windows as geometry (a strip of emissive boxes a floor: tens of
-  thousands of boxes) or textures, which Forma does not write.
+  thousands of boxes) or textures, which Sculta does not write.
 
 ### Tensors as blocks (saga step 17)
 
@@ -407,10 +412,10 @@ scripts/xetal-path.sh puts every `libs/*/src` of it on XETAL_PATH.
   left of C (rows line up), B above C (columns line up); A is colored by
   row, B by column, C by the mean of the two. C 1 4 (5), A's row 1 and
   B's column 4 stand 0.4 forward.
-- **Found.** Forma's font has no `=`, `+`, `x` sign or comma, so the
+- **Found.** Sculta's font has no `=`, `+`, `x` sign or comma, so the
   labels say "BY" and "GIVES". Names bind once in X_eTaL (`a :=` again is
   an error; `a!` is a variable). The 512-pixel four-view is small for the
-  wide layouts model; `forma render --view front --size 1400` reads well,
+  wide layouts model; `sculta render --view front --size 1400` reads well,
   and the 3D tab is there on the page.
 
 ### X_eTaL-graphics catches up (saga step 16)
@@ -448,12 +453,12 @@ with a table of where each ask stands.
 
 ### Wrap-up: what the saga found (step 18)
 
-Done: 21 X_eTaL models (and two animation programs) write their Forma-Pipe
-through `xtl/Forma.xtl`; all build `--strict`. They are on `xetal.html`
+Done: 21 X_eTaL models (and two animation programs) write their Sculta-Pipe
+through `xtl/Sculta.xtl`; all build `--strict`. They are on `xetal.html`
 in groups (array geometry, castles, rigs, libraries, the cell, the neon
 city, tensors), the rigs move on `anim.html` (one of them driven live by
 X_eTaL compiled to WebAssembly), and two are drawn by X_eTaL-graphics.
-Ten X_eTaL libraries were written here (Forma, Castle, Rig, Kinematics,
+Ten X_eTaL libraries were written here (Sculta, Castle, Rig, Kinematics,
 Toml, CellParts, Board, Bench, City, Blocks), each with doc tests, and
 the code of four sibling repos was used as it is, never changed:
 X_eTaL-libraries (Csv, Polynomials, Graphs), X_eTaL-extensions (the
@@ -472,8 +477,8 @@ Layout, Contract), X_eTaL-graphics (drawing the output).
 - Reuse across repos: CellModels.xtl's calls, NeonCity.xtl's city and
   the tensor libraries came through unchanged; the decisions (where, how
   big, which color) are written once and drawn by Blender, Three.js,
-  Forma and X_eTaL-graphics alike.
-- Text as the interface: the generated Forma-Pipe is committed and easy
+  Sculta and X_eTaL-graphics alike.
+- Text as the interface: the generated Sculta-Pipe is committed and easy
   to read, so a wrong move or a misread expression showed up in the diff
   (the ring's first bug, the city's sidewalk). Same seed, same bytes.
 - Data between programs: `.xtln` and `d_ata<` carry a rig's table or the
@@ -498,10 +503,10 @@ Layout, Contract), X_eTaL-graphics (drawing the output).
   than this repository uses, so their hosts cannot run every program
   here.
 
-**Forma limitations met**
+**Sculta limitations met**
 
 - The font: A-Z, 0-9, space and `- . _ :`; no `=`, `+`, comma or
-  brackets; 64 characters a call. Forma is not ours to change, so labels
+  brackets; 64 characters a call. Sculta is not ours to change, so labels
   use words ("BY", "GIVES").
 - The language: no nested comprehensions, no `%` or `floor` (the
   arithmetic is done in X_eTaL instead).
@@ -509,7 +514,7 @@ Layout, Contract), X_eTaL-graphics (drawing the output).
   millimetres); a thickened sheet with sharp or short-period relief
   passes through itself; skirts must be separate sheets.
 - Groups are nodes without transforms: parts stay in model coordinates,
-  so a Forma rig is posed by its table, not by turning a node.
+  so a Sculta rig is posed by its table, not by turning a node.
 - Looks: flat colors and emissive factors only, no textures, lights,
   procedural shaders or animation in the GLB; colors are taken as sRGB
   (Blender's are linear: convert).
@@ -518,21 +523,21 @@ Layout, Contract), X_eTaL-graphics (drawing the output).
 - None of these stopped a model; each has a workaround written down
   above or in CLAUDE.md.
 
-**The native extension question.** Proposed: docs/forma-extension.md (the
+**The native extension question.** Proposed: docs/sculta-extension.md (the
 design; the asks are E1 and E2 in docs/xetal-extensions-asks.md)
-describes a `forma` extension for X_eTaL-extensions (`fm:e_val!`,
-`fm:m_easure!`, `fm:l_int!`) that runs the `forma` program with
+describes a `sculta` extension for X_eTaL-extensions (`sc:e_val!`,
+`sc:m_easure!`, `sc:l_int!`) that runs the `sculta` program with
 `--json`, as the blender extension runs Blender, so a program can check
 and fit its own solids. It waits on X_eTaL-extensions moving its X_eTaL
 pin, and is not filed from here.
 
 ### Solids checked from X_eTaL (saga step 20)
 
-The forma extension waits on X_eTaL-extensions (asks E1, E2), so the
+The sculta extension waits on X_eTaL-extensions (asks E1, E2), so the
 checks it would allow run in two passes now: tools/solids.mjs writes
-Forma's measurements of every X_eTaL model as .xtln, and
+Sculta's measurements of every X_eTaL model as .xtln, and
 xtl/tests/solids.xtl checks what the models promise, as arrays (the
-details in docs/forma-extension.md, "Now, without the extension"). 15
+details in docs/sculta-extension.md, "Now, without the extension"). 15
 checks in the gate, each shown to fail on spoiled data. Found: the
 clip's two pads touch nothing in the cell bench, and the microscope's
 body stands apart from its carriage; besides the 122 fixture parts known
@@ -547,13 +552,13 @@ X_eTaL-graphics took up T7 on 2026-12-11 (57465fc: X_eTaL c8b09e7a,
 ahead of X_eTaL-extensions' pin; `xetal-xg` passes `[]ARGS`), after T2,
 T3 and T6 the day before. Used here: `gx/robot_arm_rig.xtl` loads the
 rig's GLB whole (`gx:g_ltf!`, 15 nodes) and poses it by rows
-(`gx:p_ose!`). Forma's groups carry no transforms, so a joint's node row
+(`gx:p_ose!`). Sculta's groups carry no transforms, so a joint's node row
 is the turn about its pivot, T(p) R T(-p): `k:a_bout` with the axis and
 pivot moved into the GLB's frame (x z -y, times glbScale), the
 translation its last column, the quaternion from the axis and half the
 angle less the rest; the other nodes keep their rest rows (one `s_elect`
 from the rest rows stacked on the turned ones). It ran right the first
-time: the pose robot_arm.forma is built in draws as Forma's render of
+time: the pose robot_arm.sculta is built in draws as Sculta's render of
 it. 0.14 s a run, both pictures. castle_plains reads its trees with
 `d_ata<` and every gx program takes its output paths as arguments; the
 near castle view changed a little with the new host (the old program
@@ -563,13 +568,13 @@ draws the same new picture).
 
 1. **Gate:** `scripts/check.sh`: every model builds `--strict`, every GLB passes
    the glTF validator, the preview page's tabs work (jsdom).
-2. **`Forma.xtl` library** (`xtl/Forma.xtl`, alias `f:`): numbers, points and
-   point lists as Forma text, primitives, pipe operations, materials, named
+2. **`Sculta.xtl` library** (`xtl/Sculta.xtl`, alias `f:`): numbers, points and
+   point lists as Sculta text, primitives, pipe operations, materials, named
    parts, one joined script; doc examples tested with `xetal doc --test`.
-3. **Pipeline:** `models/xetal/*.xtl` -> `models/gen/*.forma` -> `out/`, and a
-   clean way to get only the Forma text out of `xetal run`.
+3. **Pipeline:** `models/xetal/*.xtl` -> `models/gen/*.sculta` -> `out/`, and a
+   clean way to get only the Sculta text out of `xetal run`.
 4. **New preview page `xetal.html`** for X_eTaL-controlled models: each X_eTaL
-   program beside the Forma-Pipe it generated and the results (render,
+   program beside the Sculta-Pipe it generated and the results (render,
    blueprint, 3D), linked to and from `index.html`.
 5. **Array geometry demos:** a spiral staircase, a vase from a computed revolve
    profile, a truss bridge, a geodesic dome of struts (`Geometry3D`).
@@ -583,16 +588,16 @@ draws the same new picture).
    - *Animated preview page:* Three.js (vendored) drives the rigs: the arm
      through poses, a goblin patrolling the coastal castle's walls, looking
      at the mouse and reaching for a click.
-   - *Bridge to X_eTaL-graphics:* Forma output as `gx:m_esh!` arrays and
+   - *Bridge to X_eTaL-graphics:* Sculta output as `gx:m_esh!` arrays and
      instance rows (the plains trees), and the asks for full-rotation
      instances, hierarchies, glTF import and skinning.
 8. **Libraries:** data-driven models with `X_eTaL-libraries` (a 3D bar chart
    from `Csv`, a profile from `Polynomials`, a truss from `Graphs`).
 9. **Cell parts and bench:** the `cell` parts library (`dip8`, `to92`, resistors,
-   LEDs, ...) as Forma components; populate the pick-and-place PCB from it, and
+   LEDs, ...) as Sculta components; populate the pick-and-place PCB from it, and
    build the cell's bench (arm, turntable, stations) from `CellModels.xtl`
    numbers instead of Blender. Done: see "The assembly cell" above.
-10. **Neon city:** the city from a seed (`NeonCity.xtl`) as a Forma scene; compare
+10. **Neon city:** the city from a seed (`NeonCity.xtl`) as a Sculta scene; compare
    time and size with the Blender path. Done: see "The neon city" above.
 11. **Graphics catch-up:** X_eTaL-graphics' answers to asks T1, T5 and T8
    used by the bridge; the neon city drawn there. Done: see "X_eTaL-graphics
@@ -600,6 +605,6 @@ draws the same new picture).
 12. **Tensors:** tensor shapes and memory layouts from `X_eTaL-tensors` as 3D block
    models. Done: see "Tensors as blocks" above.
 13. **Wrap-up:** README, plan, findings (what X_eTaL made easier or harder), and
-    whether a native `forma` extension in `X_eTaL-extensions` (`f:e_val!`
-    returning Forma's observation) is worth proposing. Done: see "Wrap-up"
-    above; the extension is proposed in docs/forma-extension.md.
+    whether a native `sculta` extension in `X_eTaL-extensions` (`f:e_val!`
+    returning Sculta's observation) is worth proposing. Done: see "Wrap-up"
+    above; the extension is proposed in docs/sculta-extension.md.

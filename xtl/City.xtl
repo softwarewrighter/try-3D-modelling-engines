@@ -1,12 +1,12 @@
 ## City.xtl -- the neon city of X_eTaL-extensions (blender/demos/
-## NeonCity.xtl, alias nc:) as Forma-Pipe: the tables of boxes nc:
+## NeonCity.xtl, alias nc:) as Sculta-Pipe: the tables of boxes nc:
 ## works out (a row a box: x y z of its middle, w d h, a turn about the
 ## upright axis) as parts, the materials of Cycles.xtl's calls (colors
-## 0 to 255, sRGB, as Cycles takes them) as Forma materials, light-giving
+## 0 to 255, sRGB, as Cycles takes them) as Sculta materials, light-giving
 ## ones emissive, the signs as solid letters and the traffic as
 ## instances. Import: "ct:" u_se< "City"
 
-"f:" u_se< "Forma"
+"f:" u_se< "Sculta"
 "k:" u_se< "Kinematics"
 
 ### Materials
@@ -59,7 +59,7 @@ l:b_oxes := { (name, t, look) z ->
 ## (name, text, place, size, stack, look) ct:s_ign 0: solid letters
 ## that tall standing upright, facing -y (read from the south), their
 ## middle at place; stack 1 hangs them one below another from place.
-## Forma's font has capitals, digits and - . _ : only.
+## Sculta's font has capitals, digits and - . _ : only.
 ## >> "ct:" u_se< "City"
 ## >> ("s", "AB", 0.0 0.0 10.0, 2.0, 1, "") ct:s_ign 0
 ## s = text3d("A", height=2, depth=0.3)

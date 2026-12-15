@@ -83,7 +83,7 @@ for (const t of tables) {
       return node;
     };
     // A mesh node's bounds: its POSITION accessor's min and max, through the
-    // node's own scale and translation (Forma's shared meshes use these).
+    // node's own scale and translation (Sculta's shared meshes use these).
     const bounds = (n) => {
       const acc = gltf.accessors[gltf.meshes[n.mesh].primitives[0].attributes.POSITION];
       const s = n.scale ?? [1, 1, 1], t = n.translation ?? [0, 0, 0];

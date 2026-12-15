@@ -6,8 +6,8 @@
 ## of twelve: a reshape keeps the memory and changes the strides; a
 ## transpose copied moves the numbers, while as a view (ly:t_ransposeView)
 ## it keeps the memory and swaps the strides.
-## Run: XETAL_PATH=xtl:<X_eTaL-tensors' libs/*/src> xetal run models/xetal/tensor_layouts.xtl models/gen/tensor_layouts.forma
-"f:" u_se< "Forma"
+## Run: XETAL_PATH=xtl:<X_eTaL-tensors' libs/*/src> xetal run models/xetal/tensor_layouts.xtl models/gen/tensor_layouts.sculta
+"f:" u_se< "Sculta"
 "bk:" u_se< "Blocks"
 "tn:" u_se< "Tensor"
 "ly:" u_se< "Layout"

@@ -1,4 +1,4 @@
-## neon_city through X_eTaL-graphics: Forma's GLB as parts (tools/glb-to-gx.mjs
+## neon_city through X_eTaL-graphics: Sculta's GLB as parts (tools/glb-to-gx.mjs
 ## --parts): the city's meshes drawn once, its lit materials (neon, screens,
 ## lamps, beacons) glowing with gx:g_low!, and its cars and fliers as
 ## gx:t_ransforms! sets, a row a vehicle (each turned its own way); in fog,

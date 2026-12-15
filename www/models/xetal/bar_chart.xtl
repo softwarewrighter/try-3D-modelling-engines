@@ -3,8 +3,8 @@
 ## Csv: a row of bars a castle, each bar's height its month's count, the
 ## months in block letters along the front and the legend lying behind.
 ## The data: models/data/castle_visitors.csv (month,coast,plains).
-## Run: XETAL_PATH=xtl:<X_eTaL-libraries' libs/*/src> xetal run models/xetal/bar_chart.xtl models/gen/bar_chart.forma
-"f:" u_se< "Forma"
+## Run: XETAL_PATH=xtl:<X_eTaL-libraries' libs/*/src> xetal run models/xetal/bar_chart.xtl models/gen/bar_chart.sculta
+"f:" u_se< "Sculta"
 "cs:" u_se< "Csv"
 
 table := cs:r_ows []N_GET "models/data/castle_visitors.csv"

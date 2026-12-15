@@ -1,15 +1,15 @@
-## Blocks.xtl -- tensors as blocks, as Forma-Pipe parts: a cube an
+## Blocks.xtl -- tensors as blocks, as Sculta-Pipe parts: a cube an
 ## element, placed by the tensor's shape and colored by its value or by
 ## an axis, the numbers on the cubes' faces, labels standing or lying,
 ## and arrows along the axes. The tensors themselves come from
 ## X_eTaL-tensors' libraries (Tensor, Layout, Contract), in
 ## models/xetal/tensor_*.xtl. Import: "bk:" u_se< "Blocks"
 ##
-## Frame: Forma's, z up; a tensor stands facing -y (read from the
+## Frame: Sculta's, z up; a tensor stands facing -y (read from the
 ## front): its last axis along x, the one before it down z, the one
 ## before that back along y.
 
-"f:" u_se< "Forma"
+"f:" u_se< "Sculta"
 
 ### Places
 
@@ -64,7 +64,7 @@ l:r_amp := { v ->
 ## with its middle at its row of centers (n by 3), in its row of colors
 ## (n by 3, 0 to 1); boxed, one a part.
 ## >> "bk:" u_se< "Blocks"
-## >> "f:" u_se< "Forma"
+## >> "f:" u_se< "Sculta"
 ## >> f:j_oined ("c", 1 3 r_eshape 1.0 0.0 0.0, 0.9, 1 3 r_eshape 1.0 0.0 0.5) bk:c_ubes 0
 ## c_1 = box(0.9, 0.9, 0.9, at=(1, 0, 0))
 ##   | mat("c_1", color=(1, 0, 0.5))
@@ -101,7 +101,7 @@ l:n_umbers := { (name, values, centers, size, look) z ->
 
 ## (name, text, at, size, look) bk:l_abel 0: a part of text size tall
 ## standing upright facing -y, its middle at at, its back on at's y.
-## Forma's font has capitals, digits, space and - . _ : only.
+## Sculta's font has capitals, digits, space and - . _ : only.
 ## >> "bk:" u_se< "Blocks"
 ## >> ("t", "AXIS 1", 0.0 -1.0 2.0, 0.5, "") bk:l_abel 0
 ## t = text3d("AXIS 1", height=0.5, depth=0.075)

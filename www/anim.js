@@ -27,7 +27,7 @@ const loader = new GLTFLoader();
 const loadGLB = (url) => new Promise((ok, fail) => loader.load(url, ok, undefined, fail));
 const rad = THREE.MathUtils.degToRad;
 
-// Forma's glTF is y up and in metres: model (x, y, z) is (x, z, -y) times
+// Sculta's glTF is y up and in metres: model (x, y, z) is (x, z, -y) times
 // the table's glbScale (0.001 for a model in millimetres).
 const toGlb = ([x, y, z], s = 1) => new THREE.Vector3(x * s, z * s, -y * s);
 const fromGlb = (v, s = 1) => [v.x / s, -v.z / s, v.y / s];
@@ -209,7 +209,7 @@ async function setupArm() {
 // --- The goblin on the wall walk -------------------------------------------
 
 async function startLive() {
-  const mod = await import("./live/try_forma_live.js");
+  const mod = await import("./live/try_sculta_live.js");
   await mod.default();
   const t0 = performance.now();
   const hello = mod.start().trim();

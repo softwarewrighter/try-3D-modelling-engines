@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-// glb-to-gx: a Forma GLB as the arrays X_eTaL-graphics' gx:m_esh! takes,
+// glb-to-gx: a Sculta GLB as the arrays X_eTaL-graphics' gx:m_esh! takes,
 // written as an X_eTaL library (docs/graphics-bridge.md):
 //
 //   l:vertices  n by 12 Floats: x y z, the normal's x y z, red green blue,
-//               u v (0: Forma writes no texture coordinates), texture layer 0
+//               u v (0: Sculta writes no texture coordinates), texture layer 0
 //   l:indices   Ints, three a triangle, counterclockwise seen from outside
 //   l:low l:high  the corners of the bounding box (x y z each)
 //
-// in glTF's frame, which is the renderer's: metres, y up (Forma's model
+// in glTF's frame, which is the renderer's: metres, y up (Sculta's model
 // (x, y, z) is (x, z, -y) here). Every node's mesh goes in, moved by its
-// node's transform (Forma reuses a mesh by moving it: the castles' roofs);
+// node's transform (Sculta reuses a mesh by moving it: the castles' roofs);
 // a vertex's color is its material's base color. The pinned X_eTaL of
 // X_eTaL-graphics has no d_ata< for .xtln, so this is a library, imported
 // with "m:" u_se< "Name" (its directory on XETAL_PATH).
@@ -105,7 +105,7 @@ function normalMatrix(m) {
   return [bc, ca, ab].map((v) => v.map((x) => x / det));
 }
 // A transform as a gx:t_ransforms! row's first ten numbers: x y z, the turn
-// as a unit quaternion qx qy qz qw, the scales along x y z (no shear: Forma
+// as a unit quaternion qx qy qz qw, the scales along x y z (no shear: Sculta
 // writes none; a mirror goes in the x scale).
 function decompose(m) {
   const col = (i) => [m[i], m[i + 1], m[i + 2]];
@@ -209,7 +209,7 @@ if (!parts) {
   }
   for (const [, f] of byGlow) if (f.g.vertices.length) out.push({ name: `m${out.length}`, ...f });
   // Meshes drawn more than once: a set of rows (a mesh's glow is its first
-  // primitive's; Forma gives a part one material).
+  // primitive's; Sculta gives a part one material).
   for (const [mesh, us] of users) {
     if (us.length === 1) continue;
     const g = group();

@@ -4,8 +4,8 @@
 ## every vertex. Edges are found, not listed: the pairs of points closer
 ## than 1.2 times the shortest distance, from an outer-product distance
 ## matrix.
-## Run: XETAL_PATH=xtl xetal run models/xetal/geodesic_dome.xtl models/gen/geodesic_dome.forma
-"f:" u_se< "Forma"
+## Run: XETAL_PATH=xtl xetal run models/xetal/geodesic_dome.xtl models/gen/geodesic_dome.sculta
+"f:" u_se< "Sculta"
 "g:" u_se< "Geometry3D"
 
 phi := (1 + s_qrt 5) / 2

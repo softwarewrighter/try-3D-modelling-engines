@@ -1,7 +1,7 @@
-## Smoke test for Forma.xtl: one part of every shape and operation,
+## Smoke test for Sculta.xtl: one part of every shape and operation,
 ## written to the file named by the first argument; scripts/check.sh
-## builds it with forma eval --strict.
-"f:" u_se< "Forma"
+## builds it with sculta eval --strict.
+"f:" u_se< "Sculta"
 
 ## A 2 x 4 square outline, side s.
 h:s_quare := { s -> 2 4 r_eshape (s * -1 1 1 -1) c_at s * -1 -1 1 1 }
@@ -23,5 +23,5 @@ rail := "rail" f:p_art 0.05 f:t_ube 3 3 r_eshape -3 -2 -1 3 3.5 3 0.2 1 0.2
 tower := "tower" f:p_art (0 2 f:l_oft 2 2 4 r_eshape (h:s_quare 0.5) c_at h:s_quare 0.25) c_at f:m_ove 3 -3 0
 sign := "sign" f:p_art (f:t_ext3d "XETAL") c_at f:m_ove -3 -3 0
 lens := "lens" f:p_art (f:s_phere 0.6) c_at (f:i_ntersect (f:s_phere 0.6) c_at f:m_ove 0.5 0 0) c_at f:m_ove 0 0 3
-script := f:s_cript (e_nclose f:c_omment "Forma.xtl smoke test") c_at (e_nclose plate) c_at (e_nclose post) c_at (e_nclose cup) c_at (e_nclose ring) c_at (e_nclose tube) c_at (e_nclose vase) c_at (e_nclose wedge) c_at (e_nclose rail) c_at (e_nclose tower) c_at (e_nclose sign) c_at e_nclose lens
+script := f:s_cript (e_nclose f:c_omment "Sculta.xtl smoke test") c_at (e_nclose plate) c_at (e_nclose post) c_at (e_nclose cup) c_at (e_nclose ring) c_at (e_nclose tube) c_at (e_nclose vase) c_at (e_nclose wedge) c_at (e_nclose rail) c_at (e_nclose tower) c_at (e_nclose sign) c_at e_nclose lens
 n := script []N_PUT d_isclose f_irst []ARGS

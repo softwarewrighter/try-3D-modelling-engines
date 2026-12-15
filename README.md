@@ -1,86 +1,94 @@
-# try-forma
+# try-sculta
 
-### [Live demo: softwarewrighter.github.io/try-forma](https://softwarewrighter.github.io/try-forma/)
+### [Live demo: softwarewrighter.github.io/try-sculta](https://softwarewrighter.github.io/try-sculta/)
 
-[Forma models](https://softwarewrighter.github.io/try-forma/) |
-[X_eTaL models](https://softwarewrighter.github.io/try-forma/xetal.html) |
-[Animation](https://softwarewrighter.github.io/try-forma/anim.html) (the
+[Sculta models](https://softwarewrighter.github.io/try-sculta/) |
+[X_eTaL models](https://softwarewrighter.github.io/try-sculta/xetal.html) |
+[Animation](https://softwarewrighter.github.io/try-sculta/anim.html) (the
 goblin follows your pointer and reaches where you click, answered by X_eTaL
 running in the page as WebAssembly)
 
-[<img src="docs/images/live-anim.png" width="720" alt="The live animation page: the goblin on castle_coast's wall walk reaching for a clicked point, with the controls and the status of X_eTaL running in the page as WebAssembly">](https://softwarewrighter.github.io/try-forma/anim.html)
+[<img src="docs/images/live-anim.png" width="720" alt="The live animation page: the goblin on castle_coast's wall walk reaching for a clicked point, with the controls and the status of X_eTaL running in the page as WebAssembly">](https://softwarewrighter.github.io/try-sculta/anim.html)
 
-Experiments with [Forma](https://github.com/wrong-nebula/forma), a small
-pure-Rust headless 3D modeling engine for AI agents. Forma reads a short
-declarative pipe language (`Forma-Pipe`: `box(...) | bevel(...) | cut(...)`),
+Experiments with [Sculta](https://github.com/wrong-nebula/sculta), a small
+pure-Rust headless 3D modeling engine for AI agents. Sculta reads a short
+declarative pipe language (`Sculta-Pipe`: `box(...) | bevel(...) | cut(...)`),
 builds watertight solid meshes in milliseconds, and exports `.glb`, `.step`,
 `.3mf`, `.stl` and `.obj`. It also renders a 4-view PNG preview and a
 dimensioned SVG blueprint, with no GPU needed.
 
+Sculta was originally shipped as **Forma** (`forma`, `Forma-Pipe`, `*.forma`
+scripts, npm `forma-3d`; github.com/wrong-nebula/forma, which now redirects).
+This repo was called try-forma until the rename (2026-12-15); the models up
+to then were made with Forma 0.4.5. They build unchanged with Sculta
+(0.4.8-dev, wrong-nebula/sculta bdf8553) once renamed to `*.sculta`: every
+model still passes `--strict`, the meshes tessellate a little differently
+(a few vertices more or fewer), and the renders look the same.
+
 This repo holds a set of small models that each show a different group of
-Forma features. See [`docs/plan.md`](docs/plan.md) for the demo plan.
+Sculta features. See [`docs/plan.md`](docs/plan.md) for the demo plan.
 
 Most models are written as [X_eTaL](https://github.com/softwarewrighter/X_eTaL)
-programs that compute the geometry as arrays and print Forma-Pipe
-([live](https://softwarewrighter.github.io/try-forma/xetal.html)):
+programs that compute the geometry as arrays and print Sculta-Pipe
+([live](https://softwarewrighter.github.io/try-sculta/xetal.html)):
 
 ```
-models/xetal/<name>.xtl --xetal run--> models/gen/<name>.forma --forma eval --strict--> out/files/<name>.glb .png .svg
+models/xetal/<name>.xtl --xetal run--> models/gen/<name>.sculta --sculta eval --strict--> out/files/<name>.glb .png .svg
   (xtl/*.xtl libraries,                  (committed, generated)                         out/*.html, published to www/
    sibling X_eTaL repos)
 ```
 
-- **Pages** (in [`www/`](www/)): `index.html` for the hand-written Forma
-  models, `xetal.html` for the X_eTaL ones (program, generated Forma-Pipe,
+- **Pages** (in [`www/`](www/)): `index.html` for the hand-written Sculta
+  models, `xetal.html` for the X_eTaL ones (program, generated Sculta-Pipe,
   render, blueprint, 3D), `anim.html` for the rigs in motion.
 - **Build and check:** `scripts/build.sh` builds everything into `out/`,
   `scripts/check.sh` is the gate (all models `--strict`, glTF validation,
   page tests, X_eTaL doc tests), `scripts/publish.py` copies what changed to
   `www/`. See [Build and publish](#build-and-publish).
-- **What it found:** what X_eTaL made easier and harder, and the Forma
+- **What it found:** what X_eTaL made easier and harder, and the Sculta
   limitations met: [`docs/plan.md`, "Wrap-up"](docs/plan.md#wrap-up-what-the-saga-found-step-18).
-  A native `forma` extension for X_eTaL-extensions, so a program can check
-  its own solids, is proposed in [`docs/forma-extension.md`](docs/forma-extension.md);
+  A native `sculta` extension for X_eTaL-extensions, so a program can check
+  its own solids, is proposed in [`docs/sculta-extension.md`](docs/sculta-extension.md);
   the asks, one file per repository: [`docs/xetal-extensions-asks.md`](docs/xetal-extensions-asks.md),
   [`docs/xetal-graphics-asks.md`](docs/xetal-graphics-asks.md).
 
-[<img src="docs/images/live-xetal.png" width="720" alt="The live X_eTaL models page: a contents list of the model groups, group tabs, and the ring card with its X_eTaL program beside Forma's four-view render">](https://softwarewrighter.github.io/try-forma/xetal.html)
+[<img src="docs/images/live-xetal.png" width="720" alt="The live X_eTaL models page: a contents list of the model groups, group tabs, and the ring card with its X_eTaL program beside Sculta's four-view render">](https://softwarewrighter.github.io/try-sculta/xetal.html)
 
 ## Models
 
 | Model | Script | Preview |
 |---|---|---|
-| Mounting flange | [`models/flange.forma`](models/flange.forma) | <img src="www/files/flange.png" width="200"> |
-| Spur gear pair | [`models/gears.forma`](models/gears.forma) | <img src="www/files/gears.png" width="200"> |
-| Coffee mug | [`models/mug.forma`](models/mug.forma) | <img src="www/files/mug.png" width="200"> |
-| Toy rocket | [`models/rocket.forma`](models/rocket.forma) | <img src="www/files/rocket.png" width="200"> |
-| Side table | [`models/table.forma`](models/table.forma) | <img src="www/files/table.png" width="200"> |
-| Hex bolt | [`models/bolt.forma`](models/bolt.forma) | <img src="www/files/bolt.png" width="200"> |
-| 5-DOF robot arm | [`models/robot_arm.forma`](models/robot_arm.forma) | <img src="www/files/robot_arm.png" width="200"> |
-| Lazy-susan turntable | [`models/turntable.forma`](models/turntable.forma) | <img src="www/files/turntable.png" width="200"> |
-| Pick-and-place soldering machine | [`models/pick_and_place.forma`](models/pick_and_place.forma) | <img src="www/files/pick_and_place.png" width="200"> |
-| Goblin | [`models/goblin.forma`](models/goblin.forma) | <img src="www/files/goblin.png" width="200"> |
-| Elf | [`models/elf.forma`](models/elf.forma) | <img src="www/files/elf.png" width="200"> |
-| Dwarf | [`models/dwarf.forma`](models/dwarf.forma) | <img src="www/files/dwarf.png" width="200"> |
-| Orc | [`models/orc.forma`](models/orc.forma) | <img src="www/files/orc.png" width="200"> |
-| Troll | [`models/troll.forma`](models/troll.forma) | <img src="www/files/troll.png" width="200"> |
+| Mounting flange | [`models/flange.sculta`](models/flange.sculta) | <img src="www/files/flange.png" width="200"> |
+| Spur gear pair | [`models/gears.sculta`](models/gears.sculta) | <img src="www/files/gears.png" width="200"> |
+| Coffee mug | [`models/mug.sculta`](models/mug.sculta) | <img src="www/files/mug.png" width="200"> |
+| Toy rocket | [`models/rocket.sculta`](models/rocket.sculta) | <img src="www/files/rocket.png" width="200"> |
+| Side table | [`models/table.sculta`](models/table.sculta) | <img src="www/files/table.png" width="200"> |
+| Hex bolt | [`models/bolt.sculta`](models/bolt.sculta) | <img src="www/files/bolt.png" width="200"> |
+| 5-DOF robot arm | [`models/robot_arm.sculta`](models/robot_arm.sculta) | <img src="www/files/robot_arm.png" width="200"> |
+| Lazy-susan turntable | [`models/turntable.sculta`](models/turntable.sculta) | <img src="www/files/turntable.png" width="200"> |
+| Pick-and-place soldering machine | [`models/pick_and_place.sculta`](models/pick_and_place.sculta) | <img src="www/files/pick_and_place.png" width="200"> |
+| Goblin | [`models/goblin.sculta`](models/goblin.sculta) | <img src="www/files/goblin.png" width="200"> |
+| Elf | [`models/elf.sculta`](models/elf.sculta) | <img src="www/files/elf.png" width="200"> |
+| Dwarf | [`models/dwarf.sculta`](models/dwarf.sculta) | <img src="www/files/dwarf.png" width="200"> |
+| Orc | [`models/orc.sculta`](models/orc.sculta) | <img src="www/files/orc.png" width="200"> |
+| Troll | [`models/troll.sculta`](models/troll.sculta) | <img src="www/files/troll.png" width="200"> |
 
 Each model builds to `out/files/<name>.glb`, `.png` and `.svg`; the published
 copies are in [`www/files/`](www/files/) (see [Build and publish](#build-and-publish)).
 The characters are built from unions of ellipsoids and capsules, each material
 a separate named part (skin, clothes, eyes, weapon).
 
-## X_eTaL: Forma.xtl
+## X_eTaL: Sculta.xtl
 
-[`xtl/Forma.xtl`](xtl/Forma.xtl) is an [X_eTaL](https://github.com/softwarewrighter/X_eTaL)
-library that writes Forma-Pipe for you, so a model can be computed with array
+[`xtl/Sculta.xtl`](xtl/Sculta.xtl) is an [X_eTaL](https://github.com/softwarewrighter/X_eTaL)
+library that writes Sculta-Pipe for you, so a model can be computed with array
 programming instead of typed by hand. A shape is its call as text, an operation
 is a pipe line, and a part is a shape joined with its operations by `c_at`:
 
 ```
-"f:" u_se< "Forma"
+"f:" u_se< "Sculta"
 plate := "plate" f:p_art (f:b_ox 4 2 0.4) c_at ("vertical" f:b_evel 0.2) c_at "steel" f:m_at 0.6 0.65 0.7
-n := (f:s_cript e_nclose plate) []N_PUT "plate.forma"
+n := (f:s_cript e_nclose plate) []N_PUT "plate.sculta"
 ```
 
 Numbers are written with at most three decimals and no float noise; points are
@@ -88,17 +96,17 @@ Numbers are written with at most three decimals and no float noise; points are
 `Geometry3D` has them). Put `xtl/` on `XETAL_PATH` to import it:
 
 ```bash
-XETAL_PATH=xtl xetal doc --test xtl/Forma.xtl                  # its 83 doc examples
-XETAL_PATH=xtl xetal run xtl/tests/smoke.xtl smoke.forma      # every shape and operation
-forma eval --strict --scene --render smoke.png smoke.forma
+XETAL_PATH=xtl xetal doc --test xtl/Sculta.xtl                  # its 83 doc examples
+XETAL_PATH=xtl xetal run xtl/tests/smoke.xtl smoke.sculta      # every shape and operation
+sculta eval --strict --scene --render smoke.png smoke.sculta
 ```
 
 ### X_eTaL models
 
 Models can also be X_eTaL programs: `models/xetal/<name>.xtl` imports
-`Forma.xtl` and writes its script to the path given as its first argument
+`Sculta.xtl` and writes its script to the path given as its first argument
 (`written := script []N_PUT d_isclose f_irst []ARGS`).
-`scripts/xetal-to-forma.sh` runs each one into `models/gen/<name>.forma`
+`scripts/xetal-to-sculta.sh` runs each one into `models/gen/<name>.sculta`
 (generated, committed, not to be edited), and `scripts/build.sh` runs it first,
 then builds the generated scripts with the rest. The first is
 [`models/xetal/ring.xtl`](models/xetal/ring.xtl): a ring fence whose posts and
@@ -118,7 +126,7 @@ The array-geometry models show what whole-array programming makes short:
 The castles stand on generated terrain. [`xtl/Castle.xtl`](xtl/Castle.xtl) holds
 the reusable pieces (a crenellated wall between two points, a gate wall with an
 arch, round and square towers, conical roofs, and terrain: a height field as a
-Forma sheet with skirts), so the two castles differ only in their ground
+Sculta sheet with skirts), so the two castles differ only in their ground
 function and layout data:
 
 | Model | Preview |
@@ -129,7 +137,7 @@ function and layout data:
 ### Rigs: models ready to animate
 
 A rig-ready model is built at its rest pose with each moving part separate, in
-the glTF group of the joint that carries it (`f:g_roup`, Forma's `group()`: the
+the glTF group of the joint that carries it (`f:g_roup`, Sculta's `group()`: the
 groups nest like the joints, so the GLB's node tree is the joint tree). Beside
 its script the program writes a joint table, `models/gen/<name>.joints.json`
 ([`xtl/Rig.xtl`](xtl/Rig.xtl)): each joint's parent, group, pivot, axis,
@@ -160,7 +168,7 @@ once) and a walk cycle (`k:w_alk`: hips, knees, ankles and shoulders as sines
 of a phase vector). [`xtl/tests/kinematics.xtl`](xtl/tests/kinematics.xtl), in
 the gate, checks it on the rigs' own tables: forward kinematics puts the
 elbow, the wrist and a finger (after wrist pitch and roll) exactly where the
-hand-written `robot_arm.forma` puts them at its pose; inverse kinematics
+hand-written `robot_arm.sculta` puts them at its pose; inverse kinematics
 round-trips 400 planar targets, an arm target, 50 legs and the goblin's hand.
 
 ### Animation
@@ -172,7 +180,7 @@ another site):
 - **The robot arm** runs through five keyframes, eased, baked a frame at a
   time by [`models/anim/arm_poses.xtl`](models/anim/arm_poses.xtl) into
   `models/gen/arm_poses.anim.json`. At the second keyframe (the pose of
-  `robot_arm.forma`) the page checks that Three.js puts every joint where
+  `robot_arm.sculta`) the page checks that Three.js puts every joint where
   X_eTaL's forward kinematics does (to 0.0005 mm, the rounding of the file).
 - **The goblin** patrols the seaward wall walk of `castle_coast`, baked by
   [`models/anim/goblin_patrol.xtl`](models/anim/goblin_patrol.xtl): the path
@@ -199,7 +207,7 @@ carried once, every pivot inside a part of the joint or its parent).
 Three models use libraries from
 [X_eTaL-libraries](https://github.com/softwarewrighter/X_eTaL-libraries),
 a checkout beside this repository (`../X_eTaL-libraries`), at commit
-98e174e (`LIBRARIES_COMMIT`; `scripts/xetal-to-forma.sh` notes a checkout
+98e174e (`LIBRARIES_COMMIT`; `scripts/xetal-to-sculta.sh` notes a checkout
 at another commit and still runs). A program imports one with `u_se<` and
 an alias, as its own libraries (`"cs:" u_se< "Csv"`); X_eTaL finds it on
 `XETAL_PATH`, which needs every `libs/<Name>/src` directory, since the
@@ -207,10 +215,10 @@ libraries import each other (Csv needs Strings, Lists and Parsing):
 
 ```bash
 export XETAL_PATH="xtl:$(ls -d ../X_eTaL-libraries/libs/*/src | paste -sd: -)"
-xetal run models/xetal/bar_chart.xtl models/gen/bar_chart.forma
+xetal run models/xetal/bar_chart.xtl models/gen/bar_chart.sculta
 ```
 
-`scripts/xetal-to-forma.sh` sets that path itself (`XETAL_LIBRARIES` names
+`scripts/xetal-to-sculta.sh` sets that path itself (`XETAL_LIBRARIES` names
 another checkout).
 
 | Model | Library | What it does with it | |
@@ -233,17 +241,17 @@ and the gate):
 
 ```bash
 export XETAL_PATH="xtl:$(ls -d ../X_eTaL-libraries/libs/*/src | paste -sd: -):../X_eTaL-extensions/extensions/cell/lib:../X_eTaL-extensions/extensions/blender/lib"
-xetal run models/xetal/cell_bench.xtl models/gen/cell_bench.forma
+xetal run models/xetal/cell_bench.xtl models/gen/cell_bench.sculta
 ```
 
 | Model | What it is | |
 | ----- | ---------- | - |
-| [`cell_parts`](models/xetal/cell_parts.xtl) | every part kind of the cell (`parts/*.toml`) as Forma parts ([`xtl/CellParts.xtl`](xtl/CellParts.xtl)): body, leads (a DIP's from its pin pattern), marks, in CellModels.xtl's colors | <img src="www/files/cell_parts.png" width="160"> |
+| [`cell_parts`](models/xetal/cell_parts.xtl) | every part kind of the cell (`parts/*.toml`) as Sculta parts ([`xtl/CellParts.xtl`](xtl/CellParts.xtl)): body, leads (a DIP's from its pin pattern), marks, in CellModels.xtl's colors | <img src="www/files/cell_parts.png" width="160"> |
 | [`cell_pcb`](models/xetal/cell_pcb.xtl) | the cell's 555 LED blinker (`circuits/blinker.toml`) on a two-layer board ([`xtl/Board.xtl`](xtl/Board.xtl)): leads formed through it, resistors banded by value, routes checked to join each net and no two (Graphs) | <img src="www/files/cell_pcb.png" width="160"> |
-| [`pick_and_place_pcb`](models/xetal/pick_and_place_pcb.xtl) | [`pick_and_place.forma`](models/pick_and_place.forma) read as it is, its placeholder board swapped for the blinker, the NE555 under the nozzle | <img src="www/files/pick_and_place_pcb.png" width="160"> |
+| [`pick_and_place_pcb`](models/xetal/pick_and_place_pcb.xtl) | [`pick_and_place.sculta`](models/pick_and_place.sculta) read as it is, its placeholder board swapped for the blinker, the NE555 under the nozzle | <img src="www/files/pick_and_place_pcb.png" width="160"> |
 | [`cell_bench`](models/xetal/cell_bench.xtl) | the cell's bench from the numbers its Blender models are built from ([`xtl/Bench.xtl`](xtl/Bench.xtl)): the arm at home, the tool rack, stage, microscope and trays where the cell's layout puts them | <img src="www/files/cell_bench.png" width="160"> |
 
-Built both ways, the 25 models take Blender 2.2 s and 683 KB, Forma 0.16 s
+Built both ways, the 25 models take Blender 2.2 s and 683 KB, Sculta 0.16 s
 and 339 KB; what else differs (colors, rigs, a bench that floats) is in
 [docs/plan.md](docs/plan.md), "The assembly cell".
 
@@ -251,8 +259,8 @@ and 339 KB; what else differs (colors, rigs, a bench that floats) is in
 
 [`neon_city`](models/xetal/neon_city.xtl) is X_eTaL-extensions' city from
 a seed (`extensions/blender/demos/NeonCity.xtl`, made there for Blender's
-Cycles and for Three.js) built by Forma: the program imports NeonCity.xtl
-and turns the rows of boxes it works out into Forma parts with
+Cycles and for Three.js) built by Sculta: the program imports NeonCity.xtl
+and turns the rows of boxes it works out into Sculta parts with
 [`xtl/City.xtl`](xtl/City.xtl): 240 lots of towers with tiers and spires,
 roof machines, aerials and beacons, neon bands and screens (emissive), the
 street, its lamps, two bridges, the gate of the great screen, signs, and
@@ -260,12 +268,12 @@ the cars and fliers halfway through the film (instances). The same seed is
 the same city; a second argument gives another:
 
 ```bash
-xetal run models/xetal/neon_city.xtl models/gen/neon_city.forma 11
+xetal run models/xetal/neon_city.xtl models/gen/neon_city.sculta 11
 ```
 
 <img src="www/files/neon_city.png" width="320" alt="the neon city: two walls of towers along an avenue, in four views">
 
-Forma builds it to a GLB in 1.0 s (1.18 MB); Blender, from the same
+Sculta builds it to a GLB in 1.0 s (1.18 MB); Blender, from the same
 calls, in 2.85 s (1.84 MB, with the film's motion). The night look, the
 lit windows, wet street, haze and bloom, is Cycles' shaders and does not
 carry over: [docs/plan.md](docs/plan.md), "The neon city".
@@ -295,7 +303,7 @@ its face.
 
 [X_eTaL-graphics](https://github.com/softwarewrighter/X_eTaL-graphics) draws
 X_eTaL arrays on the GPU (wgpu). [`tools/glb-to-gx.mjs`](tools/glb-to-gx.mjs)
-turns a Forma GLB into the arrays its `gx:m_esh!` takes, and
+turns a Sculta GLB into the arrays its `gx:m_esh!` takes, and
 [`gx/castle_plains.xtl`](gx/castle_plains.xtl) draws castle_plains there,
 offscreen: the castle as one mesh, and its 144 trees as one tree mesh
 ([`plains_tree`](models/xetal/plains_tree.xtl)) at 144 instance rows, in one
@@ -319,14 +327,14 @@ A rig goes whole: [`gx/robot_arm_rig.xtl`](gx/robot_arm_rig.xtl) loads
 robot_arm_rig's GLB as a node tree (`gx:g_ltf!`) and poses it by rows
 (`gx:p_ose!`), each joint's node turned about its pivot by
 [`xtl/Kinematics.xtl`](xtl/Kinematics.xtl), the joint table read with
-`d_ata<`: the pose `robot_arm.forma` is built in, and a keyframe of
+`d_ata<`: the pose `robot_arm.sculta` is built in, and a keyframe of
 `arm_poses.xtl` from the side.
 
 <img src="www/files/robot_arm_rig.gx_near.png" width="400" alt="robot_arm_rig drawn by X_eTaL-graphics from the side: the upper arm leaning back over the base, the forearm forward and up, the gripper level">
 
-How Forma's output maps onto it, what works and what does not:
+How Sculta's output maps onto it, what works and what does not:
 [docs/graphics-bridge.md](docs/graphics-bridge.md). What it needs to draw
-Forma's models whole, and where each ask stands (X_eTaL-graphics took up
+Sculta's models whole, and where each ask stands (X_eTaL-graphics took up
 T1, T5 and T8 on 2026-12-09, T2, T3 and T6 by 2026-12-10, and T7 on
 2026-12-11; T4 is planned):
 [docs/xetal-graphics-asks.md](docs/xetal-graphics-asks.md).
@@ -336,11 +344,11 @@ T1, T5 and T8 on 2026-12-09, T2, T3 and T6 by 2026-12-10, and T7 on
 Three pages, generated by `scripts/gen-preview.py` (run at the end of
 `scripts/build.sh`) and linked to each other, published in [`www/`](www/):
 
-- `index.html`: the hand-written Forma models, each with its Forma-Pipe script,
+- `index.html`: the hand-written Sculta models, each with its Sculta-Pipe script,
   the build command, the render, the blueprint and an interactive 3D view,
   grouped in tabs with a contents list.
 - `xetal.html`: the X_eTaL-controlled models, each with the X_eTaL program, the
-  Forma-Pipe it generated and the commands (in tabs), beside the same results.
+  Sculta-Pipe it generated and the commands (in tabs), beside the same results.
 - `anim.html`: the rigs animated (see [Animation](#animation)).
 
 Serve a site folder so the 3D view can load the models:
@@ -365,7 +373,7 @@ scripts/publish-pages.sh    # after committing: www/ to the gh-pages branch (the
 scripts/check-live.sh       # then: wait until Pages serves it, run the anim checks live
 ```
 
-The live site is https://softwarewrighter.github.io/try-forma/: GitHub
+The live site is https://softwarewrighter.github.io/try-sculta/: GitHub
 Pages serves the `gh-pages` branch, which `scripts/publish-pages.sh`
 replaces with `www/` (one commit, no history, plus `.nojekyll`), as the
 X_eTaL repositories publish theirs. It refuses a work tree with
@@ -387,7 +395,7 @@ ignored by git. `www/` is the published site, committed, and changed only by
 `scripts/publish.py`: deliberately, when a change is worth publishing. It
 copies a file only when it is new or differs, and removes what the build no
 longer makes. A GLB with the same JSON and the same triangles (corners
-compared by position and normal, in any order) counts as unchanged: Forma's
+compared by position and normal, in any order) counts as unchanged: Sculta's
 vertex order is not deterministic for some operations (`shell` on a loft, as
 in the vase), and a reordering is not worth republishing.
 
@@ -398,9 +406,9 @@ version in `live/Cargo.lock` (on `PATH`, or the one trunk caches); `wasm-opt`
 shrinks it when present. The build is reproducible: an unchanged build leaves
 `www/live/` as it is.
 
-The script uses the `FORMA` environment variable if set, then a sibling
-checkout at `../../wrong-nebula/forma/target/release/forma`, then `forma` on
-`PATH`, and finally `npx -y forma-3d` (the WASM build from npm).
+The script uses the `SCULTA` environment variable if set, then a sibling
+checkout at `../../wrong-nebula/sculta/target/release/sculta`, then `sculta` on
+`PATH`, and finally `npx -y sculta-3d` (the WASM build from npm).
 
 ### Check
 
@@ -409,7 +417,7 @@ scripts/check.sh
 ```
 
 The gate to run before every commit. It builds every model with
-`forma eval --strict` (watertight and manifold, or the build fails), validates
+`sculta eval --strict` (watertight and manifold, or the build fails), validates
 every GLB with the Khronos glTF validator, checks the joint tables, and tests
 the model pages in jsdom: the group tabs, the model links, the view and code
 tabs, the 3D viewer, the page switcher, and that every linked file exists.
@@ -420,11 +428,11 @@ head land on targets (IK and look-at in X_eTaL, posed by Three.js), and every
 control works. It tests the pages of both `out/` and `www/`, and reports
 whether `www/` lags the build (a report, not a failure: publishing is
 deliberate). Last, the X_eTaL doc examples and tests, the solids checks
-(`tools/solids.mjs` writes Forma's measurements of every X_eTaL model as
+(`tools/solids.mjs` writes Sculta's measurements of every X_eTaL model as
 `.xtln`, and `xtl/tests/solids.xtl` checks them: watertight parts, castles
 standing on their terrain, what touches the bench's floor, one cube a
 tensor element, rig pivots inside their parts; it must also fail on a
-spoiled copy; see [docs/forma-extension.md](docs/forma-extension.md),
+spoiled copy; see [docs/sculta-extension.md](docs/sculta-extension.md),
 "Now, without the extension"), and the live crate
 natively against `xetal run` on 400 commands. It needs Node and npm (`brew
 install node`) and Google Chrome or Chromium (`CHROME` names another); the

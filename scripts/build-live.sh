@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build live/ (the goblin's live kinematics: live/goblin.xtl run
-# by X_eTaL compiled to WebAssembly) into live/pkg/: try_forma_live.js and
-# try_forma_live_bg.wasm, which scripts/build.sh copies to out/live/ for
+# by X_eTaL compiled to WebAssembly) into live/pkg/: try_sculta_live.js and
+# try_sculta_live_bg.wasm, which scripts/build.sh copies to out/live/ for
 # anim.html. Needs the sibling checkout ../X_eTaL, its Rust (live/
 # rust-toolchain.toml, with the wasm32 target), and the wasm-bindgen CLI of
 # the version in live/Cargo.lock (on PATH, or the one trunk caches);
@@ -33,9 +33,9 @@ root=$(cd ../.. && pwd)
 export CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUSTFLAGS="--remap-path-prefix=$root=/src --remap-path-prefix=$HOME/.cargo=/cargo --remap-path-prefix=$HOME/.rustup=/rustup"
 cargo build --quiet --locked --release --target wasm32-unknown-unknown --lib
 rm -rf pkg
-"$bindgen" --target web --no-typescript --out-dir pkg target/wasm32-unknown-unknown/release/try_forma_live.wasm
+"$bindgen" --target web --no-typescript --out-dir pkg target/wasm32-unknown-unknown/release/try_sculta_live.wasm
 if [[ -n "$opt" ]]; then
   "$opt" -Os --enable-bulk-memory --enable-nontrapping-float-to-int --enable-sign-ext --enable-mutable-globals \
-    -o pkg/try_forma_live_bg.wasm pkg/try_forma_live_bg.wasm
+    -o pkg/try_sculta_live_bg.wasm pkg/try_sculta_live_bg.wasm
 fi
-echo "live: $(wc -c < pkg/try_forma_live_bg.wasm | tr -d ' ') bytes of WebAssembly (X_eTaL $(git -C ../../X_eTaL rev-parse --short HEAD))"
+echo "live: $(wc -c < pkg/try_sculta_live_bg.wasm | tr -d ' ') bytes of WebAssembly (X_eTaL $(git -C ../../X_eTaL rev-parse --short HEAD))"

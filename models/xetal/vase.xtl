@@ -4,8 +4,8 @@
 ## and the outline is the two joined. The fluted vase lofts through
 ## star-shaped sections whose radius depends on angle and height, so the
 ## flutes twist as they rise.
-## Run: XETAL_PATH=xtl xetal run models/xetal/vase.xtl models/gen/vase.forma
-"f:" u_se< "Forma"
+## Run: XETAL_PATH=xtl xetal run models/xetal/vase.xtl models/gen/vase.sculta
+"f:" u_se< "Sculta"
 
 h := 30.0
 n := 48

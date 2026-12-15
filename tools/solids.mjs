@@ -1,14 +1,14 @@
 #!/usr/bin/env node
-// Forma's observations of the X_eTaL models, as X_eTaL data (.xtln), for
+// Sculta's observations of the X_eTaL models, as X_eTaL data (.xtln), for
 // xtl/tests/solids.xtl: the first pass of a two-pass check, standing in
-// for the forma extension asked of X_eTaL-extensions (docs/forma-extension.md,
-// docs/xetal-extensions-asks.md E1). For every models/gen/*.forma it runs
-// `forma eval --strict --json` and writes OUT/<name>.xtln:
-//   names    the parts, sorted as Forma sorts them
-//   measure  a row a part, the columns of fm:m_easure!: watertight (1 or
+// for the sculta extension asked of X_eTaL-extensions (docs/sculta-extension.md,
+// docs/xetal-extensions-asks.md E1). For every models/gen/*.sculta it runs
+// `sculta eval --strict --json` and writes OUT/<name>.xtln:
+//   names    the parts, sorted as Sculta sorts them
+//   measure  a row a part, the columns of sc:m_easure!: watertight (1 or
 //            0), non-manifold edges, boundary edges, components, genus,
 //            volume, surface area, bbox min x y z, bbox max x y z
-// and, for the models in LINTED, `forma lint --report-disjoint --json`:
+// and, for the models in LINTED, `sculta lint --report-disjoint --json`:
 //   touch    a row a pair of parts that touch or overlap (from 1)
 // and, for a rig (models/gen/<name>.joints.json):
 //   pivots   a row a joint (x y z); jointParent (0 for the root);
@@ -18,15 +18,15 @@
 // With SPOILED it also writes the same data there with five faults, one a
 // check, so the gate can prove that solids.xtl fails on each (see SPOILS).
 //
-// Usage: node tools/solids.mjs FORMA OUT [SPOILED]
+// Usage: node tools/solids.mjs SCULTA OUT [SPOILED]
 
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, writeFileSync, existsSync, readFileSync } from "node:fs";
 import { join, basename } from "node:path";
 
-const [forma, out, spoiled] = process.argv.slice(2);
-if (!forma || !out) {
-  console.error("usage: node tools/solids.mjs FORMA OUT [SPOILED]");
+const [sculta, out, spoiled] = process.argv.slice(2);
+if (!sculta || !out) {
+  console.error("usage: node tools/solids.mjs SCULTA OUT [SPOILED]");
   process.exit(2);
 }
 const GEN = "models/gen";
@@ -53,7 +53,7 @@ const SPOILS = {
 };
 
 function run(args) {
-  return JSON.parse(execFileSync(forma, args, { encoding: "utf8", maxBuffer: 1 << 28 }));
+  return JSON.parse(execFileSync(sculta, args, { encoding: "utf8", maxBuffer: 1 << 28 }));
 }
 
 // X_eTaL numbers: Floats always with a point, so the type is Float.
@@ -69,8 +69,8 @@ const ints = (v) => (v.length === 1 ? `1 r_eshape ${v[0]}` : v.join(" "));
 mkdirSync(out, { recursive: true });
 if (spoiled) mkdirSync(spoiled, { recursive: true });
 const models = [], rigs = [];
-for (const file of readdirSync(GEN).filter((f) => f.endsWith(".forma")).sort()) {
-  const name = basename(file, ".forma");
+for (const file of readdirSync(GEN).filter((f) => f.endsWith(".sculta")).sort()) {
+  const name = basename(file, ".sculta");
   const path = join(GEN, file);
   const parts = run(["eval", "--strict", "--json", path]).parts;
   const d = { names: Object.keys(parts).sort() };
@@ -82,7 +82,7 @@ for (const file of readdirSync(GEN).filter((f) => f.endsWith(".forma")).sort()) 
   if (LINTED.includes(name)) {
     const lint = run(["lint", "--report-disjoint", "--json", path]);
     if (lint.findings.some((f) => f.code === "CONTACT_CHECK_INCOMPLETE")) {
-      throw new Error(`${name}: forma lint did not check every pair`);
+      throw new Error(`${name}: sculta lint did not check every pair`);
     }
     d.touch = lint.contacts.filter((c) => c.kind !== "Disjoint")
       .map((c) => [d.names.indexOf(c.a) + 1, d.names.indexOf(c.b) + 1]);
@@ -116,7 +116,7 @@ console.log(`${models.length} models observed${spoiled ? ", and spoiled" : ""}`)
 
 function write(dir, name, file, d, note) {
   const lines = [
-    `## Forma's observation of models/gen/${file} (tools/solids.mjs${note}).`,
+    `## Sculta's observation of models/gen/${file} (tools/solids.mjs${note}).`,
     `names := ${texts(d.names)}`,
     `measure := ${matrix(d.measure, float)}`,
   ];

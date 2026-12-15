@@ -1,4 +1,4 @@
-## The assembly cell's parts library as Forma parts: every kind in
+## The assembly cell's parts library as Sculta parts: every kind in
 ## ../X_eTaL-extensions/extensions/cell/parts/*.toml (read there by
 ## xtl/Toml.xtl), its body, its leads (a DIP's worked out from its pin
 ## pattern) and its marks, colored as the cell's CellModels.xtl colors
@@ -6,9 +6,9 @@
 ## TO-92 at the back, the axial parts, the radial ones and the tile, the
 ## board and the battery snap in front; each kind in its own group
 ## (cell_parts/KIND), its body's center at z 0.
-## Run: scripts/xetal-to-forma.sh (XETAL_PATH: xtl, the cell's lib/,
+## Run: scripts/xetal-to-sculta.sh (XETAL_PATH: xtl, the cell's lib/,
 ## the blender extension's lib/)
-"f:" u_se< "Forma"
+"f:" u_se< "Sculta"
 "cp:" u_se< "CellParts"
 
 ## places: where each kind stands, x y z (mm), in cp:kinds' order

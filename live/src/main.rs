@@ -4,7 +4,7 @@
 use std::io::BufRead;
 
 fn main() {
-    let (mut live, printed) = match try_forma_live::Live::start() {
+    let (mut live, printed) = match try_sculta_live::Live::start() {
         Ok(x) => x,
         Err(e) => {
             eprintln!("{e}");

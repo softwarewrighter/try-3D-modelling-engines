@@ -1,8 +1,8 @@
 ## Ring fence: a disc with a ring of posts, each capped by a ball, a rail
 ## around their tops and a post in the middle. The post places are one
 ## 3 x n matrix computed from n angles, so changing n re-spaces the ring.
-## Run: XETAL_PATH=xtl xetal run models/xetal/ring.xtl models/gen/ring.forma
-"f:" u_se< "Forma"
+## Run: XETAL_PATH=xtl xetal run models/xetal/ring.xtl models/gen/ring.sculta
+"f:" u_se< "Sculta"
 
 ## h:r_ing (n, r, z): n points evenly round a circle of radius r at height
 ## z, a 3 x n matrix (one column a point).

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The gate: run before every commit.
-#  1. build the site in out/: every model with forma eval --strict
+#  1. build the site in out/: every model with sculta eval --strict
 #     (scripts/build.sh fails on any error)
 #  2. validate every out/files/*.glb with the Khronos glTF validator, and every
 #     joint table (models/gen/*.joints.json) against itself and its GLB
@@ -29,7 +29,7 @@ trap 'rm -f "$log"' EXIT
 if ! scripts/build.sh > "$log" 2>&1; then
   cat "$log"; echo "check: build failed" >&2; exit 1
 fi
-# One line a model: its name and Forma's OK summary.
+# One line a model: its name and Sculta's OK summary.
 awk '/^   models\/xetal\//{print} /^   gx/{print} /^== /{name=$2} /^OK /{printf "   %-16s %s\n", name, $0} /^wrote /{print "   " $0}' "$log"
 
 echo "== 2/4 glTF validation and joint tables"
@@ -48,8 +48,8 @@ python3 scripts/publish.py --check | tail -1 | sed 's/^/   /'
 
 echo "== 4/4 X_eTaL library"
 command -v xetal >/dev/null || { echo "check: xetal not found (build ../X_eTaL)" >&2; exit 1; }
-forma=${FORMA:-../../wrong-nebula/forma/target/release/forma}
-[[ -x "$forma" ]] || forma=forma
+sculta=${SCULTA:-../../wrong-nebula/sculta/target/release/sculta}
+[[ -x "$sculta" ]] || sculta=sculta
 source scripts/xetal-path.sh
 for lib in xtl/*.xtl; do
   xetal doc --test "$lib" > "$log" 2>&1 || { cat "$log"; echo "check: $lib doc tests failed" >&2; exit 1; }
@@ -57,24 +57,24 @@ for lib in xtl/*.xtl; do
 done
 smoke=$(mktemp -d)
 trap 'rm -f "$log"; rm -rf "$smoke"' EXIT
-xetal run xtl/tests/smoke.xtl "$smoke/smoke.forma" > "$log" 2>&1 || { cat "$log"; echo "check: smoke.xtl failed" >&2; exit 1; }
-"$forma" eval --strict --scene "$smoke/smoke.forma" > "$log" 2>&1 || { cat "$log"; echo "check: smoke.forma failed to build" >&2; exit 1; }
-echo "   smoke.xtl -> smoke.forma: $(head -1 "$log")"
+xetal run xtl/tests/smoke.xtl "$smoke/smoke.sculta" > "$log" 2>&1 || { cat "$log"; echo "check: smoke.xtl failed" >&2; exit 1; }
+"$sculta" eval --strict --scene "$smoke/smoke.sculta" > "$log" 2>&1 || { cat "$log"; echo "check: smoke.sculta failed to build" >&2; exit 1; }
+echo "   smoke.xtl -> smoke.sculta: $(head -1 "$log")"
 xetal run xtl/tests/kinematics.xtl > "$log" 2>&1 || { cat "$log"; echo "check: kinematics tests failed" >&2; exit 1; }
-echo "   kinematics.xtl: $(grep -c '^ok' "$log") checks ok (FK against robot_arm.forma, IK round trips)"
-# The solids, checked from X_eTaL in two passes (the forma extension is
-# only asked for: docs/xetal-extensions-asks.md E1): Forma's observations
+echo "   kinematics.xtl: $(grep -c '^ok' "$log") checks ok (FK against robot_arm.sculta, IK round trips)"
+# The solids, checked from X_eTaL in two passes (the sculta extension is
+# only asked for: docs/xetal-extensions-asks.md E1): Sculta's observations
 # as .xtln, then xtl/tests/solids.xtl on them; and on a spoiled copy,
 # which must fail every check its faults touch (6 of 15).
-node tools/solids.mjs "$forma" "$smoke/solids" "$smoke/spoiled" > /dev/null
+node tools/solids.mjs "$sculta" "$smoke/solids" "$smoke/spoiled" > /dev/null
 xetal run xtl/tests/solids.xtl "$smoke/solids" > "$log" 2>&1 || { cat "$log"; echo "check: solids tests failed" >&2; exit 1; }
 echo "   solids.xtl: $(tail -1 "$log") (watertight, castles grounded, bench contacts, tensor blocks, rig pivots)"
 if xetal run xtl/tests/solids.xtl "$smoke/spoiled" > "$log" 2>&1 || ! grep -q '6 of 15 solid checks failed' "$log"; then
   cat "$log"; echo "check: solids.xtl did not fail as it should on spoiled data" >&2; exit 1
 fi
 echo "   solids.xtl on spoiled data: $(grep -c '^FAIL' "$log") checks fail, as they should"
-scripts/xetal-to-forma.sh --check > "$log" 2>&1 || { cat "$log"; echo "check: models/gen/ is stale" >&2; exit 1; }
-echo "   models/gen/ up to date ($(ls models/gen/*.forma 2>/dev/null | wc -l | tr -d ' ') generated)"
+scripts/xetal-to-sculta.sh --check > "$log" 2>&1 || { cat "$log"; echo "check: models/gen/ is stale" >&2; exit 1; }
+echo "   models/gen/ up to date ($(ls models/gen/*.sculta 2>/dev/null | wc -l | tr -d ' ') generated)"
 (cd live && cargo fmt --check) || { echo "check: live/ is not formatted (cd live && cargo fmt)" >&2; exit 1; }
 (cd live && cargo build --quiet --locked --release) || { echo "check: live/ does not build" >&2; exit 1; }
 xetal run live/goblin.xtl < live/tests/lines.txt > "$log.cli" 2>&1 || { cat "$log.cli"; echo "check: live/goblin.xtl failed" >&2; exit 1; }

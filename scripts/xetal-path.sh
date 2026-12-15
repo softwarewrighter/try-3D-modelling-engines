@@ -1,6 +1,6 @@
-# Sourced by scripts/xetal-to-forma.sh and scripts/check.sh: sets
+# Sourced by scripts/xetal-to-sculta.sh and scripts/check.sh: sets
 # XETAL_PATH for the models' programs and xtl/'s libraries:
-#   xtl                         this repository's libraries (Forma.xtl, ...)
+#   xtl                         this repository's libraries (Sculta.xtl, ...)
 #   X_eTaL-libraries            every libs/<Name>/src of ../X_eTaL-libraries
 #                               (or XETAL_LIBRARIES), as its README says
 #   X_eTaL-extensions           .../extensions/cell/lib (CellModels.xtl),

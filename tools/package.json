@@ -1,5 +1,5 @@
 {
-  "name": "try-forma-tools",
+  "name": "try-sculta-tools",
   "private": true,
   "description": "Dev tools for scripts/check.sh: glTF validation and preview-page tests",
   "type": "module",

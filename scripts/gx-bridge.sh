@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The bridge to X_eTaL-graphics (docs/graphics-bridge.md): Forma's GLBs as
+# The bridge to X_eTaL-graphics (docs/graphics-bridge.md): Sculta's GLBs as
 # the arrays gx:m_esh! takes, and gx/*.xtl programs drawing them offscreen.
 #  1. tools/glb-to-gx.mjs writes, in gx/build/ (gitignored): CastlePlains.xtl
 #     (castle_plains without its trees), PlainsTree.xtl (one tree), and

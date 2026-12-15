@@ -3,7 +3,7 @@
 # checkout ../../X_eTaL (read, never changed from here); see
 # scripts/build-live.sh and live/README.md.
 [package]
-name = "try-forma-live"
+name = "try-sculta-live"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"

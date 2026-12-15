@@ -5,8 +5,8 @@
 ## of pi r^2 up the inside; the fill line is the root of "volume so far
 ## minus 750 ml". The wine is a solid of its own up to that line.
 ## Units mm.
-## Run: XETAL_PATH=xtl:<X_eTaL-libraries' libs/*/src> xetal run models/xetal/bottle.xtl models/gen/bottle.forma
-"f:" u_se< "Forma"
+## Run: XETAL_PATH=xtl:<X_eTaL-libraries' libs/*/src> xetal run models/xetal/bottle.xtl models/gen/bottle.sculta
+"f:" u_se< "Sculta"
 "pl:" u_se< "Polynomials"
 
 ### The profile

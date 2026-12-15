@@ -1,4 +1,4 @@
-## The goblin (models/goblin.forma), ready to animate: the same ellipsoids
+## The goblin (models/goblin.sculta), ready to animate: the same ellipsoids
 ## and capsules, but each body segment is its own part in the glTF group of
 ## the joint that carries it. The capsules are the bones: a capsule's ends
 ## are joint pivots, so the chain of pivots in the joint table
@@ -6,8 +6,8 @@
 ## skeleton. Joints: the spine, the neck (turns) and head (nods); for each
 ## side the shoulder, elbow, hip, knee and ankle, all hinges. The goblin faces -y, so +x is its left; the
 ## dagger is in its left hand. Units m.
-## Run: XETAL_PATH=xtl xetal run models/xetal/goblin_rig.xtl models/gen/goblin_rig.forma
-"f:" u_se< "Forma"
+## Run: XETAL_PATH=xtl xetal run models/xetal/goblin_rig.xtl models/gen/goblin_rig.sculta
+"f:" u_se< "Sculta"
 "r:" u_se< "Rig"
 
 ### Shapes

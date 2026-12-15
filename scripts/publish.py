@@ -8,7 +8,7 @@ is worth publishing, then commit www/.
 A file is copied when it is new or differs; a file in www/ that the build no
 longer makes is removed. A GLB counts as unchanged when its JSON is the same
 and so are its triangles, compared as position and normal corners in any
-order: Forma's vertex order is not deterministic for some operations (shell
+order: Sculta's vertex order is not deterministic for some operations (shell
 on a loft, as in the vase), and a reordering alone is not a change.
 
 Usage:

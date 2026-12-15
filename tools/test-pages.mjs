@@ -109,8 +109,8 @@ async function testPage(file) {
       const shown = [...c.querySelectorAll("[data-codepane]")].filter((p) => !p.hidden).map((p) => p.dataset.codepane);
       return shown.join() === b.dataset.code && b.classList.contains("on");
     });
-    const forma = c.querySelector('[data-codepane="forma"]').textContent;
-    check(ok && !forma.startsWith("(not generated"), `${c.id}: code tabs (program, generated Forma-Pipe, commands)`);
+    const sculta = c.querySelector('[data-codepane="sculta"]').textContent;
+    check(ok && !sculta.startsWith("(not generated"), `${c.id}: code tabs (program, generated Sculta-Pipe, commands)`);
   }
 
   checkLinks(w, file);
@@ -169,7 +169,7 @@ function checkSources(w) {
 function checkFooter(w) {
   const f = w.document.querySelector("footer");
   const text = f ? f.textContent.replace(/\s+/g, " ") : "";
-  const repo = f && [...f.querySelectorAll("a")].some((a) => a.href === "https://github.com/softwarewrighter/try-forma");
+  const repo = f && [...f.querySelectorAll("a")].some((a) => a.href === "https://github.com/softwarewrighter/try-sculta");
   const build = f && f.querySelector("span.build");
   const stamp = build && /^build\(\S+ [0-9a-f]{7} \d{8}T\d{4}\)$/.test(build.textContent)
     && build.dataset.sha === build.textContent.split(" ")[1];
@@ -219,7 +219,7 @@ function chromeBinary() {
 
 // A DevTools-protocol session with one page.
 async function openChrome() {
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "try-forma-chrome-"));
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "try-sculta-chrome-"));
   const proc = spawn(chromeBinary(), ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`,
     "--no-first-run", "--no-default-browser-check", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
     "--window-size=1400,1000", "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
@@ -318,7 +318,7 @@ async function testAnim(file) {
   const { page, evaluate, problems } = chrome;
   try {
     // ANIM_URL runs these checks on a deployed anim.html instead (the live
-    // site: ANIM_URL=https://softwarewrighter.github.io/try-forma/anim.html).
+    // site: ANIM_URL=https://softwarewrighter.github.io/try-sculta/anim.html).
     await page("Page.navigate", { url: process.env.ANIM_URL || `http://127.0.0.1:${server.address().port}/anim.html` });
     const loaded = await until(evaluate, "!!(window.anim && window.anim.ready)");
     const ready = loaded && await evaluate("window.anim.ready");

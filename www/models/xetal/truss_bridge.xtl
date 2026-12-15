@@ -3,8 +3,8 @@
 ## bracing across the top and stone abutments at the ends. The zigzag is
 ## index arithmetic: point j is at x = j L / 2n, on the top chord when j
 ## is even. Change the span, the panels or the height and it re-forms.
-## Run: XETAL_PATH=xtl xetal run models/xetal/truss_bridge.xtl models/gen/truss_bridge.forma
-"f:" u_se< "Forma"
+## Run: XETAL_PATH=xtl xetal run models/xetal/truss_bridge.xtl models/gen/truss_bridge.sculta
+"f:" u_se< "Sculta"
 
 span := 24.0
 n := 8

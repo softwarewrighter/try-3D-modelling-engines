@@ -1,24 +1,24 @@
-## Checks of the solids Forma built from the X_eTaL models: what the
-## models promise, on Forma's own measurements. The second pass of a
-## two-pass check: tools/solids.mjs ran `forma eval --json` (and `forma
-## lint` where its contacts are complete) on every models/gen/*.forma and
+## Checks of the solids Sculta built from the X_eTaL models: what the
+## models promise, on Sculta's own measurements. The second pass of a
+## two-pass check: tools/solids.mjs ran `sculta eval --json` (and `sculta
+## lint` where its contacts are complete) on every models/gen/*.sculta and
 ## wrote the observations as .xtln files into a directory, read here at
-## run time with []X_GET. A forma extension (docs/forma-extension.md, ask
-## E1 in docs/xetal-extensions-asks.md) would let a program ask Forma
+## run time with []X_GET. A sculta extension (docs/sculta-extension.md, ask
+## E1 in docs/xetal-extensions-asks.md) would let a program ask Sculta
 ## itself; until then the data comes in this way.
 ## Each check prints "ok" or "FAIL" and what it checked; after the last,
 ## any FAIL stops the run with []P_ANIC (exit status 1), so
 ## scripts/check.sh fails.
 ## Run: xetal run xtl/tests/solids.xtl DIR (the directory tools/solids.mjs
 ## wrote, an absolute path).
-"f:" u_se< "Forma"
+"f:" u_se< "Sculta"
 "cn:" u_se< "Contract"
 
 dir := d_isclose f_irst []ARGS
 ## Tolerance for touching, in model units (mm for the bench and rigs).
 tol := 0.5
 h:f_ile := { n -> dir c_at "/" c_at n c_at ".xtln" }
-## Forma's numbers a part: watertight, non-manifold edges, boundary
+## Sculta's numbers a part: watertight, non-manifold edges, boundary
 ## edges, components, genus, volume, area, bbox min x y z, max x y z.
 h:m_easure := { n -> (h:f_ile n, "measure") []X_GET 2 2 r_eshape 0.0 }
 h:n_ames := { n -> (h:f_ile n) []L_IST "names" }

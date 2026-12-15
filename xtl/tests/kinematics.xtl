@@ -18,7 +18,7 @@ u:e_rr := { a b -> 'm_ax r_/ r_avel a_bs (f_loat a) - f_loat b }
 
 ### Forward kinematics against the hand-written arm
 
-## models/robot_arm.forma poses the arm with trig: waist j1, shoulder j2
+## models/robot_arm.sculta poses the arm with trig: waist j1, shoulder j2
 ## (from level), elbow j3, wrist pitch j4, wrist roll j5, links 200 and
 ## 170 from a shoulder 110 up. These are its angles; the rig's joints use
 ## the same angles, measured the same way.
@@ -45,9 +45,9 @@ world := k:f_orward (a:parents, a:axes, a:pivots, a:rests, j)
 elbowB := (2 s_elect world) k:a_pply 3 1 r_eshape 0.0 0.0 310.0
 wristB := (3 s_elect world) k:a_pply 3 1 r_eshape 170.0 0.0 310.0
 fingerB := (5 s_elect world) k:a_pply 3 1 r_eshape 262.0 0.0 290.0
-c1 := u:c_heck ("FK: the elbow where robot_arm.forma puts it", elbowA u:e_rr elbowB, 1e-9)
-c2 := u:c_heck ("FK: the wrist where robot_arm.forma puts it", wristA u:e_rr wristB, 1e-9)
-c3 := u:c_heck ("FK: a finger, after wrist pitch and roll, where robot_arm.forma puts it", fingerA u:e_rr fingerB, 1e-9)
+c1 := u:c_heck ("FK: the elbow where robot_arm.sculta puts it", elbowA u:e_rr elbowB, 1e-9)
+c2 := u:c_heck ("FK: the wrist where robot_arm.sculta puts it", wristA u:e_rr wristB, 1e-9)
+c3 := u:c_heck ("FK: a finger, after wrist pitch and roll, where robot_arm.sculta puts it", fingerA u:e_rr fingerB, 1e-9)
 ## At the rest angles every transform is the identity.
 restW := k:f_orward (a:parents, a:axes, a:pivots, a:rests, a:rests)
 c4 := u:c_heck ("FK: the rest pose moves nothing (arm)", restW u:e_rr (5 c_at 4 4) r_eshape k:i_dentity @, 1e-12)

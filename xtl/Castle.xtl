@@ -1,4 +1,4 @@
-## Castle: castle pieces as Forma-Pipe parts (a library on Forma.xtl).
+## Castle: castle pieces as Sculta-Pipe parts (a library on Sculta.xtl).
 ## Import it with an alias of your choice: "c:" u_se< "Castle". Every
 ## piece is one named part, its shape and its unions, with no material:
 ## append one with c_at (`"stone" f:m_at 0.6 0.58 0.52`). Places are 2D
@@ -8,7 +8,7 @@
 ## them; their crenellations sit on the outer half of the wall top, which
 ## is on the left walking from the first point to the second.
 ## Names with l: are exported; names with h: are private to this file.
-"f:" u_se< "Forma"
+"f:" u_se< "Sculta"
 
 ### Geometry
 
@@ -63,7 +63,7 @@ h:m_erlons := { (len, y, top) ->
 
 ## (name, p, q, base, top, thick) c:w_all: a crenellated curtain wall from
 ## point p to point q, from height base to top, thick through.
-## >> "f:" u_se< "Forma"
+## >> "f:" u_se< "Sculta"
 ## >> "c:" u_se< "Castle"
 ## >> 39 t_ake c:w_all ("north", 0 0, 10 0, 0.0, 8.0, 2.0)
 ## north = box(10, 2, 8)
@@ -82,7 +82,7 @@ l:w_all := { (name, p, q, base, top, thick) ->
 ## (name, p, q, base, top, thick, arch) c:g_ate: a wall from p to q with a
 ## gateway through its middle, arch wide, its round head at 0.6 of the
 ## wall's height above the base.
-## >> "f:" u_se< "Forma"
+## >> "f:" u_se< "Sculta"
 ## >> "c:" u_se< "Castle"
 ## >> 39 t_ake c:g_ate ("gate", 0 0, 8 0, 0.0, 9.0, 3.0, 4.0)
 ## gate = box(8, 3, 9)
@@ -102,7 +102,7 @@ l:g_ate := { (name, p, q, base, top, thick, arch) ->
 
 ## (name, c, r, base, top) c:r_oundTower: a round tower of radius r at c,
 ## with a corbelled parapet band and merlons round its top.
-## >> "f:" u_se< "Forma"
+## >> "f:" u_se< "Sculta"
 ## >> "c:" u_se< "Castle"
 ## >> 42 t_ake c:r_oundTower ("t1", 5 5, 3.0, 0.0, 12.0)
 ## t1 = cyl(3, 12, segs=48)
@@ -117,7 +117,7 @@ l:r_oundTower := { (name, c, r, base, top) ->
 
 ## (name, c, r, top) c:r_oof: a conical roof for a round tower of radius
 ## r at c whose parapet band tops out at top + 0.6 (a part of its own).
-## >> "f:" u_se< "Forma"
+## >> "f:" u_se< "Sculta"
 ## >> "c:" u_se< "Castle"
 ## >> c:r_oof ("t1_roof", 5 5, 3.0, 12.0)
 ## t1_roof = cone(3.8, 0, 5.4, segs=48)
@@ -141,7 +141,7 @@ h:s_quareMerlons := { (c, s, z) ->
 ## (name, c, s, base, top) c:s_quareTower: a square tower of side s at c,
 ## with a parapet band and merlons round its top: a keep, or a corner
 ## tower.
-## >> "f:" u_se< "Forma"
+## >> "f:" u_se< "Sculta"
 ## >> "c:" u_se< "Castle"
 ## >> 41 t_ake c:s_quareTower ("keep", 0 0, 10.0, 0.0, 20.0)
 ## keep = box(10, 10, 20)
@@ -170,7 +170,7 @@ h:s_kirt := { (name, x, y, z, base, t, mat) ->
 ## leaves (radius 3.6, 9 high) each: two boxed parts, "trunks" and
 ## "leaves", with their materials. One tree at the origin is the tree
 ## mesh an instanced renderer draws many times (models/xetal/plains_tree.xtl).
-## >> "f:" u_se< "Forma"
+## >> "f:" u_se< "Sculta"
 ## >> "c:" u_se< "Castle"
 ## >> t_ally c:t_rees (0.0 5.0, 0.0 0.0, 1.0 2.0)
 ## 2
@@ -183,14 +183,14 @@ l:t_rees := { (px, py, pz) ->
   (e_nclose trunks) c_at e_nclose leaves
 }
 
-## (name, xa, ya, z, base, t, mat) c:t_errain: ground as Forma parts
+## (name, xa, ya, z, base, t, mat) c:t_errain: ground as Sculta parts
 ## through a height field: z is R x C, heights at the grid of the x axis
 ## xa (C values) and the y axis ya (R values). The surface is a sheet t
 ## thick; four skirts hang from its edges straight down to height base, so
 ## it reads as solid land from the side (one sheet folded down at its
 ## edges would pass through itself when thickened). mat is the material
 ## operation for all five parts. The result is boxed parts, for f:s_cript.
-## >> "f:" u_se< "Forma"
+## >> "f:" u_se< "Sculta"
 ## >> "c:" u_se< "Castle"
 ## >> t_ally c:t_errain ("g", 0.0 1.0, 0.0 1.0, 2 2 r_eshape 1.0, -1.0, 0.5, "")
 ## 5
