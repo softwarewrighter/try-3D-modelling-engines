@@ -1,0 +1,1 @@
+E2 marked done; EXTENSIONS_COMMIT 4d063029, generated models unchanged; wasm differs by checkout folder (Cargo symbol names depend on ../X_eTaL's path: two folders, two files, same exports and page checks), README corrected; 7 files republished (footers, 4 gx pictures redrawn by the rebuilt xetal-xg, looked at); gate passed, pushed, deployed, check-live ok.
