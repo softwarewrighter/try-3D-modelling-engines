@@ -9,7 +9,7 @@ does its part; nothing here changes X_eTaL-extensions.
 
 | Repository | Work | When |
 | --- | --- | --- |
-| X_eTaL-extensions | E1: `extensions/sculta`; E2: move its X_eTaL pin | first |
+| X_eTaL-extensions | E1: `extensions/sculta`; E2: move its X_eTaL pin (done, 7263c7d7) | first |
 | try-sculta | use it: "try-sculta's side" below | after E1 and E2 land |
 
 ## What it is for
@@ -108,11 +108,10 @@ row := 1 s_elect (f:s_cript e_nclose box) sc:m_easure! "--strict"
 
 ## What stands in the way
 
-- **The pinned X_eTaL.** Extensions run in X_eTaL-extensions' host
-  `xetal-x`, built on the X_eTaL it pins (bcdd3530). try-sculta's models
-  run on a newer one (`../X_eTaL` at ce7c608c): the rigs and the animation read `.xtln`
-  data with `d_ata<`, which the pin lacks. Ask E2 moves the pin
-  (X_eTaL-graphics moved its own pin past it on 2026-12-11, ask T7).
+- **The pinned X_eTaL: no longer.** Extensions run in X_eTaL-extensions'
+  host `xetal-x`, built on the X_eTaL it pins. That was bcdd3530, without
+  the `d_ata<` the rigs and the animation read `.xtln` data with; since its
+  7263c7d7 it is c8b09e7a, which has it (ask E2, done).
 - **Two kinds of run.** Plain `xetal run` has no extensions, so
   `Sculta.xtl` must not import `ScultaRun.xtl`; the checks go in their own
   files, run with `xetal-x`, and are skipped when it is not built.

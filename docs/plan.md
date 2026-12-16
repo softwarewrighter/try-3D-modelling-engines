@@ -249,7 +249,7 @@ the gaze end to end in Three.js (to 0.02 mm and 0.3 degrees).
 ### The assembly cell (saga step 14)
 
 The cell extension (`../X_eTaL-extensions/extensions/cell`, read at
-ecf574e4, `EXTENSIONS_COMMIT`; never changed from here) simulates a robot
+ecf574e4, at 4d063029 since 2026-12-15, `EXTENSIONS_COMMIT`; never changed from here) simulates a robot
 bench that builds circuits. Its parts library is TOML (`parts/*.toml`),
 its circuits too (`circuits/*.toml`), and its 3D models are X_eTaL calls
 into Blender (`lib/CellModels.xtl` writes Python for
@@ -533,7 +533,7 @@ pin, and is not filed from here.
 
 ### Solids checked from X_eTaL (saga step 20)
 
-The sculta extension waits on X_eTaL-extensions (asks E1, E2), so the
+The sculta extension waits on X_eTaL-extensions (ask E1; E2 is done), so the
 checks it would allow run in two passes now: tools/solids.mjs writes
 Sculta's measurements of every X_eTaL model as .xtln, and
 xtl/tests/solids.xtl checks what the models promise, as arrays (the

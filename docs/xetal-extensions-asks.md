@@ -7,17 +7,17 @@ saga (try-sculta docs/plan.md, "Wrap-up"). The design behind E1 is
 [sculta-extension.md](sculta-extension.md); what try-sculta does once these
 land is its last section.
 
-X_eTaL-extensions is read here, at ecf574e4 (EXTENSIONS_COMMIT), and never
+X_eTaL-extensions is read here, at 4d063029 (EXTENSIONS_COMMIT), and never
 changed from this repository. These asks are drafts, not filed: whether and
 when they go there is the user's decision. Each is work for that
 repository's own agent; none needs a change in X_eTaL or Sculta.
 
-Where they stand (2026-12-09):
+Where they stand (2026-12-15):
 
 | Ask | What | X_eTaL-extensions | Used here |
 | --- | ---- | ----------------- | --------- |
 | E1 | a `sculta` extension: run Sculta on a script, return its report | not filed | |
-| E2 | move the X_eTaL pin past `d_ata<` | not filed (X_eTaL-graphics moved its own past it: T7, 57465fc) | |
+| E2 | move the X_eTaL pin past `d_ata<` | done without being filed: X_eTaL c8b09e7a since 7263c7d7 | nothing yet: waits on E1 |
 
 Paths below are in X_eTaL-extensions unless marked try-sculta.
 
@@ -70,6 +70,10 @@ touch, which are apart and by how much).
   (try-sculta's ring: 44 ms; its 25 cell models: 0.16 s in all).
 
 ## E2. An X_eTaL pin with `d_ata<`
+
+Done (seen 2026-12-15): X_eTaL-extensions moved XETAL_COMMIT from bcdd3530
+to c8b09e7a in its 7263c7d7, the X_eTaL X_eTaL-graphics uses, newer than
+the ce7c608c try-sculta builds with. The ask as it was written:
 
 Found: extensions run in `xetal-x`, built on the X_eTaL in XETAL_COMMIT
 (bcdd3530). try-sculta runs on a newer X_eTaL (`../X_eTaL` at ce7c608c): its rigs and

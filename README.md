@@ -283,7 +283,7 @@ another checkout).
 Four models use the robot assembly cell of
 [X_eTaL-extensions](https://github.com/softwarewrighter/X_eTaL-extensions)
 (`extensions/cell`), a checkout beside this repository
-(`../X_eTaL-extensions`, at ecf574e, `EXTENSIONS_COMMIT`), read and never
+(`../X_eTaL-extensions`, at 4d06302, `EXTENSIONS_COMMIT`), read and never
 changed: its parts library and circuits (TOML, read by
 [`xtl/Toml.xtl`](xtl/Toml.xtl)) and the calls its `CellModels.xtl` writes
 for Blender. `XETAL_PATH` then also needs the cell's and the blender
@@ -454,8 +454,11 @@ in the vase), and a reordering is not worth republishing.
 the sibling checkout `../X_eTaL`, its Rust toolchain (`live/rust-toolchain.toml`,
 with the `wasm32-unknown-unknown` target) and the `wasm-bindgen` CLI of the
 version in `live/Cargo.lock` (on `PATH`, or the one trunk caches); `wasm-opt`
-shrinks it when present. The build is reproducible: an unchanged build leaves
-`www/live/` as it is.
+shrinks it when present. Building again in the
+same folders gives the same bytes, so an unchanged build leaves `www/live/` as
+it is. Checkouts in other folders give a file that differs (Cargo's symbol
+names depend on where `../X_eTaL` is, which reorders the code) and answers the
+same: no reason to republish.
 
 The script uses the `SCULTA` environment variable if set, then a sibling
 checkout at `../../wrong-nebula/sculta/target/release/sculta`, then `sculta` on
