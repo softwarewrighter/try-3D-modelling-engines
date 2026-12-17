@@ -1,0 +1,1 @@
+clips/: goblin_pointer, robot_arm, castle_coast, castle_plains, neon_city (1920x1080, 30 fps, H.264, 22 MB), filmed by tools/clips.mjs; frames of each looked at; the city's path was moved after a collision check found it going through a footbridge; README and CLAUDE.md; gate passed; pushed. www/ not republished (only sibling commits in the footers differ).
