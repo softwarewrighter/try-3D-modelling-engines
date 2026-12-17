@@ -445,6 +445,11 @@ This file gives Claude Code (and other agentrail-aware agents) the rules for thi
   until Pages serves www/ byte-equal and runs the anim checks live.
   Footers (gen-preview.py `footer()`) carry build(host sha UTC) with data-sha;
   publish.py ignores that stamp when comparing pages.
+- Video clips: `clips/*.mp4` (committed, not on the site), filmed by
+  `node tools/clips.mjs www clips [NAME ...]` with a fake page clock;
+  `STILLS=n` writes n PNG frames to look at first. Refilm only when a clip
+  should change (each refilm adds its megabytes to git). Its Chrome and
+  server code, tools/chrome.mjs, is shared with tools/test-pages.mjs.
 - Build: `scripts/build.sh`. Gate: `scripts/check.sh` (run before commits).
   Publish: `scripts/publish.py` (`--check` to preview). Preview: serve a
   site folder with `basic-http-server -a 0.0.0.0:8765 www` (or `out`, or

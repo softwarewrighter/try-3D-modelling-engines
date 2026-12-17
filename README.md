@@ -68,6 +68,24 @@ basic-http-server -a 0.0.0.0:8765 www       # http://127.0.0.1:8765/
 
 The renders (PNG), blueprints (SVG) and models (GLB) are in `www/files/`.
 
+Video clips, 1920x1080 MP4 (H.264, 30 frames a second, no sound), are in
+[`clips/`](clips/); they are not on the live site:
+
+| Clip | Length | What |
+| ---- | ------ | ---- |
+| `goblin_pointer.mp4` | 16 s | the goblin's head follows the pointer, and it reaches for two clicks (look-at and IK by X_eTaL in WebAssembly) |
+| `robot_arm.mp4` | 10 s, loops | the robot arm through its poses |
+| `castle_coast.mp4` | 16 s, loops | the castle on the cliff, from the sea |
+| `castle_plains.mp4` | 16 s, loops | once around the castle on the plain |
+| `neon_city.mp4` | 18 s | from the skyline down to the avenue, under its bridges |
+
+`node tools/clips.mjs www clips [NAME ...]` films them again from the built
+site, frame by frame (about 3 minutes; needs Chrome and ffmpeg, and Node 22 or
+newer). `SIZE=1080x1920` gives vertical ones and `FPS=60` smoother ones; the
+cameras are set for 16:9, so look at a vertical clip before using it. The
+goblin and the arm are the site's own `anim.html`; the fly-arounds add shadows
+and the city's glow (`tools/clip-fly.html`), which the site's viewer does not have.
+
 A clone made when this repo was try-forma only needs its new address
 (GitHub redirects the old one, so this is tidiness) and a pull. Pages moved
 without a redirect: links to softwarewrighter.github.io/try-forma must change.

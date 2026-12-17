@@ -1,0 +1,113 @@
+<!doctype html>
+<!-- A model filmed by tools/clips.mjs, which serves this page beside the site
+     and steps it: window.setup(scene options), then window.shot(camera) a frame.
+     Shadows for the castles; for the city, fog and a glow: its lit materials
+     drawn again alone, blurred, and added. -->
+<html><head><meta charset="utf-8"><link rel="icon" href="data:,"><style>body{margin:0;overflow:hidden}canvas{position:fixed;inset:0;width:100vw;height:100vh}</style>
+<script type="importmap">{"imports": {"three": "./vendor/three/three.module.min.js"}}</script></head>
+<body><canvas id="out"></canvas><script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "./vendor/three/loaders/GLTFLoader.js";
+const out = document.getElementById("out");
+const W = out.width = innerWidth * devicePixelRatio, H = out.height = innerHeight * devicePixelRatio;
+const ctx = out.getContext("2d");
+const gl = document.createElement("canvas");
+const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H, false);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, W / H, 0.5, 3000);
+const black = new THREE.MeshBasicMaterial({ color: 0x000000 });
+const lit = [];
+let opts;
+
+function sky(top, bottom) {
+  const c = document.createElement("canvas");
+  c.width = 4; c.height = 512;
+  const g = c.getContext("2d"), f = g.createLinearGradient(0, 0, 0, 512);
+  f.addColorStop(0, top); f.addColorStop(1, bottom);
+  g.fillStyle = f; g.fillRect(0, 0, 4, 512);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+window.setup = async (o) => {
+  opts = o;
+  const gltf = await new Promise((ok, no) => new GLTFLoader().load(o.glb, ok, undefined, no));
+  scene.add(gltf.scene);
+  scene.background = sky(...o.sky);
+  scene.add(new THREE.HemisphereLight(...o.ambient));
+  const sun = new THREE.DirectionalLight(...o.sun);
+  sun.position.set(...o.sunAt);
+  scene.add(sun);
+  if (o.fog) scene.fog = new THREE.FogExp2(...o.fog);
+  if (o.fov) { camera.fov = o.fov; camera.updateProjectionMatrix(); }
+  if (o.shadow) {
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(8192, 8192);
+    Object.assign(sun.shadow.camera, { left: -o.shadow, right: o.shadow, top: o.shadow, bottom: -o.shadow, near: 1, far: 900 });
+    sun.shadow.normalBias = 0.25;
+  }
+  scene.traverse((m) => {
+    if (!m.isMesh) return;
+    m.castShadow = m.receiveShadow = !!o.shadow && !m.material.transparent;
+    if (m.receiveShadow === false && o.shadow) m.receiveShadow = true;
+    lit.push([m, m.material, m.material.emissive?.getHex() ? m.material : black]);
+  });
+  return lit.length;
+};
+
+window.shot = (eye, at) => {
+  camera.position.set(...eye);
+  camera.lookAt(...at);
+  renderer.render(scene, camera);
+  ctx.globalCompositeOperation = "source-over";
+  ctx.filter = "none";
+  ctx.drawImage(gl, 0, 0);
+  if (!opts.glow) return;
+  const bg = scene.background;
+  scene.background = new THREE.Color(0);
+  lit.forEach(([m, , g]) => { m.material = g; });
+  renderer.render(scene, camera);
+  lit.forEach(([m, full]) => { m.material = full; });
+  scene.background = bg;
+  ctx.globalCompositeOperation = "lighter";
+  for (const [px, k] of opts.glow) {
+    ctx.filter = `blur(${px * devicePixelRatio}px)`;
+    ctx.globalAlpha = k;
+    ctx.drawImage(gl, 0, 0);
+  }
+  ctx.globalAlpha = 1;
+};
+// Where a path of eyes comes within r of the model: rays in 14 directions from
+// each, and along each step. [frame, mesh, distance], once a mesh.
+window.touches = (eyes, r) => {
+  const ray = new THREE.Raycaster(), seen = new Map(), dirs = [];
+  for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const z of [-1, 0, 1]) {
+    const k = Math.abs(x) + Math.abs(y) + Math.abs(z);
+    if (k === 1 || k === 3) dirs.push(new THREE.Vector3(x, y, z).normalize());
+  }
+  scene.updateMatrixWorld(true);
+  const meshes = lit.map(([m]) => m);
+  const boxes = meshes.map((m) => new THREE.Box3().setFromObject(m));
+  const p = new THREE.Vector3(), step = new THREE.Vector3(), cell = new THREE.Box3();
+  eyes.forEach((e, f) => {
+    p.set(...e);
+    step.set(...(eyes[f + 1] ?? e)).sub(p);
+    const far = Math.max(r, step.length());
+    cell.setFromCenterAndSize(p, new THREE.Vector3(2 * far, 2 * far, 2 * far));
+    const close = meshes.filter((m, i) => boxes[i].intersectsBox(cell));
+    if (!close.length) return;
+    const probe = (d, len) => {
+      ray.set(p, d); ray.far = len;
+      for (const h of ray.intersectObjects(close, false)) if (!seen.has(h.object.name)) seen.set(h.object.name, [f, h.object.name, h.distance]);
+    };
+    dirs.forEach((d) => probe(d, r));
+    if (step.length() > 0) probe(step.clone().normalize(), step.length());
+  });
+  return [...seen.values()];
+};
+window.loaded = true;
+</script></body></html>

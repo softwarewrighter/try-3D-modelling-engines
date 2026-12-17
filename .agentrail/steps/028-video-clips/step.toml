@@ -1,0 +1,8 @@
+number = 28
+slug = "video-clips"
+status = "in-progress"
+description = "Video clips for the user's blog and videos (the user said go, 2026-12-16): 10..."
+role = "production"
+context_files = []
+created_at = "2026-12-16T19:44:44"
+commits = []
