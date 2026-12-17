@@ -3,9 +3,9 @@
 Status: proposed (saga step 18, 2026-12-09; the user chose to propose it).
 This is the design. The asks themselves are in
 [xetal-extensions-asks.md](xetal-extensions-asks.md) (E1 the extension,
-E2 the X_eTaL pin); Sculta needs no change. They are drafts, not filed: whether and
-when they go out is the user's decision. Each repository's own agent
-does its part; nothing here changes X_eTaL-extensions.
+E2 the X_eTaL pin); Sculta needs no change. The user relays them
+(2026-12-17); where this file and the asks differ, the asks are right. Each
+repository's own agent does its part; nothing here changes X_eTaL-extensions.
 
 | Repository | Work | When |
 | --- | --- | --- |
@@ -31,7 +31,8 @@ What the program cannot do is look at the result and act on it:
 - **Search.** The castles' terrain needed noise periods of several grid
   cells, or the thickened sheet passes through itself and `--strict`
   fails. That was found by trial, by hand. A program could try a
-  period, ask Sculta whether the sheet is watertight, and back off.
+  period, ask Sculta whether the sheet is sound (`sl:e_val!` says OK or
+  ERR: a sheet through itself still measures as watertight), and back off.
 - **Find what the pictures hid.** Put together, the cell bench showed
   that the fixtures float (the microscope's posts stand 292 mm above
   the floor). `sculta lint --report-disjoint` reports every pair of
@@ -68,31 +69,31 @@ same order (Sculta sorts parts by name).
 
 | Function | Signature | What it gives |
 | --- | --- | --- |
-| `sc:a_bout @` | unit -> text | the extension's name and version |
-| `sc:s_culta @` | unit -> text | the `sculta` program found, or "" |
-| `script sc:e_val! flags` | text text -> text | `sculta eval` of the script with the flags (`--strict`, `--unit mm`, ...): Sculta's text report, "OK [ms] parts=N" and a line a part, or its error |
-| `script sc:n_ames! flags` | text text -> text | the part names, one a line, in the rows' order |
-| `script sc:m_easure! flags` | text text -> Float matrix | a row a part: watertight (1 or 0), non-manifold edges, boundary edges, components, genus, volume, surface area, bbox min x y z, bbox max x y z (13 columns) |
-| `script sc:l_int! flags` | text text -> text | `sculta lint` with the flags (`--report-disjoint`, `--contact-tolerance 0.5`): its findings and contacts |
-| `script sc:b_uild! out` | text text -> text | `sculta eval --scene --out out` (and `--render` when out ends in .png): what it wrote, or the error |
+| `sl:a_bout @` | unit -> text | the extension's name and version |
+| `sl:s_culta @` | unit -> text | the `sculta` program found, or "" |
+| `script sl:e_val! flags` | text text -> text | `sculta eval` of the script with the flags (`--strict`, `--unit mm`, ...): Sculta's text report, "OK [ms] parts=N" and a line a part, or its error |
+| `script sl:n_ames! flags` | text text -> text | the part names, one a line, in the rows' order |
+| `script sl:m_easure! flags` | text text -> floats | a row a part: watertight (1 or 0), non-manifold edges, boundary edges, components, genus, volume, surface area, bbox min x y z, bbox max x y z (13 columns) |
+| `script sl:l_int! flags` | text text -> text | `sculta lint` with the flags (`--report-disjoint`, `--contact-tolerance 0.5`): its findings and contacts |
+| `script sl:b_uild! out` | text text -> text | `sculta eval --scene --out out` (and `--render` when out ends in .png): what it wrote, or the error |
 
 Paths are confined to the working directory, as the blender extension
 confines them. The script goes to Sculta on standard input (`sculta eval
 -`), so nothing is written for an evaluation.
 
-A facade `lib/ScultaRun.xtl` (alias `sc:`) would bind them with
+A facade `lib/ScultaRun.xtl` (alias `sl:`; `sc:` is the scene extension's) would bind them with
 `ffi:b_ind<`. It must not be called `Sculta.xtl`: try-sculta's
 `xtl/Sculta.xtl` (alias `f:`) writes the text, and both are on
 XETAL_PATH. The step that asked for this named it `f:e_val!`; that
-would be `sc:e_val!`, beside the library that writes the text.
+would be `sl:e_val!`, beside the library that writes the text.
 
 ## How try-sculta would use it
 
 ```
 "f:" u_se< "Sculta"
-"sc:" u_se< "ScultaRun"
+"sl:" u_se< "ScultaRun"
 box := "box" f:p_art f:b_ox 1 2 3
-row := 1 s_elect (f:s_cript e_nclose box) sc:m_easure! "--strict"
+row := 1 s_elect (f:s_cript e_nclose box) sl:m_easure! "--strict"
 ## row: 1 0 0 1 0 6 22 -0.5 -1 -1.5 0.5 1 1.5
 ```
 
@@ -104,7 +105,7 @@ row := 1 s_elect (f:s_cript e_nclose box) sc:m_easure! "--strict"
   pieces stand on the terrain, the bench's fixtures touch something,
   the rigs' pivots lie in their parts), beside `xtl/tests/kinematics.xtl`.
 - **The terrain search** in `c:t_errain`: halve the noise amplitude
-  until the sheet is watertight, and say so.
+  until `sl:e_val!` says OK, and say so.
 
 ## What stands in the way
 
@@ -127,7 +128,7 @@ The checks run today in two passes, in the gate (scripts/check.sh):
    --json` on every models/gen/*.sculta (and `sculta lint --report-disjoint
    --json` on the castles, where its contact check is complete) and
    writes OUT/<name>.xtln: `names`, `measure` (the 13 columns of
-   `sc:m_easure!` above), `touch` (pairs that touch, from lint), and a
+   `sl:m_easure!` above), `touch` (pairs that touch, from lint), and a
    rig's `pivots`, `jointParent`, `partJoint`. About 5 s for 21 models.
 2. `xetal run xtl/tests/solids.xtl OUT` reads them with `[]X_GET` and
    `[]L_IST` at run time and checks, as arrays:
@@ -150,7 +151,7 @@ turret off its keep, the arm's plate lifted, a missing block, a pivot
 moved) and requires the run to fail on exactly the six checks they touch.
 
 What E1 would replace: step 1 and the data directory. The checks stay;
-`h:m_easure` would call `sc:m_easure!` on the script instead of reading
+`h:m_easure` would call `sl:m_easure!` on the script instead of reading
 a file, and a program could then act on the answer while it runs (the
 terrain search), which a second pass cannot do.
 

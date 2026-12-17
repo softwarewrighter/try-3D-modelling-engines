@@ -525,11 +525,11 @@ Layout, Contract), X_eTaL-graphics (drawing the output).
 
 **The native extension question.** Proposed: docs/sculta-extension.md (the
 design; the asks are E1 and E2 in docs/xetal-extensions-asks.md)
-describes a `sculta` extension for X_eTaL-extensions (`sc:e_val!`,
-`sc:m_easure!`, `sc:l_int!`) that runs the `sculta` program with
+describes a `sculta` extension for X_eTaL-extensions (`sl:e_val!`,
+`sl:m_easure!`, `sl:l_int!`) that runs the `sculta` program with
 `--json`, as the blender extension runs Blender, so a program can check
-and fit its own solids. It waits on X_eTaL-extensions moving its X_eTaL
-pin, and is not filed from here.
+and fit its own solids. The pin it waited on has moved (E2); the user
+relays E1 to X_eTaL-extensions (2026-12-17).
 
 ### Solids checked from X_eTaL (saga step 20)
 

@@ -428,8 +428,8 @@ This file gives Claude Code (and other agentrail-aware agents) the rules for thi
   `NeonCity.xtl` are fine; `whole.xtl`, `Whole.xtl` are one file). Docs:
   docs/graphics-bridge.md, xetal-graphics-asks.md (where each ask stands).
 - Findings of the X_eTaL saga: docs/plan.md, "Wrap-up". A native `sculta`
-  extension for X_eTaL-extensions (`sc:e_val!`, runs the `sculta` program)
-  is proposed in docs/sculta-extension.md, not filed; the user decides.
+  extension for X_eTaL-extensions (`sl:e_val!`, runs the `sculta` program)
+  is asked for in docs/xetal-extensions-asks.md (E1, relayed by the user 2026-12-17).
 - Solids checks: tools/solids.mjs (Sculta's JSON as .xtln, and a spoiled
   copy) then xtl/tests/solids.xtl (in the gate; reads with []X_GET at run
   time, path given as an absolute argument). A new model's promise goes

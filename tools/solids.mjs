@@ -5,7 +5,7 @@
 // docs/xetal-extensions-asks.md E1). For every models/gen/*.sculta it runs
 // `sculta eval --strict --json` and writes OUT/<name>.xtln:
 //   names    the parts, sorted as Sculta sorts them
-//   measure  a row a part, the columns of sc:m_easure!: watertight (1 or
+//   measure  a row a part, the columns of sl:m_easure!: watertight (1 or
 //            0), non-manifold edges, boundary edges, components, genus,
 //            volume, surface area, bbox min x y z, bbox max x y z
 // and, for the models in LINTED, `sculta lint --report-disjoint --json`:
