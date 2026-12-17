@@ -1,8 +1,9 @@
 number = 30
 slug = "extensions-asks-relay"
-status = "pending"
+status = "completed"
 description = "The user, 2026-12-17: document ./docs/xetal-extensions-asks.md, which the use..."
 role = "production"
 context_files = []
 created_at = "2026-12-17T13:15:20"
-commits = []
+completed_at = "2026-12-17T13:20:59"
+commits = ["274ebd85b494e3801518be79e4bedcb9dbf2867b"]

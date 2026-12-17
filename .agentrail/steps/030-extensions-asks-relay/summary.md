@@ -1,0 +1,1 @@
+docs/xetal-extensions-asks.md rewritten for the X_eTaL-extensions agent (E1 open, E2 done): functions, Sculta's measured exit codes and output, pitfalls, examples run against Sculta. Alias sl:, not sc:. Done before step 29 at the user's request, so that work can go in parallel.
