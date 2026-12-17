@@ -8,6 +8,14 @@
 goblin follows your pointer and reaches where you click, answered by X_eTaL
 running in the page as WebAssembly)
 
+[<img src="docs/images/clip-goblin.webp" width="270" alt="A goblin on a castle wall turns its head to follow the pointer, then reaches for a clicked point">](https://softwarewrighter.github.io/try-sculta/anim.html)
+[<img src="docs/images/clip-castle.webp" width="270" alt="Once around a castle with red-roofed towers on a green plain">](https://softwarewrighter.github.io/try-sculta/xetal.html)
+[<img src="docs/images/clip-city.webp" width="270" alt="Along the avenue of a neon city at night, under its footbridges">](https://softwarewrighter.github.io/try-sculta/xetal.html)
+
+The goblin is the live page, filmed. The castle and the city are the site's
+models with light, shadows and glow added for the camera, and sped up.
+[Full clips](#video-clips), wide and vertical.
+
 [<img src="docs/images/live-anim.png" width="720" alt="The live animation page: the goblin on castle_coast's wall walk reaching for a clicked point, with the controls and the status of X_eTaL running in the page as WebAssembly">](https://softwarewrighter.github.io/try-sculta/anim.html)
 
 Experiments with [Sculta](https://github.com/wrong-nebula/sculta), a small
@@ -68,23 +76,32 @@ basic-http-server -a 0.0.0.0:8765 www       # http://127.0.0.1:8765/
 
 The renders (PNG), blueprints (SVG) and models (GLB) are in `www/files/`.
 
-Video clips, 1920x1080 MP4 (H.264, 30 frames a second, no sound), are in
-[`clips/`](clips/); they are not on the live site:
+### Video clips
 
-| Clip | Length | What |
-| ---- | ------ | ---- |
-| `goblin_pointer.mp4` | 16 s | the goblin's head follows the pointer, and it reaches for two clicks (look-at and IK by X_eTaL in WebAssembly) |
-| `robot_arm.mp4` | 10 s, loops | the robot arm through its poses |
-| `castle_coast.mp4` | 16 s, loops | the castle on the cliff, from the sea |
-| `castle_plains.mp4` | 16 s, loops | once around the castle on the plain |
-| `neon_city.mp4` | 18 s | from the skyline down to the avenue, under its bridges |
+MP4 (H.264, 30 frames a second, no sound), 1920x1080 in [`clips/`](clips/) and
+1080x1920 for shorts in [`clips/vertical/`](clips/vertical/), under the same
+names. They are not on the live site.
 
-`node tools/clips.mjs www clips [NAME ...]` films them again from the built
-site, frame by frame (about 3 minutes; needs Chrome and ffmpeg, and Node 22 or
-newer). `SIZE=1080x1920` gives vertical ones and `FPS=60` smoother ones; the
-cameras are set for 16:9, so look at a vertical clip before using it. The
-goblin and the arm are the site's own `anim.html`; the fly-arounds add shadows
-and the city's glow (`tools/clip-fly.html`), which the site's viewer does not have.
+| Clip | Wide | Vertical | What |
+| ---- | ---- | -------- | ---- |
+| `goblin_pointer.mp4` | 16 s | 16 s | the goblin's head follows the pointer, and it reaches for two clicks (look-at and IK by X_eTaL in WebAssembly) |
+| `robot_arm.mp4` | 10 s, loops | 10 s, loops | the robot arm through its poses |
+| `castle_coast.mp4` | 16 s, loops | 16 s, loops | the castle on the cliff, from the sea |
+| `castle_plains.mp4` | 16 s, loops | 16 s, loops | once around the castle on the plain |
+| `neon_city.mp4` | 18 s | 14 s | down to the avenue and under its bridges; the wide one starts at the skyline |
+
+```bash
+node tools/clips.mjs www clips [NAME ...]                           # film them again
+SIZE=1080x1920 node tools/clips.mjs www clips/vertical [NAME ...]   # the vertical ones
+scripts/readme-clips.sh                                             # this README's loops, cut from clips/
+```
+
+Filming takes about 3 minutes a set and needs Chrome, ffmpeg and Node 22 or
+newer; `FPS=60` gives smoother clips. The goblin and the arm are the site's own
+`anim.html`; the fly-arounds add shadows and the city's glow
+(`tools/clip-fly.html`), which the site's viewer does not have.
+
+### An older clone, and building
 
 A clone made when this repo was try-forma only needs its new address
 (GitHub redirects the old one, so this is tidiness) and a pull. Pages moved

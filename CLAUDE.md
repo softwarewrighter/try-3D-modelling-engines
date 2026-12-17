@@ -447,7 +447,9 @@ This file gives Claude Code (and other agentrail-aware agents) the rules for thi
   publish.py ignores that stamp when comparing pages.
 - Video clips: `clips/*.mp4` (committed, not on the site), filmed by
   `node tools/clips.mjs www clips [NAME ...]` with a fake page clock;
-  `STILLS=n` writes n PNG frames to look at first. Refilm only when a clip
+  `STILLS=n` writes n PNG frames to look at first. `SIZE=1080x1920 ... www
+  clips/vertical` films the vertical set (each clip's `tall` settings).
+  `scripts/readme-clips.sh` cuts the README's WebP loops from clips/. Refilm only when a clip
   should change (each refilm adds its megabytes to git). Its Chrome and
   server code, tools/chrome.mjs, is shared with tools/test-pages.mjs.
 - Build: `scripts/build.sh`. Gate: `scripts/check.sh` (run before commits).

@@ -2,6 +2,7 @@
 // Usage: node tools/clips.mjs SITE OUT [NAME ...]
 //   SIZE=1920x1080  FPS=30  SCALE=2 (drawn this many times larger, then
 //   scaled down)  STILLS=n (no film: n PNG frames of each clip, to look at)
+// SIZE=1080x1920 films upright, with each clip's own camera for it (tall).
 // goblin_pointer and robot_arm film the site's own anim.html, with the live
 // X_eTaL (WebAssembly) answering; the fly-arounds load the site's GLBs in
 // tools/clip-fly.html. Time is ours, not the clock's: the page's
@@ -50,6 +51,13 @@ const swing = (target, dist, rise, from, to) => (u) => {
 };
 
 const day = { sky: ["#5f93c9", "#dbe8f2"], ambient: [0xdcebff, 0x8a7f6a, 2.1], sun: [0xfff1d8, 3.2], sunAt: [140, 170, 90], shadow: 190 };
+// In from the skyline, down to the avenue and along it, from the part s0 of the way.
+const avenue = (s0) => (u) => {
+  const s = s0 + (1 - s0) * (u * 0.35 + smooth(u) * 0.65);
+  const eye = [[70, 110, 400], [40, 80, 320], [0, 34, 235], [0, 13, 140], [0, 8, 40], [0, 8, -60], [0, 22, -165]];
+  return [spline(eye, s), spline([[0, 60, 0], [0, 55, 0], [0, 30, 60], [0, 14, 0], [0, 14, -100], [0, 24, -200], [0, 44, -280]], s)];
+};
+// tall: what differs when the frame is taller than wide.
 const CLIPS = {
   // The goblin on the wall walk: its head follows the pointer; it stops to reach
   // for two clicks.
@@ -59,24 +67,27 @@ const CLIPS = {
       [8.0, 0.82, 0.32], [9.6, 0.08, 0.48], [12.6, 0.08, 0.48], [14.2, 0.60, 0.16], [16, 0.60, 0.16]],
     clicks: [3.8, 9.8], drops: [6.2, 12.2], // he stands still while he reaches
     turn: -62, orbit: [[0, 0, 0], [16, -16, 2]], zoom: 0.72,
+    tall: {
+      cursor: [[0, 0.72, 0.25], [0.8, 0.72, 0.25], [2.4, 0.24, 0.28], [3.6, 0.15, 0.42], [6.4, 0.15, 0.42],
+        [8.0, 0.82, 0.32], [9.6, 0.20, 0.46], [12.6, 0.20, 0.46], [14.2, 0.72, 0.16], [16, 0.72, 0.16]],
+    },
   },
   // Every pose of the arm's loop; the camera swings out and back, so it loops.
   robot_arm: {
     seconds: 10, page: "anim.html", view: "arm-view", start: "window.anim.arm.time = 0",
     orbit: [[0, 0, 0], [5, 50, -6], [10, 0, 0]], zoom: 1,
+    tall: { zoom: 1.58 },
   },
-  castle_coast: { seconds: 16, scene: { ...day, glb: "files/castle_coast.glb", fov: 36 }, path: swing([0, 10, -8], [185, -20], [58, 34], -0.95, 1.0) },
-  castle_plains: { seconds: 16, scene: { ...day, glb: "files/castle_plains.glb", fov: 36 }, path: around([0, 12, 0], [185, -35], [66, 14], 0.4) },
-  // In from the skyline, down to the avenue and along it.
+  castle_coast: { seconds: 16, scene: { ...day, glb: "files/castle_coast.glb", fov: 36 }, path: swing([0, 10, -8], [185, -20], [58, 34], -0.95, 1.0),
+    tall: { path: swing([0, 23, -8], [212, -20], [62, 34], -0.95, 1.0) } },
+  castle_plains: { seconds: 16, scene: { ...day, glb: "files/castle_plains.glb", fov: 36 }, path: around([0, 12, 0], [185, -35], [66, 14], 0.4),
+    tall: { path: around([0, 14, 0], [250, -30], [88, 16], 0.4) } },
   neon_city: {
     seconds: 18,
     scene: { glb: "files/neon_city.glb", sky: ["#05060d", "#1a1430"], ambient: [0x8090c8, 0x403050, 2.6], sun: [0x8fa8ff, 0.7], sunAt: [-100, 200, 150],
       fog: [0x100d20, 0.0035], fov: 50, glow: [[3, 0.6], [14, 0.6], [40, 0.45]] },
-    path: (u) => {
-      const s = u * 0.35 + smooth(u) * 0.65;
-      const eye = [[70, 110, 400], [40, 80, 320], [0, 34, 235], [0, 13, 140], [0, 8, 40], [0, 8, -60], [0, 22, -165]];
-      return [spline(eye, s), spline([[0, 60, 0], [0, 55, 0], [0, 30, 60], [0, 14, 0], [0, 14, -100], [0, 24, -200], [0, 44, -280]], s)];
-    },
+    path: avenue(0),
+    tall: { seconds: 14, path: avenue(0.2) }, // the skyline is dark in a narrow frame
   },
 };
 
@@ -174,5 +185,5 @@ const unknown = only.filter((n) => !CLIPS[n]);
 if (unknown.length) { console.error(`no clip ${unknown.join(", ")}; there are ${Object.keys(CLIPS).join(", ")}`); process.exit(2); }
 const server = await serve(path.resolve(site), { "clip-fly.html": path.join(here, "clip-fly.html") });
 try {
-  for (const n of only.length ? only : Object.keys(CLIPS)) await film(n, CLIPS[n], server.address().port);
+  for (const n of only.length ? only : Object.keys(CLIPS)) await film(n, { ...CLIPS[n], ...(height > width ? CLIPS[n].tall : {}) }, server.address().port);
 } finally { server.close(); server.closeAllConnections?.(); }
