@@ -1,0 +1,1 @@
+README: three looping WebP clips (goblin, castle, city) near the top, cut by scripts/readme-clips.sh. Vertical 1080x1920 versions of the five clips in clips/vertical/ with their own cameras (tall in tools/clips.mjs). Frames of all looked at, loops checked, gate passed. Step 30 was done first, at the user's request.
