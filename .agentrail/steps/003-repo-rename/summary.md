@@ -1,0 +1,1 @@
+The repository was renamed try-sculta -> try-3D-modelling-engines (the user, 2026-12-23): links, Pages URLs, clone commands, page titles, check-live/publish-pages, asks drafts updated; rename history kept; crate/package names and the saga record left as they are. Full gate not run (no sculta or sibling checkouts in this session); page checks pass on www/.
