@@ -7,8 +7,10 @@ models/xetal/<name>.xtl, with the X_eTaL program, the Sculta-Pipe it generated
 (models/gen/<name>.sculta) and the commands. On both, each card shows the
 results: the 4-view render, the SVG blueprint and an interactive 3D view of the
 .glb, with links to every file. anim.html: the rigs animated in Three.js by
-kinematics computed in X_eTaL (its script is web/anim.js). The pages link to
-each other.
+kinematics computed in X_eTaL (its script is web/anim.js). bob.html: every
+model by both engines, sculta's preview beside bob's path-traced render from
+scripts/bob-sweep.sh, the sweep's timing line, and a 3D tab on bob's GLB
+(its script is web/bob.js). The pages link to each other.
 
 X_eTaL sources (.xtl, .xtln) are shown as X_eTaL renders them (decorated, by
 `xetal render --html`, syntax-colored), not as typed: a link to one opens a
@@ -449,7 +451,8 @@ PAGE = """<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
-<script type="module" src="https://unpkg.com/@google/model-viewer@3/dist/model-viewer.min.js"></script>
+<link rel="icon" href="data:,">
+{head_js}
 <style>
   :root {{
     --bg: #f6f7f9; --fg: #1d2330; --muted: #5d6677; --card: #fff;
@@ -520,6 +523,16 @@ PAGE = """<!DOCTYPE html>
   footer {{ color: var(--muted); font-size: 13px; margin-top: 40px; padding-top: 12px; border-top: 1px solid var(--line); }}
   footer .sep {{ margin: 0 6px; }}
   footer a {{ color: var(--accent); }}
+  .timing {{ font: 13px ui-monospace, Menlo, monospace; color: var(--fg); }}
+  .pair {{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }}
+  @media (max-width: 700px) {{ .pair {{ grid-template-columns: 1fr; }} }}
+  .pair figure {{ margin: 0; min-width: 0; }}
+  .pair figcaption {{ color: var(--muted); font-size: 12px; margin-top: 4px; }}
+  .pair .missing {{ display: grid; place-items: center; min-height: 200px; height: 100%;
+    border: 1px dashed var(--line); border-radius: 8px; color: var(--muted);
+    font-size: 13px; padding: 12px; text-align: center; }}
+  .pane[data-pane="3d"] canvas {{ display: block; width: 100%; height: calc(100vh - 160px);
+    min-height: 560px; border-radius: 8px; border: 1px solid var(--line); touch-action: none; cursor: grab; }}
 {source_css}</style>
 </head>
 <body>
@@ -534,8 +547,7 @@ PAGE = """<!DOCTYPE html>
   <p class="lead">{lead}</p>{lead_panels}
   <div class="gtabs" role="tablist">{tabs}</div>
   {cards}
-  <p class="note">The 3D tab loads the .glb with &lt;model-viewer&gt;. Browsers block that
-  from a file:// page; serve the folder instead, e.g. <code>basic-http-server -a 0.0.0.0:8765 www</code>.</p>
+  {viewer_note}
   {footer}
 </main>
 </div>
@@ -584,15 +596,7 @@ PAGE = """<!DOCTYPE html>
         views.querySelectorAll(".pane").forEach(p => {{
           const show = p.dataset.pane === btn.dataset.view;
           p.hidden = !show;
-          if (show && p.dataset.glb && !p.firstChild) {{
-            const mv = document.createElement("model-viewer");
-            mv.setAttribute("src", p.dataset.glb);
-            mv.setAttribute("camera-controls", "");
-            mv.setAttribute("auto-rotate", "");
-            mv.setAttribute("shadow-intensity", "1");
-            mv.setAttribute("alt", "3D view of " + p.dataset.glb);
-            p.appendChild(mv);
-          }}
+          {make_viewer}
         }});
       }});
     }});
@@ -601,6 +605,152 @@ PAGE = """<!DOCTYPE html>
 </body>
 </html>
 """
+
+
+# The 3D tab of index.html and xetal.html: <model-viewer> on the sculta GLB.
+MV_HEAD = '<script type="module" src="https://unpkg.com/@google/model-viewer@3/dist/model-viewer.min.js"></script>'
+MV_NOTE = ('<p class="note">The 3D tab loads the .glb with &lt;model-viewer&gt;. Browsers block that\n'
+           '  from a file:// page; serve the folder instead, e.g. <code>basic-http-server -a 0.0.0.0:8765 www</code>.</p>')
+MV_MAKE = """if (show && p.dataset.glb && !p.firstChild) {
+            const mv = document.createElement("model-viewer");
+            mv.setAttribute("src", p.dataset.glb);
+            mv.setAttribute("camera-controls", "");
+            mv.setAttribute("auto-rotate", "");
+            mv.setAttribute("shadow-intensity", "1");
+            mv.setAttribute("alt", "3D view of " + p.dataset.glb);
+            p.appendChild(mv);
+          }"""
+
+# The 3D tab of bob.html: the vendored Three.js GLTFLoader viewer (web/bob.js,
+# as anim.html loads its rigs); the inline script only shows the pane.
+BOB_HEAD = ('<script type="importmap">{"imports": {"three": "./vendor/three/three.module.min.js"}}</script>\n'
+            '<script type="module" src="bob.js"></script>')
+BOB_NOTE = ('<p class="note">The 3D tab loads bob\'s .glb (PBR materials) with the vendored Three.js\n'
+            '  GLTFLoader (bob.js). Browsers block that from a file:// page; serve the folder instead,\n'
+            '  e.g. <code>basic-http-server -a 0.0.0.0:8765 www</code>.</p>')
+
+
+# --- bob.html: sculta beside bob, per model ----------------------------------
+
+def bob_rows() -> dict:
+    """docs/bob-compat.md's table (scripts/bob-sweep.sh regenerates it):
+    model name ("flange", "gen/vase") -> dict(parts, sculta_ms, bob_ms, ratio,
+    notes)."""
+    doc = ROOT / "docs" / "bob-compat.md"
+    rows = {}
+    if not doc.exists():
+        return rows
+    for line in doc.read_text().splitlines():
+        m = re.match(r"\| (\S+) \| (\d+) \| (\d+) \| (\d+) \| (\S+) \| (.*) \|$", line)
+        if m:
+            rows[m[1]] = dict(parts=int(m[2]), sculta_ms=int(m[3]), bob_ms=int(m[4]),
+                              ratio=m[5], notes=m[6].strip())
+    return rows
+
+
+def bob_card(path: pathlib.Path, gid: str, row: dict | None) -> str:
+    """One model compared: sculta's committed 4-view preview beside bob's
+    shaded render from the sweep, the timing line, and a 3D tab on bob's GLB.
+    A model bob rejected (or not yet swept) keeps the sculta side and shows
+    the error line in the render's place."""
+    n = path.stem
+    xetal = path.suffix == ".xtl"
+    src = path.read_text()
+    desc = html.escape(xetal_summary(src, n) if xetal else title_of(src, n))
+    page = "xetal.html" if xetal else "index.html"
+    png = f"files/{n}_bob.png" if (SITE / "files" / f"{n}_bob.png").exists() else None
+    glb = f"files/{n}_bob.glb" if (SITE / "files" / f"{n}_bob.glb").exists() else None
+    failed = row and row["notes"].startswith("bob FAILED: ")
+    if row:
+        timing = (f"{row['parts']} part{'' if row['parts'] == 1 else 's'} &middot; sculta {row['sculta_ms'] / 1000:.2f}s"
+                  f" / bob {row['bob_ms'] / 1000:.2f}s"
+                  + (f" ({row['ratio']}x sculta's time)" if row["ratio"] != "-" else ""))
+        if row["notes"] not in ("-", ""):
+            timing += f" &middot; {html.escape(row['notes'])}"
+    else:
+        timing = "not swept yet: run scripts/bob-sweep.sh"
+    if png and not failed:
+        bob_side = (f'<figure><a href="{png}"><img src="{png}" alt="{n} path-traced by bob" loading="lazy"></a>'
+                    f'<figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>')
+    else:
+        why = html.escape(row["notes"][len("bob FAILED: "):]) if failed else "no render yet: run scripts/bob-sweep.sh"
+        bob_side = (f'<figure><div class="missing">bob did not render this model<br>{why}</div>'
+                    f'<figcaption>bob</figcaption></figure>')
+    tab_3d, pane_3d, links = "", "", ""
+    if glb and not failed:
+        tab_3d = '\n        <button data-view="3d">3D</button>'
+        pane_3d = f'\n      <div class="pane" data-pane="3d" hidden data-glb="{glb}"></div>'
+        links = f'\n      <a href="{glb}" download>{n}_bob.glb</a>'
+    if png and not failed:
+        links += f'\n      <a href="{png}">{n}_bob.png</a>'
+    return f"""
+<section class="card" id="{n}" data-group="{gid}">
+  <header>
+    <h2>{n}</h2>
+    <p>{desc}</p>
+    <p class="timing">{timing}</p>
+    <nav>
+      <a href="{page}#{n}">the model's card</a>{links}
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>{tab_3d}
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/{n}.png"><img src="files/{n}.png" alt="{n}: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        {bob_side}
+      </div>
+    </div>{pane_3d}
+  </div>
+</section>"""
+
+
+def write_bob(site) -> None:
+    """bob.html: every model the site builds, sculta's output beside bob's,
+    with the sweep's timing line (docs/bob-plan.md step 2)."""
+    rows = bob_rows()
+    groups = ([("s-" + gid, label, paths) for gid, label, paths in grouped(MODELS, GROUPS)]
+              + [("x-" + gid, label, paths) for gid, label, paths in grouped(XETAL_MODELS, XETAL_GROUPS)])
+    toc = "".join(
+        f'<p class="group"><a href="#g-{gid}">{html.escape(label)}</a></p><ol>'
+        + "".join(f'<li><a href="#{p.stem}">{p.stem}</a></li>' for p in paths)
+        + "</ol>"
+        for gid, label, paths in groups)
+    count = sum(len(paths) for _, _, paths in groups)
+    tabs = f'<button data-group="all">All<span class="count">{count}</span></button>' + "".join(
+        f'<button data-group="{gid}">{html.escape(label)}<span class="count">{len(paths)}</span></button>'
+        for gid, label, paths in groups)
+    key = lambda p: f"gen/{p.stem}" if p.suffix == ".xtl" else p.stem
+    cards = "".join(bob_card(p, gid, rows.get(key(p)))
+                    for gid, _, paths in groups for p in paths)
+    done = [r for r in rows.values() if not r["notes"].startswith("bob FAILED: ")]
+    totals = ""
+    if rows:
+        s, b = sum(r["sculta_ms"] for r in rows.values()), sum(r["bob_ms"] for r in rows.values())
+        faster = sum(1 for r in done if r["bob_ms"] <= r["sculta_ms"])
+        totals = (f" Over the sweep, sculta took {s / 1000:.1f}s and bob {b / 1000:.1f}s for "
+                  f"{len(rows)} models ({len(done)} build under bob; bob at or under sculta's "
+                  f"time on {faster}); timings are single runs, informative, not exact.")
+    lead = ('Every model the site builds, by both engines: '
+            '<a href="https://github.com/wrong-nebula/sculta">Sculta</a>\'s flat 4-view preview beside '
+            '<a href="https://github.com/Bndrwe/bob">bob</a>\'s path-traced render, with the time each '
+            'engine took for its whole job (sculta: GLB + 4-view PNG + SVG blueprint; bob: GLB + one '
+            'shaded render at 960x540, 8 spp, denoised). The table behind the timing lines is '
+            '<a href="https://github.com/softwarewrighter/try-sculta/blob/main/docs/bob-compat.md">docs/bob-compat.md</a>, '
+            'regenerated by scripts/bob-sweep.sh; the renders here are the sweep\'s (auto camera, studio '
+            'lights) -- hero framings, materials and skies come in later steps.' + totals)
+    out = site / "bob.html"
+    bobv = pinned("BOB_VERSION")
+    extra = f'<a href="https://github.com/Bndrwe/bob">bob</a> {bobv}' if bobv else ""
+    out.write_text(PAGE.format(title="try-sculta: bob vs sculta", heading="try-sculta: bob vs sculta",
+                               lead=lead, switcher=switcher("bob.html"), toc=toc, tabs=tabs, cards=cards,
+                               lead_panels="", footer=footer(extra),
+                               head_js=BOB_HEAD, viewer_note=BOB_NOTE, make_viewer="",
+                               source_css=SOURCE_CSS.format(), source_js=SOURCE_JS.format()))
+    print(f"wrote {out.relative_to(ROOT)} ({count} models compared, {len(rows)} swept)")
 
 
 PAGES = [
@@ -627,11 +777,12 @@ ANIMATIONS = ["arm", "goblin"]
 
 def switcher(here: str) -> str:
     links = []
-    for f, label, models in (("index.html", "Sculta models", MODELS),
-                             ("xetal.html", "X_eTaL models", XETAL_MODELS),
-                             ("anim.html", "Animation", ANIMATIONS)):
+    for f, label, count in (("index.html", "Sculta models", len(MODELS)),
+                            ("xetal.html", "X_eTaL models", len(XETAL_MODELS)),
+                            ("anim.html", "Animation", len(ANIMATIONS)),
+                            ("bob.html", "Bob vs Sculta", len(MODELS) + len(XETAL_MODELS))):
         cls = ' class="here"' if f == here else ""
-        links.append(f'<a href="{f}"{cls}>{label} ({len(models)})</a>')
+        links.append(f'<a href="{f}"{cls}>{label} ({count})</a>')
     return "".join(links)
 
 
@@ -790,6 +941,7 @@ def write_page(site, file, title, heading, lead, models, group_spec, builder) ->
     out = site / file
     out.write_text(PAGE.format(title=title, heading=heading, lead=lead, switcher=switcher(file),
                                toc=toc, tabs=tabs, cards=cards, lead_panels=lead_srcs.panels(), footer=footer(),
+                               head_js=MV_HEAD, viewer_note=MV_NOTE, make_viewer=MV_MAKE,
                                source_css=SOURCE_CSS.format(), source_js=SOURCE_JS.format()))
     print(f"wrote {out.relative_to(ROOT)} ({len(models)} model{'' if len(models) == 1 else 's'})")
 
@@ -802,6 +954,7 @@ def main() -> None:
     for page in PAGES:
         write_page(site, *page)
     write_anim(site)
+    write_bob(site)
 
 
 if __name__ == "__main__":

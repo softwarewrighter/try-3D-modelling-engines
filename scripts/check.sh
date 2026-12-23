@@ -37,10 +37,11 @@ node tools/validate-glb.mjs out/files | sed 's/^/   /'
 node tools/check-rigs.mjs models/gen out/files | sed 's/^/   /'
 
 echo "== 3/5 preview pages"
-node tools/test-pages.mjs out/index.html out/xetal.html out/anim.html | sed 's/^/   /'
+node tools/test-pages.mjs out/index.html out/xetal.html out/anim.html out/bob.html | sed 's/^/   /'
 if [[ -f www/index.html ]]; then
   www=(www/index.html www/xetal.html)
   [[ -f www/anim.html ]] && www+=(www/anim.html)
+  [[ -f www/bob.html ]] && www+=(www/bob.html)
   node tools/test-pages.mjs "${www[@]}" > "$log" || { cat "$log"; echo "check: www/ pages are broken" >&2; exit 1; }
   echo "   www/ pages: $(tail -1 "$log")"
 fi

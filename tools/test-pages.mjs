@@ -95,11 +95,8 @@ async function testPage(file) {
     }
   }
 
-  // The page switcher links both pages and marks this one.
-  const sw = [...w.document.querySelectorAll("nav.pages a")];
-  const here = file.split("/").pop();
-  check(sw.length === 3 && sw.filter((a) => a.classList.contains("here")).map((a) => a.getAttribute("href")).join() === here,
-    `page switcher links ${sw.map((a) => a.getAttribute("href")).join(" and ")}, marks ${here}`);
+  // The page switcher links the other pages and marks this one.
+  checkSwitcher(w, file);
 
   // Code tabs (X_eTaL page): each switches to its own pane.
   for (const c of cards(w).filter((c) => c.querySelector(".ctabs"))) {
@@ -116,6 +113,19 @@ async function testPage(file) {
   checkLinks(w, file);
   checkFooter(w);
   checkSources(w);
+}
+
+// The page switcher: all sibling pages linked, this one marked. bob.html
+// joined the switcher with its step; a published site from before it (www/
+// until the next publish) still carries the three-page switcher, which is
+// lag, not breakage.
+function checkSwitcher(w, file) {
+  const dir = file.replace(/[^/]*$/, "");
+  const here = file.split("/").pop();
+  const expected = fs.existsSync(dir + "bob.html") ? 4 : 3;
+  const sw = [...w.document.querySelectorAll("nav.pages a")];
+  check(sw.length === expected && sw.filter((a) => a.classList.contains("here")).map((a) => a.getAttribute("href")).join() === here,
+    `page switcher links ${sw.map((a) => a.getAttribute("href")).join(", ")}, marks ${here}`);
 }
 
 // X_eTaL sources: no link to one is a plain link (the server sends .xtl as a
@@ -188,6 +198,62 @@ function checkLinks(w, file) {
   check(missing.length === 0, `all ${new Set(refs).size} local links resolve${missing.length ? ": missing " + missing.join(", ") : ""}`);
 }
 
+// --- bob.html: sculta beside bob, timing lines, 3D tabs on bob's GLBs --------
+
+async function testBob(file) {
+  console.log(`== ${file}`);
+  const html = fs.readFileSync(file, "utf8");
+  let w = load(html);
+  const all = cards(w);
+  check(all.length > 0, `has comparison cards (${all.length})`);
+  check(activeTab(w) === "all" && visible(w).length === all.length, "no hash: All tab shows every card");
+  const groups = [...new Set(all.map((c) => c.dataset.group))];
+  for (const g of groups) {
+    w = load(html, `#g-${g}`);
+    const expected = all.filter((c) => c.dataset.group === g).map((c) => c.id);
+    check(activeTab(w) === g && visible(w).join() === expected.join(), `#g-${g} shows its ${expected.length} cards`);
+  }
+  const links = [...w.document.querySelectorAll("aside li a")].map((a) => a.hash.slice(1));
+  check(links.length === all.length && links.every((id) => w.document.getElementById(id)), "contents list links every card");
+
+  w = load(html);
+  let timings = 0, pairs = 0, viewers = 0, fallbacks = 0;
+  const bad = [];
+  for (const c of cards(w)) {
+    const t = c.querySelector("header .timing");
+    if (t && (/sculta \d+\.\d{2}s \/ bob \d+\.\d{2}s/.test(t.textContent) || /not swept yet/.test(t.textContent))) timings++;
+    const pane = (v) => c.querySelector(`[data-pane="${v}"]`);
+    const compare = pane("compare");
+    if (compare.hidden) bad.push(`${c.id}: the side-by-side pane is not shown first`);
+    const imgs = [...compare.querySelectorAll("img")].map((i) => i.getAttribute("src"));
+    if (imgs[0] !== `files/${c.id}.png`) bad.push(`${c.id}: no sculta preview`);
+    // Each card links its model's own card on index.html or xetal.html.
+    const page = [...c.querySelectorAll("header nav a")].map((a) => a.getAttribute("href"))
+      .find((h) => /^(index|xetal)\.html#/.test(h));
+    if (!page || page.split("#")[1] !== c.id) bad.push(`${c.id}: no link to its model's card`);
+    if (imgs.includes(`files/${c.id}_bob.png`)) {
+      pairs++;
+      const btn = c.querySelector('.tabs button[data-view="3d"]');
+      if (!btn) { bad.push(`${c.id}: a bob render but no 3D tab`); continue; }
+      btn.click();
+      const p3 = pane("3d");
+      if (!(!p3.hidden && compare.hidden && p3.dataset.glb === `files/${c.id}_bob.glb` && !c.querySelector("model-viewer")))
+        bad.push(`${c.id}: the 3D tab does not show bob's GLB pane`);
+      viewers++;
+    } else {
+      if (!compare.querySelector(".missing")) bad.push(`${c.id}: neither a bob render nor the fallback line`);
+      fallbacks++;
+    }
+  }
+  check(timings === all.length, `every card carries its timing line (${timings} of ${all.length})`);
+  check(bad.length === 0, `side by side (${pairs}), 3D tabs (${viewers}), fallbacks (${fallbacks})${bad.length ? ": " + bad.slice(0, 4).join("; ") : ""}`);
+  check(!!w.document.querySelector('script[src="bob.js"]') && !w.document.querySelector('script[src*="model-viewer"]'),
+    "the 3D viewer is bob.js (vendored Three.js GLTFLoader), not model-viewer");
+  checkSwitcher(w, file);
+  checkLinks(w, file);
+  checkFooter(w);
+}
+
 // --- anim.html in headless Chrome -------------------------------------------
 
 // What `xetal run live/goblin.xtl` answers to lines, if xetal is here.
@@ -203,9 +269,7 @@ async function testAnim(file) {
   console.log(`== ${file}`);
   const html = fs.readFileSync(file, "utf8");
   const w = new JSDOM(html).window;
-  const sw = [...w.document.querySelectorAll("nav.pages a")];
-  check(sw.length === 3 && sw.filter((a) => a.classList.contains("here")).map((a) => a.getAttribute("href")).join() === "anim.html",
-    "page switcher links the three pages, marks anim.html");
+  checkSwitcher(w, file);
   checkLinks(w, file);
   checkFooter(w);
   checkSources(load(html));
@@ -374,6 +438,7 @@ async function testAnim(file) {
 const pages = process.argv.slice(2);
 for (const p of pages.length ? pages : ["../out/index.html"]) {
   if (p.endsWith("anim.html")) await testAnim(p);
+  else if (p.endsWith("bob.html")) await testBob(p);
   else await testPage(p);
 }
 console.log(failures ? `${failures} check(s) failed` : "all page checks passed");

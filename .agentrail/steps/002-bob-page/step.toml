@@ -1,6 +1,6 @@
 number = 2
 slug = "bob-page"
-status = "pending"
+status = "in-progress"
 description = "The comparison page the user asked for (2026-12-22): sculta output beside bob..."
 role = "production"
 context_files = []

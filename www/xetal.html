@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>try-sculta: X_eTaL models</title>
+<link rel="icon" href="data:,">
 <script type="module" src="https://unpkg.com/@google/model-viewer@3/dist/model-viewer.min.js"></script>
 <style>
   :root {
@@ -75,6 +76,16 @@
   footer { color: var(--muted); font-size: 13px; margin-top: 40px; padding-top: 12px; border-top: 1px solid var(--line); }
   footer .sep { margin: 0 6px; }
   footer a { color: var(--accent); }
+  .timing { font: 13px ui-monospace, Menlo, monospace; color: var(--fg); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 700px) { .pair { grid-template-columns: 1fr; } }
+  .pair figure { margin: 0; min-width: 0; }
+  .pair figcaption { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .pair .missing { display: grid; place-items: center; min-height: 200px; height: 100%;
+    border: 1px dashed var(--line); border-radius: 8px; color: var(--muted);
+    font-size: 13px; padding: 12px; text-align: center; }
+  .pane[data-pane="3d"] canvas { display: block; width: 100%; height: calc(100vh - 160px);
+    min-height: 560px; border-radius: 8px; border: 1px solid var(--line); touch-action: none; cursor: grab; }
 
   :root { --builtin: #1f5fbf; --userfunc: #1e7a34; --libfunc: #0b7d8a; --lambdaarg: #9b2f9b;
     --number: #9a6a00; --string: #8a6d00; --symbol: #2c6fb8; --macro: #9a6a00; --doc: #2f7a40;
@@ -109,7 +120,7 @@
   <p class="group"><a href="#g-basics">Basics</a></p><ol><li><a href="#ring">ring</a></li></ol><p class="group"><a href="#g-arrays">Array geometry</a></p><ol><li><a href="#staircase">staircase</a></li><li><a href="#vase">vase</a></li><li><a href="#truss_bridge">truss_bridge</a></li><li><a href="#geodesic_dome">geodesic_dome</a></li></ol><p class="group"><a href="#g-castles">Castles</a></p><ol><li><a href="#castle_coast">castle_coast</a></li><li><a href="#castle_plains">castle_plains</a></li><li><a href="#plains_tree">plains_tree</a></li></ol><p class="group"><a href="#g-rigs">Rigs</a></p><ol><li><a href="#robot_arm_rig">robot_arm_rig</a></li><li><a href="#goblin_rig">goblin_rig</a></li></ol><p class="group"><a href="#g-libraries">Library demos</a></p><ol><li><a href="#bar_chart">bar_chart</a></li><li><a href="#bottle">bottle</a></li><li><a href="#space_frame">space_frame</a></li></ol><p class="group"><a href="#g-cell">The assembly cell</a></p><ol><li><a href="#cell_parts">cell_parts</a></li><li><a href="#cell_pcb">cell_pcb</a></li><li><a href="#pick_and_place_pcb">pick_and_place_pcb</a></li><li><a href="#cell_bench">cell_bench</a></li></ol><p class="group"><a href="#g-city">The neon city</a></p><ol><li><a href="#neon_city">neon_city</a></li></ol><p class="group"><a href="#g-tensors">Tensors as blocks</a></p><ol><li><a href="#tensor_rank3">tensor_rank3</a></li><li><a href="#tensor_layouts">tensor_layouts</a></li><li><a href="#tensor_matmul">tensor_matmul</a></li></ol>
 </aside>
 <main>
-  <nav class="pages"><a href="index.html">Sculta models (14)</a><a href="xetal.html" class="here">X_eTaL models (21)</a><a href="anim.html">Animation (2)</a></nav>
+  <nav class="pages"><a href="index.html">Sculta models (14)</a><a href="xetal.html" class="here">X_eTaL models (21)</a><a href="anim.html">Animation (2)</a><a href="bob.html">Bob vs Sculta (35)</a></nav>
   <h1>try-sculta: X_eTaL models</h1>
   <p class="lead">Models computed by <a href="https://github.com/softwarewrighter/X_eTaL">X_eTaL</a> programs: each program imports <a href="#src-lead-xtl-sculta-xtl" class="src" data-src="src-lead-xtl-sculta-xtl">xtl/Sculta.xtl</a> and writes a Sculta-Pipe script, which Sculta builds. Each card shows the program, the script it generated and the commands, beside the results.</p>
 <details class="source" id="src-lead-xtl-sculta-xtl"><summary><span class="path">xtl/Sculta.xtl</span> <span class="how">as X_eTaL renders it</span> <a href="xtl/Sculta.xtl" download>as typed</a></summary><pre class="xtl"><code><span class="c-doc">⍝│ Sculta: 3D models as Sculta-Pipe text, written for you. Import it with an</span>
@@ -12977,12 +12988,12 @@ sculta eval --strict --critique --scene \
   <span><a href="https://github.com/softwarewrighter/try-sculta/blob/main/LICENSE">MIT License</a></span><span class="sep">&middot;</span>
   <a href="https://github.com/softwarewrighter/try-sculta">GitHub</a><span class="sep">&middot;</span>
   <span>Sculta <a href="https://github.com/wrong-nebula/sculta/commit/bdf85539a2b458ba50e2acd92ec8a15d3bbc048b">bdf8553</a></span><span class="sep">&middot;</span>
-  <span>X_eTaL <a href="https://github.com/softwarewrighter/X_eTaL/commit/ce7c608c7396d61b7a5a5d15753a3e9ae2de1e5b">ce7c608</a></span><span class="sep">&middot;</span>
+  <span>X_eTaL <a href="https://github.com/softwarewrighter/X_eTaL/commit/2a31bf62820c82a638299a63b16f91059d44a9ed">2a31bf6</a></span><span class="sep">&middot;</span>
   <span>X_eTaL-libraries <a href="https://github.com/softwarewrighter/X_eTaL-libraries/commit/98e174e67b081894fc0ab4e3ac3c97784750e352">98e174e</a></span><span class="sep">&middot;</span>
   <span>X_eTaL-extensions <a href="https://github.com/softwarewrighter/X_eTaL-extensions/commit/4d063029f26d839493af99dadfa822c1630b2320">4d06302</a></span><span class="sep">&middot;</span>
   <span>X_eTaL-tensors <a href="https://github.com/softwarewrighter/X_eTaL-tensors/commit/711c32f2cdf2b265d8c09107acd64c90e8c1ef70">711c32f</a></span><span class="sep">&middot;</span>
-  <span>X_eTaL-graphics <a href="https://github.com/softwarewrighter/X_eTaL-graphics/commit/39e1460029f7de1c3c45a377f6505cb526a316aa">39e1460</a></span><span class="sep">&middot;</span>
-  <span class="build" data-sha="7a4c1e9">build(super 7a4c1e9 20261216T0401)</span>
+  <span>X_eTaL-graphics <a href="https://github.com/softwarewrighter/X_eTaL-graphics/commit/6611d8ded8bb56087e0b9192316b7c14a4929d35">6611d8d</a></span><span class="sep">&middot;</span>
+  <span class="build" data-sha="6f4d4ae">build(large12 6f4d4ae 20261223T0307)</span>
 </footer>
 </main>
 </div>

@@ -39,7 +39,20 @@ echo "== live (X_eTaL to WebAssembly)"
 scripts/build-live.sh
 cp live/pkg/try_sculta_live.js live/pkg/try_sculta_live_bg.wasm live/goblin.xtl out/live/
 cp web/anim.js out/
+cp web/bob.js out/
 cp -R vendor out/
+# bob's shaded renders and GLBs from the sweep (scripts/bob-sweep.sh), for
+# bob.html: work/bob-sweep/<safe>.{png,glb} -> out/files/<name>_bob.*
+# (safe is the model name with gen/ flattened to gen_). Absent sweep renders
+# are fine: bob.html shows its fallback lines instead.
+if [[ -d work/bob-sweep ]]; then
+  for f in work/bob-sweep/*.png work/bob-sweep/*.glb; do
+    b=$(basename "$f")
+    n=${b%.*}; n=${n#gen_}
+    [[ "$n" == index ]] && continue
+    cp "$f" "out/files/${n}_bob.${b##*.}"
+  done
+fi
 echo "== X_eTaL-graphics (gx/)"
 scripts/gx-bridge.sh
 python3 scripts/gen-preview.py out
