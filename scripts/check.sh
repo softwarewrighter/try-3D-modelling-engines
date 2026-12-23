@@ -23,7 +23,7 @@ if [[ ! -d tools/node_modules ]]; then
   (cd tools && npm ci --silent --no-audit --no-fund)
 fi
 
-echo "== 1/4 build (strict)"
+echo "== 1/5 build (strict)"
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT
 if ! scripts/build.sh > "$log" 2>&1; then
@@ -32,11 +32,11 @@ fi
 # One line a model: its name and Sculta's OK summary.
 awk '/^   models\/xetal\//{print} /^   gx/{print} /^== /{name=$2} /^OK /{printf "   %-16s %s\n", name, $0} /^wrote /{print "   " $0}' "$log"
 
-echo "== 2/4 glTF validation and joint tables"
+echo "== 2/5 glTF validation and joint tables"
 node tools/validate-glb.mjs out/files | sed 's/^/   /'
 node tools/check-rigs.mjs models/gen out/files | sed 's/^/   /'
 
-echo "== 3/4 preview pages"
+echo "== 3/5 preview pages"
 node tools/test-pages.mjs out/index.html out/xetal.html out/anim.html | sed 's/^/   /'
 if [[ -f www/index.html ]]; then
   www=(www/index.html www/xetal.html)
@@ -46,10 +46,12 @@ if [[ -f www/index.html ]]; then
 fi
 python3 scripts/publish.py --check | tail -1 | sed 's/^/   /'
 
-echo "== 4/4 X_eTaL library"
+echo "== 4/5 X_eTaL library"
 command -v xetal >/dev/null || { echo "check: xetal not found (build ../X_eTaL)" >&2; exit 1; }
-sculta=${SCULTA:-../../wrong-nebula/sculta/target/release/sculta}
-[[ -x "$sculta" ]] || sculta=sculta
+sculta_bin=${SCULTA:-../../wrong-nebula/sculta/target/release/sculta}
+if [[ -x "$sculta_bin" ]]; then sculta_cmd=("$sculta_bin")
+elif command -v sculta >/dev/null; then sculta_cmd=(sculta)
+else sculta_cmd=(npx -y sculta-3d); fi
 source scripts/xetal-path.sh
 for lib in xtl/*.xtl; do
   xetal doc --test "$lib" > "$log" 2>&1 || { cat "$log"; echo "check: $lib doc tests failed" >&2; exit 1; }
@@ -57,8 +59,15 @@ for lib in xtl/*.xtl; do
 done
 smoke=$(mktemp -d)
 trap 'rm -f "$log"; rm -rf "$smoke"' EXIT
+# solids.mjs wants one executable; wrap a multi-word command (npx) for it.
+if (( ${#sculta_cmd[@]} == 1 )); then sculta_one=${sculta_cmd[0]}
+else
+  sculta_one="$smoke/sculta-cmd"
+  { printf '#!/bin/sh\nexec'; printf ' %q' "${sculta_cmd[@]}"; printf ' "$@"\n'; } > "$sculta_one"
+  chmod +x "$sculta_one"
+fi
 xetal run xtl/tests/smoke.xtl "$smoke/smoke.sculta" > "$log" 2>&1 || { cat "$log"; echo "check: smoke.xtl failed" >&2; exit 1; }
-"$sculta" eval --strict --scene "$smoke/smoke.sculta" > "$log" 2>&1 || { cat "$log"; echo "check: smoke.sculta failed to build" >&2; exit 1; }
+"${sculta_cmd[@]}" eval --strict --scene "$smoke/smoke.sculta" > "$log" 2>&1 || { cat "$log"; echo "check: smoke.sculta failed to build" >&2; exit 1; }
 echo "   smoke.xtl -> smoke.sculta: $(head -1 "$log")"
 xetal run xtl/tests/kinematics.xtl > "$log" 2>&1 || { cat "$log"; echo "check: kinematics tests failed" >&2; exit 1; }
 echo "   kinematics.xtl: $(grep -c '^ok' "$log") checks ok (FK against robot_arm.sculta, IK round trips)"
@@ -66,7 +75,7 @@ echo "   kinematics.xtl: $(grep -c '^ok' "$log") checks ok (FK against robot_arm
 # only asked for: docs/xetal-extensions-asks.md E1): Sculta's observations
 # as .xtln, then xtl/tests/solids.xtl on them; and on a spoiled copy,
 # which must fail every check its faults touch (6 of 15).
-node tools/solids.mjs "$sculta" "$smoke/solids" "$smoke/spoiled" > /dev/null
+node tools/solids.mjs "$sculta_one" "$smoke/solids" "$smoke/spoiled" > /dev/null
 xetal run xtl/tests/solids.xtl "$smoke/solids" > "$log" 2>&1 || { cat "$log"; echo "check: solids tests failed" >&2; exit 1; }
 echo "   solids.xtl: $(tail -1 "$log") (watertight, castles grounded, bench contacts, tensor blocks, rig pivots)"
 if xetal run xtl/tests/solids.xtl "$smoke/spoiled" > "$log" 2>&1 || ! grep -q '6 of 15 solid checks failed' "$log"; then
@@ -82,5 +91,8 @@ live/target/release/goblin-live < live/tests/lines.txt > "$log.live" 2>&1 || { c
 diff "$log.cli" "$log.live" > "$log" || { cat "$log"; echo "check: live/ answers differently from xetal run" >&2; exit 1; }
 echo "   live/: $(grep -c '^\(look\|reach\)' "$log.live") answers, the same as xetal run live/goblin.xtl"
 rm -f "$log.cli" "$log.live"
+
+echo "== 5/5 bob (shaded renders, docs/bob-plan.md; skips when bob is absent)"
+scripts/bob-sweep.sh --check | sed 's/^/   /'
 
 echo "check: all passed"

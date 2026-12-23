@@ -8,8 +8,10 @@
 #                               .../blender/demos (NeonCity.xtl, the city);
 #                               xtl/CellParts.xtl also reads the cell's parts/,
 #                               circuits/ and rigs/ there, from the repo root
+#                               (or XETAL_EXTENSIONS)
 #   X_eTaL-tensors              every libs/<Name>/src of ../X_eTaL-tensors
-#                               (Tensor, Layout, Contract, ...: the tensor models)
+#                               (or XETAL_TENSORS) (Tensor, Layout, Contract, ...:
+#                               the tensor models)
 # LIBRARIES_COMMIT, EXTENSIONS_COMMIT and TENSORS_COMMIT are the commits the models were made
 # with; a checkout at another one is reported, not refused. Sets libpath to
 # the X_eTaL-libraries part ("" if that checkout is missing).
@@ -21,7 +23,7 @@ if [[ -d "$libs/libs" ]]; then
   [[ "$have" == "$(cat LIBRARIES_COMMIT)" ]] ||
     echo "xetal-path: note: $libs is at $have, the models were made at $(cat LIBRARIES_COMMIT) (LIBRARIES_COMMIT)" >&2
 fi
-ext=../X_eTaL-extensions
+ext=${XETAL_EXTENSIONS:-../X_eTaL-extensions}
 extpath=""
 if [[ -d "$ext/extensions/cell/lib" ]]; then
   extpath="$ext/extensions/cell/lib:$ext/extensions/blender/lib:$ext/extensions/blender/demos"
@@ -29,7 +31,7 @@ if [[ -d "$ext/extensions/cell/lib" ]]; then
   [[ "$have" == "$(cat EXTENSIONS_COMMIT)" ]] ||
     echo "xetal-path: note: $ext is at $have, the cell models were made at $(cat EXTENSIONS_COMMIT) (EXTENSIONS_COMMIT)" >&2
 fi
-tens=../X_eTaL-tensors
+tens=${XETAL_TENSORS:-../X_eTaL-tensors}
 tenpath=""
 if [[ -d "$tens/libs" ]]; then
   tenpath=$(ls -d "$tens"/libs/*/src | paste -sd: -)

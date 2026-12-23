@@ -1,6 +1,7 @@
 node_modules/
 .DS_Store
 out/
+work/
 live/target/
 live/pkg/
 gx/build/
