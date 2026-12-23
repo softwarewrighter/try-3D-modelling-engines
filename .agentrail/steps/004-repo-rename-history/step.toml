@@ -1,8 +1,9 @@
 number = 4
 slug = "repo-rename-history"
-status = "in-progress"
+status = "completed"
 description = "Follow-up to 003-repo-rename (done by a cloud session without the gate): the ..."
 role = "production"
 context_files = []
 created_at = "2026-12-23T13:47:48"
-commits = []
+completed_at = "2026-12-23T13:47:59"
+commits = ["0cec81d852d64cebbf71b9e2270e4782f851c24d"]
