@@ -1,0 +1,1 @@
+docs/bob-plan.md step 6. The castles and the city outdoors: world(physical=) sunset and haze on castle_coast and castle_plains; world(glow=, fog=) night on neon_city with its signs emissive; sun positions matched to the existing clip-fly looks so the bob renders and the clips are comparable. Look at every render.

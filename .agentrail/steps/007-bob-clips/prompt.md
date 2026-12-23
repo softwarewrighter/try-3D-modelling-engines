@@ -1,0 +1,1 @@
+docs/bob-plan.md step 7. Motion from bob itself: turntable and orbit via render(frames=) for two or three models (castle orbit, city fly-down, vase turntable), PNG frames to MP4 with ffmpeg, published beside clips/ and noted in the README's clip table. Note where bob's motion blur changes the look versus the three.js clips.

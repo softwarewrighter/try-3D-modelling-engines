@@ -1,0 +1,1 @@
+docs/bob-plan.md step 5, the 'look better' proof. Shaded looks for the demo set: studio and photo() variants per model, hero-angle framing instead of 4-view, materials sculta renders flat -- glass on the mug, brushed steel on the flange, walnut on the table, marble, neon on the city signs. Look at every render; redo rejects. Publish the picks to the bob page.

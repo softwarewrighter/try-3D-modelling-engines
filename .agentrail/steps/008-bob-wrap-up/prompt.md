@@ -1,0 +1,1 @@
+docs/bob-plan.md step 8. README bob section (install line, the sweep's timing table, gallery link), docs/plan.md update, findings: compatibility gaps the sweep found, where bob won and lost, whether the sculta extension ask (docs/sculta-extension.md) should gain a bob twin, the pinned BOB_VERSION. Commit .agentrail, push.
