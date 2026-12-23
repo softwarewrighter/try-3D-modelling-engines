@@ -1,6 +1,6 @@
 number = 1
 slug = "bob-sweep"
-status = "pending"
+status = "in-progress"
 description = "Baseline for the bob saga (docs/bob-plan.md step 1). Write scripts/bob-sweep...."
 role = "production"
 context_files = []

@@ -1,7 +1,7 @@
-number = 4
+number = 2
 slug = "bob-page"
 status = "pending"
-description = "docs/bob-plan.md step 4. Gallery page bob.html, generated like the other page..."
+description = "The comparison page the user asked for (2026-12-22): sculta output beside bob..."
 role = "production"
 context_files = []
 created_at = "2026-12-22T17:25:07"

@@ -1,1 +1,0 @@
-docs/bob-plan.md step 4. Gallery page bob.html, generated like the other pages and linked from index.html and xetal.html: per model the bob shaded render beside the sculta 4-view preview, the X_eTaL program and generated Sculta-Pipe where they exist, and the timing line from the sweep ('bob 0.9s vs sculta 2.1s'). jsdom tests like the other pages'.
