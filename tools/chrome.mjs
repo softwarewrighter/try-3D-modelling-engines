@@ -38,7 +38,7 @@ function chromeBinary() {
 // 1400 by 1000) are the tests'.
 export async function openChrome({ gpu = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
   width = 1400, height = 1000, scale = 1 } = {}) {
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "try-sculta-chrome-"));
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "try-3d-chrome-"));
   const proc = spawn(chromeBinary(), ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`,
     "--no-first-run", "--no-default-browser-check", ...gpu,
     `--window-size=${width},${height}`, "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });

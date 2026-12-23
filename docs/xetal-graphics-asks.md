@@ -14,8 +14,8 @@ Where they stand (2026-12-11, saga step 21):
 | Ask | What | X_eTaL-graphics | Used here |
 | --- | ---- | --------------- | --------- |
 | T1 | instance rows with a full transform | done, Saga 3 step 6b: `gx:t_ransforms!` | neon_city's cars and fliers |
-| T2 | node trees for rigid rigs | done, Saga 5 step 1 (45d0dcf): `gx:t_ree!`, `gx:p_ose!`; try-3D-modelling-engines's robot arm is its golden | robot_arm_rig posed by rows (`gx:p_ose!`) |
-| T3 | glTF import with the node tree | done, Saga 5 step 2 (3434ba6): `gx:g_ltf!`, `gx:n_ode!`, `gx:r_est!`; try-3D-modelling-engines's arm, goblin and castle are fixtures | robot_arm_rig's GLB loaded whole |
+| T2 | node trees for rigid rigs | done, Saga 5 step 1 (45d0dcf): `gx:t_ree!`, `gx:p_ose!`; try-3D-modelling-engines' robot arm is its golden | robot_arm_rig posed by rows (`gx:p_ose!`) |
+| T3 | glTF import with the node tree | done, Saga 5 step 2 (3434ba6): `gx:g_ltf!`, `gx:n_ode!`, `gx:r_est!`; try-3D-modelling-engines' arm, goblin and castle are fixtures | robot_arm_rig's GLB loaded whole |
 | T4 | skinning | planned, Saga 5 (skinning) | |
 | T5 | meshes over 65,536 vertices | done, Saga 3 step 6a: 32-bit indices | castle_plains whole, 83,960 vertices |
 | T6 | metallic, roughness, alpha | done, Saga 5 step 3 (5c3d604): GLB metal-roughness and alpha, `gx:m_aterial!`; textures moved to its step 008 | not yet |
@@ -77,7 +77,7 @@ neon_city's 244 cars and fliers are six sets (gx/neon_city.xtl).
 Not settled: there is no hierarchy; every mesh and instance is placed in
 the world.
 
-Found: try-3D-modelling-engines's rigs (robot_arm_rig, goblin_rig; try-3D-modelling-engines
+Found: try-3D-modelling-engines' rigs (robot_arm_rig, goblin_rig; try-3D-modelling-engines
 docs/plan.md, saga steps 7 and 9) are parts in a tree of joints. Each joint
 turns about its axis through its pivot, and its children follow. The joint
 table holds parent, pivot, axis, limits and rest angle a joint. anim.html
@@ -99,7 +99,7 @@ let X_eTaL-graphics play the same rows.
   table as it is) would let a track drive it with no math in the program.
 
 Planned (2026-12-09): Saga 5 step 0, node-trees, as asked, with the
-joint-angle form and try-3D-modelling-engines's robot arm as a golden.
+joint-angle form and try-3D-modelling-engines' robot arm as a golden.
 
 ## Assets
 
@@ -118,7 +118,7 @@ alpha).
   program can move one by name (`"shoulder_r"`). Meshes drawn by several
   nodes are loaded once. Sculta's GLBs (glTF 2.0, POSITION and NORMAL, no
   texture coordinates, no textures, pass the Khronos validator) are a ready
-  test set: try-3D-modelling-engines's www/files/*.glb.
+  test set: try-3D-modelling-engines' www/files/*.glb.
 
 Planned (2026-12-09): Saga 5 step 1, gltf: `gx:g_ltf! path`, nodes as a
 node tree, meshes once, names to indices, base color and emissive (T8),

@@ -387,8 +387,8 @@ This file gives Claude Code (and other agentrail-aware agents) the rules for thi
   saga makes X_eTaL (`../X_eTaL` and its sibling repos) generate the
   Sculta-Pipe inputs. Plan: `docs/plan.md`. Sculta was originally shipped
   as Forma (`forma`, Forma-Pipe, `*.forma`, npm `forma-3d`); this repo was
-  try-forma until 2026-12-15 and try-sculta until 2026-12-23 (now
-  try-3D-modelling-engines), and the saga record (.agentrail, never
+  try-forma until 2026-12-15, then try-sculta until 2026-12-23, now
+  try-3D-modelling-engines (Sculta and Bob side by side), and the saga record (.agentrail, never
   hand-edited) still says Forma. Build and gate use `SCULTA` (a binary),
   else `../../wrong-nebula/sculta/target/release/sculta`, else PATH, else
   `npx -y sculta-3d`.

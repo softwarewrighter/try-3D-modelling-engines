@@ -10,7 +10,7 @@ repository's own agent does its part; nothing here changes X_eTaL-extensions.
 | Repository | Work | When |
 | --- | --- | --- |
 | X_eTaL-extensions | E1: `extensions/sculta`; E2: move its X_eTaL pin (done, 7263c7d7) | first |
-| try-3D-modelling-engines | use it: "try-3D-modelling-engines's side" below | after E1 and E2 land |
+| try-3D-modelling-engines | use it: "try-3D-modelling-engines' side" below | after E1 and E2 land |
 
 ## What it is for
 
@@ -53,7 +53,7 @@ Sculta's Rust crates (`sculta-lang`'s `eval_script` returns the same
   changes on its own schedule (try-3D-modelling-engines builds against a sibling
   checkout; it was Forma at 089f2df when this was written).
 - **The same Sculta as the build.** It finds the program the way
-  try-3D-modelling-engines's `scripts/build.sh` does: `SCULTA`, then `sculta` on the
+  try-3D-modelling-engines' `scripts/build.sh` does: `SCULTA`, then `sculta` on the
   `PATH`, then nothing (the facade says "" and the program can skip).
 - **Fast enough.** A small model evaluates in about 40 ms with the
   process start (ring: 44 ms); the 25 cell models in 0.16 s. Linking in
@@ -82,7 +82,7 @@ confines them. The script goes to Sculta on standard input (`sculta eval
 -`), so nothing is written for an evaluation.
 
 A facade `lib/ScultaRun.xtl` (alias `sl:`; `sc:` is the scene extension's) would bind them with
-`ffi:b_ind<`. It must not be called `Sculta.xtl`: try-3D-modelling-engines's
+`ffi:b_ind<`. It must not be called `Sculta.xtl`: try-3D-modelling-engines'
 `xtl/Sculta.xtl` (alias `f:`) writes the text, and both are on
 XETAL_PATH. The step that asked for this named it `f:e_val!`; that
 would be `sl:e_val!`, beside the library that writes the text.
@@ -155,7 +155,7 @@ What E1 would replace: step 1 and the data directory. The checks stay;
 a file, and a program could then act on the answer while it runs (the
 terrain search), which a second pass cannot do.
 
-## try-3D-modelling-engines's side (after E1 and E2)
+## try-3D-modelling-engines' side (after E1 and E2)
 
 Work for this repository's agent once the extension is there:
 

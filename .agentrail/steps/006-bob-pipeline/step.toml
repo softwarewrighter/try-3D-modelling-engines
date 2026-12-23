@@ -1,4 +1,4 @@
-number = 5
+number = 6
 slug = "bob-pipeline"
 status = "pending"
 description = "docs/bob-plan.md step 4 (reordered: the page came first with sweep renders; t..."

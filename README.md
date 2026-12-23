@@ -6,7 +6,9 @@
 [X_eTaL models](https://softwarewrighter.github.io/try-3D-modelling-engines/xetal.html) |
 [Animation](https://softwarewrighter.github.io/try-3D-modelling-engines/anim.html) (the
 goblin follows your pointer and reaches where you click, answered by X_eTaL
-running in the page as WebAssembly)
+running in the page as WebAssembly) |
+[Bob vs Sculta](https://softwarewrighter.github.io/try-3D-modelling-engines/bob.html)
+(every model by both engines, with timings)
 
 [<img src="docs/images/clip-goblin.webp" width="270" alt="A goblin on a castle wall turns its head to follow the pointer, then reaches for a clicked point">](https://softwarewrighter.github.io/try-3D-modelling-engines/anim.html)
 [<img src="docs/images/clip-castle.webp" width="270" alt="Once around a castle with red-roofed towers on a green plain">](https://softwarewrighter.github.io/try-3D-modelling-engines/xetal.html)
@@ -18,21 +20,51 @@ models with light, shadows and glow added for the camera, and sped up.
 
 [<img src="docs/images/live-anim.png" width="720" alt="The live animation page: the goblin on castle_coast's wall walk reaching for a clicked point, with the controls and the status of X_eTaL running in the page as WebAssembly">](https://softwarewrighter.github.io/try-3D-modelling-engines/anim.html)
 
-Experiments with [Sculta](https://github.com/wrong-nebula/sculta), a small
-pure-Rust headless 3D modeling engine for AI agents. Sculta reads a short
-declarative pipe language (`Sculta-Pipe`: `box(...) | bevel(...) | cut(...)`),
-builds watertight solid meshes in milliseconds, and exports `.glb`, `.step`,
-`.3mf`, `.stl` and `.obj`. It also renders a 4-view PNG preview and a
-dimensioned SVG blueprint, with no GPU needed.
+Experiments with headless 3D modelling engines driven by text, for AI
+agents: the same models, mostly written as
+[X_eTaL](https://github.com/softwarewrighter/X_eTaL) programs, built by one
+engine after another and compared.
 
-Sculta was originally shipped as **Forma** (`forma`, `Forma-Pipe`, `*.forma`
-scripts, npm `forma-3d`; github.com/wrong-nebula/forma, which now redirects).
-This repo was called try-forma until the rename (2026-12-15), then
-try-sculta until 2026-12-23, when it became try-3D-modelling-engines; the models up
-to then were made with Forma 0.4.5. They build unchanged with Sculta
-(0.4.8-dev, wrong-nebula/sculta bdf8553) once renamed to `*.sculta`: every
-model still passes `--strict`, the meshes tessellate a little differently
-(a few vertices more or fewer), and the renders look the same.
+## From Blender to Forma to Sculta to Bob
+
+The repo's name has followed the engines (try-forma, then try-sculta, now
+try-3D-modelling-engines); the progression so far:
+
+1. **Blender.** Where the X_eTaL models started: X_eTaL-extensions' robot
+   assembly cell and neon city were written as calls for Blender (built in
+   Blender, rendered by Cycles). It works and looks good, but it is a large
+   GUI application driven by Python, slow to start, and not something an
+   agent can check by reading text. The same calls are now also turned into
+   Sculta parts here: the cell's 25 models take Blender 2.2 s and 683 KB,
+   Sculta 0.16 s and 339 KB ([The assembly cell](#the-assembly-cell),
+   [The neon city](#the-neon-city)).
+2. **Forma.** A small pure-Rust headless modelling engine for AI agents. It
+   reads a short declarative pipe language (`Forma-Pipe`:
+   `box(...) | bevel(...) | cut(...)`), builds watertight solid meshes in
+   milliseconds, and exports `.glb`, `.step`, `.3mf`, `.stl` and `.obj`,
+   plus a 4-view PNG preview and a dimensioned SVG blueprint, with no GPU.
+   This repo was try-forma, and the models up to 2026-12-15 were made with
+   Forma 0.4.5 (`forma`, `*.forma` scripts, npm `forma-3d`;
+   github.com/wrong-nebula/forma, which now redirects).
+3. **Sculta.** Forma renamed ([wrong-nebula/sculta](https://github.com/wrong-nebula/sculta),
+   `sculta`, `Sculta-Pipe`, `*.sculta`, npm `sculta-3d`), and the repo with
+   it (try-sculta). The models built unchanged once renamed (0.4.8-dev,
+   bdf8553): every model still passes `--strict`, the meshes tessellate a
+   little differently, and the renders look the same. Sculta is still the
+   engine the site is built with.
+4. **Bob.** [Bob](https://github.com/Bndrwe/bob) (1.1.1, `BOB_VERSION`) is a
+   sibling of Sculta that reads the same Sculta-Pipe text and adds a path
+   tracer: cameras, lights, physical and HDRI skies, fog, materials and
+   animation. Every model Sculta builds also builds under Bob (one
+   difference, `group()`'s form, rewritten by the sweep); Bob's shaded
+   renders cost more time than Sculta's flat previews (17 s against 7 s for
+   all 35 models). The table is [`docs/bob-compat.md`](docs/bob-compat.md),
+   the pictures side by side are
+   [bob.html](https://softwarewrighter.github.io/try-3D-modelling-engines/bob.html),
+   and the plan is [`docs/bob-plan.md`](docs/bob-plan.md). The repo was
+   about to become try-bob; it is named for the comparison instead.
+
+## What is here
 
 This repo holds a set of small models that each show a different group of
 Sculta features. See [`docs/plan.md`](docs/plan.md) for the demo plan.
@@ -104,10 +136,10 @@ newer; `FPS=60` gives smoother clips. The goblin and the arm are the site's own
 
 ### An older clone, and building
 
-A clone made when this repo was try-forma or try-sculta only needs its new address
-(GitHub redirects the old one, so this is tidiness) and a pull. Pages moved
-without a redirect: links to softwarewrighter.github.io/try-forma or
-softwarewrighter.github.io/try-sculta must change.
+A clone made when this repo was try-forma or try-sculta only needs its new
+address (GitHub redirects the old ones, so this is tidiness) and a pull.
+Pages moved without a redirect: links to softwarewrighter.github.io/try-forma
+or /try-sculta must change.
 
 ```bash
 git remote set-url origin https://github.com/softwarewrighter/try-3D-modelling-engines.git   # or git@github.com:softwarewrighter/try-3D-modelling-engines.git

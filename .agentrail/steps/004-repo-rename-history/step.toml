@@ -1,0 +1,8 @@
+number = 4
+slug = "repo-rename-history"
+status = "in-progress"
+description = "Follow-up to 003-repo-rename (done by a cloud session without the gate): the ..."
+role = "production"
+context_files = []
+created_at = "2026-12-23T13:47:48"
+commits = []

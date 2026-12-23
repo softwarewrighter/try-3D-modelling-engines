@@ -20,7 +20,7 @@ of Sculta. No date is set; try-3D-modelling-engines has a workaround (the last s
 
 [Sculta](https://github.com/wrong-nebula/sculta) (Forma until 2026-12) is a
 command-line solid modeler: a script in, watertight meshes and a report out.
-try-3D-modelling-engines's X_eTaL programs write such scripts, and a shell script runs
+try-3D-modelling-engines' X_eTaL programs write such scripts, and a shell script runs
 `sculta` on them afterwards, so a program never sees what was built. With E1
 a program can:
 
@@ -35,7 +35,7 @@ a program can:
 `sculta` program and runs it, with no Sculta code or dependency.
 
 - **Facade:** `lib/ScultaRun.xtl`, alias `sl:`.
-  - Not `Sculta.xtl`, the name `scripts/new-ext.sh` gives: try-3D-modelling-engines's own
+  - Not `Sculta.xtl`, the name `scripts/new-ext.sh` gives: try-3D-modelling-engines' own
     library has that name and is on the same XETAL_PATH. Rename the file and
     set `facade` in `extension.toml`.
   - Not `sc:`, which is the scene extension's alias (earlier drafts of this
@@ -108,7 +108,7 @@ Four things that are easy to get wrong:
 - **Flags that name files, or that the extension sets itself,** are refused in
   `flags`: `--out` `-o`, `--render`, `--draw`, `--fs-root`,
   `--allow-import-dir`, `--json`, `--scene`, and a file name or `-`.
-- **Speed:** a run is short (17 ms for try-3D-modelling-engines's 25-model cell bench, 41 ms
+- **Speed:** a run is short (17 ms for try-3D-modelling-engines' 25-model cell bench, 41 ms
   for its ring, with the process start). The blender extension's `run_with`
   looks every 50 ms whether the run has ended; that would be most of the
   time here.
@@ -174,13 +174,13 @@ testing and searching; `sl:n_ames!`, `sl:l_int!` and `sl:b_uild!` can follow.
 ### Not asked
 
 - Linking Sculta's crates, or installing or building Sculta.
-- Functions that write Sculta-Pipe: try-3D-modelling-engines's `xtl/Sculta.xtl` does that.
+- Functions that write Sculta-Pipe: try-3D-modelling-engines' `xtl/Sculta.xtl` does that.
 - Records in the ABI, or any change to ABI V1.
 - A browser version.
 
 ## Until then
 
-try-3D-modelling-engines's gate runs `tools/solids.mjs`, which saves the same 13 columns as
+try-3D-modelling-engines' gate runs `tools/solids.mjs`, which saves the same 13 columns as
 `.xtln` files, and then `xtl/tests/solids.xtl`, which checks them. It works,
 but a program cannot act on an answer while it runs. What try-3D-modelling-engines does
 once E1 lands is the last section of [sculta-extension.md](sculta-extension.md).

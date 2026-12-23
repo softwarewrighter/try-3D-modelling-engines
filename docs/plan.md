@@ -6,8 +6,8 @@ language, `Sculta-Pipe`. This repo tries it out by building small, self-containe
 models, each one chosen to show a specific group of features.
 
 Sculta was originally shipped as Forma (`forma`, `Forma-Pipe`, `*.forma`); it
-was renamed on 2026-12-15, and so was this repo (try-forma, then try-sculta;
-try-3D-modelling-engines since 2026-12-23).
+was renamed on 2026-12-15, and so was this repo (try-forma, then try-sculta; since
+2026-12-23 try-3D-modelling-engines, as it now compares Sculta with Bob).
 The phases below were written, and their models built, with Forma 0.4.5;
 the text now uses the new names.
 
@@ -389,7 +389,7 @@ screens' media read from the extension; three runs each, under load):
 
 ### Tensors as blocks (saga step 17)
 
-X_eTaL-tensors (at 711c32f, TENSORS_COMMIT; read, never changed) has six
+X_eTaL-tensors (at 4fc2416, TENSORS_COMMIT, moved from 711c32f on 2026-12-23; read, never changed) has six
 libraries written for the X_eTaL it pins (bcdd3530); Tensor, Layout and
 Contract run unchanged on the newer `../X_eTaL` this repository uses.
 scripts/xetal-path.sh puts every `libs/*/src` of it on XETAL_PATH.
