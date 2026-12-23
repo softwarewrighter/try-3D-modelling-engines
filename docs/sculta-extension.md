@@ -10,11 +10,11 @@ repository's own agent does its part; nothing here changes X_eTaL-extensions.
 | Repository | Work | When |
 | --- | --- | --- |
 | X_eTaL-extensions | E1: `extensions/sculta`; E2: move its X_eTaL pin (done, 7263c7d7) | first |
-| try-sculta | use it: "try-sculta's side" below | after E1 and E2 land |
+| try-3D-modelling-engines | use it: "try-3D-modelling-engines's side" below | after E1 and E2 land |
 
 ## What it is for
 
-In try-sculta an X_eTaL program writes Sculta-Pipe text, and a shell
+In try-3D-modelling-engines an X_eTaL program writes Sculta-Pipe text, and a shell
 script runs `sculta eval --strict` on it afterwards. The program never
 sees what Sculta made of its text. It works: 21 models, all watertight.
 What the program cannot do is look at the result and act on it:
@@ -50,10 +50,10 @@ Sculta's Rust crates (`sculta-lang`'s `eval_script` returns the same
 
 - **No code dependency either way.** X_eTaL-extensions would not build
   Sculta, and its Cargo.lock would not carry Sculta's dependencies; Sculta
-  changes on its own schedule (try-sculta builds against a sibling
+  changes on its own schedule (try-3D-modelling-engines builds against a sibling
   checkout; it was Forma at 089f2df when this was written).
 - **The same Sculta as the build.** It finds the program the way
-  try-sculta's `scripts/build.sh` does: `SCULTA`, then `sculta` on the
+  try-3D-modelling-engines's `scripts/build.sh` does: `SCULTA`, then `sculta` on the
   `PATH`, then nothing (the facade says "" and the program can skip).
 - **Fast enough.** A small model evaluates in about 40 ms with the
   process start (ring: 44 ms); the 25 cell models in 0.16 s. Linking in
@@ -82,12 +82,12 @@ confines them. The script goes to Sculta on standard input (`sculta eval
 -`), so nothing is written for an evaluation.
 
 A facade `lib/ScultaRun.xtl` (alias `sl:`; `sc:` is the scene extension's) would bind them with
-`ffi:b_ind<`. It must not be called `Sculta.xtl`: try-sculta's
+`ffi:b_ind<`. It must not be called `Sculta.xtl`: try-3D-modelling-engines's
 `xtl/Sculta.xtl` (alias `f:`) writes the text, and both are on
 XETAL_PATH. The step that asked for this named it `f:e_val!`; that
 would be `sl:e_val!`, beside the library that writes the text.
 
-## How try-sculta would use it
+## How try-3D-modelling-engines would use it
 
 ```
 "f:" u_se< "Sculta"
@@ -155,7 +155,7 @@ What E1 would replace: step 1 and the data directory. The checks stay;
 a file, and a program could then act on the answer while it runs (the
 terrain search), which a second pass cannot do.
 
-## try-sculta's side (after E1 and E2)
+## try-3D-modelling-engines's side (after E1 and E2)
 
 Work for this repository's agent once the extension is there:
 

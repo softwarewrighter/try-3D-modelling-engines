@@ -6,7 +6,8 @@ language, `Sculta-Pipe`. This repo tries it out by building small, self-containe
 models, each one chosen to show a specific group of features.
 
 Sculta was originally shipped as Forma (`forma`, `Forma-Pipe`, `*.forma`); it
-was renamed on 2026-12-15, and so was this repo (try-forma, now try-sculta).
+was renamed on 2026-12-15, and so was this repo (try-forma, then try-sculta;
+try-3D-modelling-engines since 2026-12-23).
 The phases below were written, and their models built, with Forma 0.4.5;
 the text now uses the new names.
 

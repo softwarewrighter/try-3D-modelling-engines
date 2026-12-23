@@ -1,22 +1,22 @@
-# try-sculta
+# try-3D-modelling-engines
 
-### [Live demo: softwarewrighter.github.io/try-sculta](https://softwarewrighter.github.io/try-sculta/)
+### [Live demo: softwarewrighter.github.io/try-3D-modelling-engines](https://softwarewrighter.github.io/try-3D-modelling-engines/)
 
-[Sculta models](https://softwarewrighter.github.io/try-sculta/) |
-[X_eTaL models](https://softwarewrighter.github.io/try-sculta/xetal.html) |
-[Animation](https://softwarewrighter.github.io/try-sculta/anim.html) (the
+[Sculta models](https://softwarewrighter.github.io/try-3D-modelling-engines/) |
+[X_eTaL models](https://softwarewrighter.github.io/try-3D-modelling-engines/xetal.html) |
+[Animation](https://softwarewrighter.github.io/try-3D-modelling-engines/anim.html) (the
 goblin follows your pointer and reaches where you click, answered by X_eTaL
 running in the page as WebAssembly)
 
-[<img src="docs/images/clip-goblin.webp" width="270" alt="A goblin on a castle wall turns its head to follow the pointer, then reaches for a clicked point">](https://softwarewrighter.github.io/try-sculta/anim.html)
-[<img src="docs/images/clip-castle.webp" width="270" alt="Once around a castle with red-roofed towers on a green plain">](https://softwarewrighter.github.io/try-sculta/xetal.html)
-[<img src="docs/images/clip-city.webp" width="270" alt="Along the avenue of a neon city at night, under its footbridges">](https://softwarewrighter.github.io/try-sculta/xetal.html)
+[<img src="docs/images/clip-goblin.webp" width="270" alt="A goblin on a castle wall turns its head to follow the pointer, then reaches for a clicked point">](https://softwarewrighter.github.io/try-3D-modelling-engines/anim.html)
+[<img src="docs/images/clip-castle.webp" width="270" alt="Once around a castle with red-roofed towers on a green plain">](https://softwarewrighter.github.io/try-3D-modelling-engines/xetal.html)
+[<img src="docs/images/clip-city.webp" width="270" alt="Along the avenue of a neon city at night, under its footbridges">](https://softwarewrighter.github.io/try-3D-modelling-engines/xetal.html)
 
 The goblin is the live page, filmed. The castle and the city are the site's
 models with light, shadows and glow added for the camera, and sped up.
 [Full clips](#video-clips), wide and vertical.
 
-[<img src="docs/images/live-anim.png" width="720" alt="The live animation page: the goblin on castle_coast's wall walk reaching for a clicked point, with the controls and the status of X_eTaL running in the page as WebAssembly">](https://softwarewrighter.github.io/try-sculta/anim.html)
+[<img src="docs/images/live-anim.png" width="720" alt="The live animation page: the goblin on castle_coast's wall walk reaching for a clicked point, with the controls and the status of X_eTaL running in the page as WebAssembly">](https://softwarewrighter.github.io/try-3D-modelling-engines/anim.html)
 
 Experiments with [Sculta](https://github.com/wrong-nebula/sculta), a small
 pure-Rust headless 3D modeling engine for AI agents. Sculta reads a short
@@ -27,7 +27,8 @@ dimensioned SVG blueprint, with no GPU needed.
 
 Sculta was originally shipped as **Forma** (`forma`, `Forma-Pipe`, `*.forma`
 scripts, npm `forma-3d`; github.com/wrong-nebula/forma, which now redirects).
-This repo was called try-forma until the rename (2026-12-15); the models up
+This repo was called try-forma until the rename (2026-12-15), then
+try-sculta until 2026-12-23, when it became try-3D-modelling-engines; the models up
 to then were made with Forma 0.4.5. They build unchanged with Sculta
 (0.4.8-dev, wrong-nebula/sculta bdf8553) once renamed to `*.sculta`: every
 model still passes `--strict`, the meshes tessellate a little differently
@@ -38,7 +39,7 @@ Sculta features. See [`docs/plan.md`](docs/plan.md) for the demo plan.
 
 Most models are written as [X_eTaL](https://github.com/softwarewrighter/X_eTaL)
 programs that compute the geometry as arrays and print Sculta-Pipe
-([live](https://softwarewrighter.github.io/try-sculta/xetal.html)):
+([live](https://softwarewrighter.github.io/try-3D-modelling-engines/xetal.html)):
 
 ```
 models/xetal/<name>.xtl --xetal run--> models/gen/<name>.sculta --sculta eval --strict--> out/files/<name>.glb .png .svg
@@ -60,7 +61,7 @@ models/xetal/<name>.xtl --xetal run--> models/gen/<name>.sculta --sculta eval --
   the asks, one file per repository: [`docs/xetal-extensions-asks.md`](docs/xetal-extensions-asks.md),
   [`docs/xetal-graphics-asks.md`](docs/xetal-graphics-asks.md).
 
-[<img src="docs/images/live-xetal.png" width="720" alt="The live X_eTaL models page: a contents list of the model groups, group tabs, and the ring card with its X_eTaL program beside Sculta's four-view render">](https://softwarewrighter.github.io/try-sculta/xetal.html)
+[<img src="docs/images/live-xetal.png" width="720" alt="The live X_eTaL models page: a contents list of the model groups, group tabs, and the ring card with its X_eTaL program beside Sculta's four-view render">](https://softwarewrighter.github.io/try-3D-modelling-engines/xetal.html)
 
 ## On another machine
 
@@ -68,8 +69,8 @@ To show the demos (a blog post, a video, a talk), clone and serve: the built
 site is committed in `www/`, so nothing needs building.
 
 ```bash
-git clone https://github.com/softwarewrighter/try-sculta.git
-cd try-sculta
+git clone https://github.com/softwarewrighter/try-3D-modelling-engines.git
+cd try-3D-modelling-engines
 cargo install basic-http-server             # once
 basic-http-server -a 0.0.0.0:8765 www       # http://127.0.0.1:8765/
 ```
@@ -103,12 +104,13 @@ newer; `FPS=60` gives smoother clips. The goblin and the arm are the site's own
 
 ### An older clone, and building
 
-A clone made when this repo was try-forma only needs its new address
+A clone made when this repo was try-forma or try-sculta only needs its new address
 (GitHub redirects the old one, so this is tidiness) and a pull. Pages moved
-without a redirect: links to softwarewrighter.github.io/try-forma must change.
+without a redirect: links to softwarewrighter.github.io/try-forma or
+softwarewrighter.github.io/try-sculta must change.
 
 ```bash
-git remote set-url origin https://github.com/softwarewrighter/try-sculta.git   # or git@github.com:softwarewrighter/try-sculta.git
+git remote set-url origin https://github.com/softwarewrighter/try-3D-modelling-engines.git   # or git@github.com:softwarewrighter/try-3D-modelling-engines.git
 git pull
 ```
 
@@ -116,19 +118,19 @@ To rebuild the models too, clone the sibling repositories beside this one,
 at the commits the models were made with, and Sculta two levels up:
 
 ```bash
-# in the directory that holds try-sculta/
+# in the directory that holds try-3D-modelling-engines/
 for r in X_eTaL X_eTaL-libraries X_eTaL-extensions X_eTaL-tensors; do
   git clone https://github.com/softwarewrighter/$r.git
 done
 git -C X_eTaL checkout ce7c608c
-git -C X_eTaL-libraries checkout "$(cat try-sculta/LIBRARIES_COMMIT)"
-git -C X_eTaL-extensions checkout "$(cat try-sculta/EXTENSIONS_COMMIT)"
-git -C X_eTaL-tensors checkout "$(cat try-sculta/TENSORS_COMMIT)"
+git -C X_eTaL-libraries checkout "$(cat try-3D-modelling-engines/LIBRARIES_COMMIT)"
+git -C X_eTaL-extensions checkout "$(cat try-3D-modelling-engines/EXTENSIONS_COMMIT)"
+git -C X_eTaL-tensors checkout "$(cat try-3D-modelling-engines/TENSORS_COMMIT)"
 (cd X_eTaL && just install)                 # xetal, into ~/.local/bin (put it on PATH)
 git clone https://github.com/wrong-nebula/sculta.git ../wrong-nebula/sculta
 (cd ../wrong-nebula/sculta && cargo build --release)
 cargo install wasm-bindgen-cli --version 0.2.130   # the version in live/Cargo.lock
-cd try-sculta && scripts/build.sh           # builds out/
+cd try-3D-modelling-engines && scripts/build.sh           # builds out/
 ```
 
 This needs Rust (rustup), `just`, Python 3 and git. Without the Sculta
@@ -459,7 +461,7 @@ scripts/publish-pages.sh    # after committing: www/ to the gh-pages branch (the
 scripts/check-live.sh       # then: wait until Pages serves it, run the anim checks live
 ```
 
-The live site is https://softwarewrighter.github.io/try-sculta/: GitHub
+The live site is https://softwarewrighter.github.io/try-3D-modelling-engines/: GitHub
 Pages serves the `gh-pages` branch, which `scripts/publish-pages.sh`
 replaces with `www/` (one commit, no history, plus `.nojekyll`), as the
 X_eTaL repositories publish theirs. It refuses a work tree with

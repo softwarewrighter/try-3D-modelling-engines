@@ -179,7 +179,7 @@ function checkSources(w) {
 function checkFooter(w) {
   const f = w.document.querySelector("footer");
   const text = f ? f.textContent.replace(/\s+/g, " ") : "";
-  const repo = f && [...f.querySelectorAll("a")].some((a) => a.href === "https://github.com/softwarewrighter/try-sculta");
+  const repo = f && [...f.querySelectorAll("a")].some((a) => a.href === "https://github.com/softwarewrighter/try-3D-modelling-engines");
   const build = f && f.querySelector("span.build");
   const stamp = build && /^build\(\S+ [0-9a-f]{7} \d{8}T\d{4}\)$/.test(build.textContent)
     && build.dataset.sha === build.textContent.split(" ")[1];
@@ -287,7 +287,7 @@ async function testAnim(file) {
   const { page, evaluate, problems } = chrome;
   try {
     // ANIM_URL runs these checks on a deployed anim.html instead (the live
-    // site: ANIM_URL=https://softwarewrighter.github.io/try-sculta/anim.html).
+    // site: ANIM_URL=https://softwarewrighter.github.io/try-3D-modelling-engines/anim.html).
     await page("Page.navigate", { url: process.env.ANIM_URL || `http://127.0.0.1:${server.address().port}/anim.html` });
     const loaded = await until(evaluate, "!!(window.anim && window.anim.ready)");
     const ready = loaded && await evaluate("window.anim.ready");

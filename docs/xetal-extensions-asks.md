@@ -1,7 +1,7 @@
 # Asks of X_eTaL-extensions
 
-For the agent working in X_eTaL-extensions. try-sculta
-(https://github.com/softwarewrighter/try-sculta) asks for one thing: **E1, a
+For the agent working in X_eTaL-extensions. try-3D-modelling-engines
+(https://github.com/softwarewrighter/try-3D-modelling-engines) asks for one thing: **E1, a
 `sculta` extension**. This file is all that is needed to build it; the
 reasons behind the design are in [sculta-extension.md](sculta-extension.md).
 
@@ -10,9 +10,9 @@ reasons behind the design are in [sculta-extension.md](sculta-extension.md).
 | E1 | a `sculta` extension: run Sculta on a script and return what it built | open; relayed by the user |
 | E2 | move the X_eTaL pin past `d_ata<` | done: X_eTaL c8b09e7a since X_eTaL-extensions 7263c7d7; nothing to do |
 
-try-sculta does not change X_eTaL-extensions: the work, its place in the
+try-3D-modelling-engines does not change X_eTaL-extensions: the work, its place in the
 queue and its details are that repository's. Nothing is asked of X_eTaL or
-of Sculta. No date is set; try-sculta has a workaround (the last section).
+of Sculta. No date is set; try-3D-modelling-engines has a workaround (the last section).
 
 ## E1. A `sculta` extension
 
@@ -20,7 +20,7 @@ of Sculta. No date is set; try-sculta has a workaround (the last section).
 
 [Sculta](https://github.com/wrong-nebula/sculta) (Forma until 2026-12) is a
 command-line solid modeler: a script in, watertight meshes and a report out.
-try-sculta's X_eTaL programs write such scripts, and a shell script runs
+try-3D-modelling-engines's X_eTaL programs write such scripts, and a shell script runs
 `sculta` on them afterwards, so a program never sees what was built. With E1
 a program can:
 
@@ -35,7 +35,7 @@ a program can:
 `sculta` program and runs it, with no Sculta code or dependency.
 
 - **Facade:** `lib/ScultaRun.xtl`, alias `sl:`.
-  - Not `Sculta.xtl`, the name `scripts/new-ext.sh` gives: try-sculta's own
+  - Not `Sculta.xtl`, the name `scripts/new-ext.sh` gives: try-3D-modelling-engines's own
     library has that name and is on the same XETAL_PATH. Rename the file and
     set `facade` in `extension.toml`.
   - Not `sc:`, which is the scene extension's alias (earlier drafts of this
@@ -108,7 +108,7 @@ Four things that are easy to get wrong:
 - **Flags that name files, or that the extension sets itself,** are refused in
   `flags`: `--out` `-o`, `--render`, `--draw`, `--fs-root`,
   `--allow-import-dir`, `--json`, `--scene`, and a file name or `-`.
-- **Speed:** a run is short (17 ms for try-sculta's 25-model cell bench, 41 ms
+- **Speed:** a run is short (17 ms for try-3D-modelling-engines's 25-model cell bench, 41 ms
   for its ring, with the process start). The blender extension's `run_with`
   looks every 50 ms whether the run has ended; that would be most of the
   time here.
@@ -165,7 +165,7 @@ refusing flags and confining paths can be tested without it.
 - the functions above are in `extensions/sculta`, with that repository's own
   requirements for an extension (tests, page, catalog row, gate);
 - the examples give what is expected, run with a real `sculta`;
-- its commit is known to the user, so try-sculta can pin it
+- its commit is known to the user, so try-3D-modelling-engines can pin it
   (`EXTENSIONS_COMMIT`).
 
 Useful even in part: `sl:s_culta`, `sl:e_val!` and `sl:m_easure!` cover
@@ -174,13 +174,13 @@ testing and searching; `sl:n_ames!`, `sl:l_int!` and `sl:b_uild!` can follow.
 ### Not asked
 
 - Linking Sculta's crates, or installing or building Sculta.
-- Functions that write Sculta-Pipe: try-sculta's `xtl/Sculta.xtl` does that.
+- Functions that write Sculta-Pipe: try-3D-modelling-engines's `xtl/Sculta.xtl` does that.
 - Records in the ABI, or any change to ABI V1.
 - A browser version.
 
 ## Until then
 
-try-sculta's gate runs `tools/solids.mjs`, which saves the same 13 columns as
+try-3D-modelling-engines's gate runs `tools/solids.mjs`, which saves the same 13 columns as
 `.xtln` files, and then `xtl/tests/solids.xtl`, which checks them. It works,
-but a program cannot act on an answer while it runs. What try-sculta does
+but a program cannot act on an answer while it runs. What try-3D-modelling-engines does
 once E1 lands is the last section of [sculta-extension.md](sculta-extension.md).

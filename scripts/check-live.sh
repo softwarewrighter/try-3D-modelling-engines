@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Check the deployed site after scripts/publish-pages.sh, as X_eTaL-manifolds'
-# scripts/check-live.sh does: wait until https://softwarewrighter.github.io/try-sculta/
+# scripts/check-live.sh does: wait until https://softwarewrighter.github.io/try-3D-modelling-engines/
 # serves main's www/ (GitHub Pages takes a minute or two), then run the
 # anim.html browser checks (tools/test-pages.mjs, ANIM_URL) on the live page.
 # "Serves main's www/" means byte-equal: the pages, scripts and data files
@@ -11,7 +11,7 @@
 #   scripts/check-live.sh [--all]
 set -euo pipefail
 cd "$(dirname "$0")/.."
-base="https://softwarewrighter.github.io/try-sculta"
+base="https://softwarewrighter.github.io/try-3D-modelling-engines"
 all=${1:-}
 
 if [[ $all == --all ]]; then

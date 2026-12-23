@@ -1,21 +1,21 @@
 # Asks of X_eTaL-graphics
 
-What try-sculta needs from X_eTaL-graphics to draw Sculta's models, rigs and
+What try-3D-modelling-engines needs from X_eTaL-graphics to draw Sculta's models, rigs and
 castles there, in the form of that repository's docs/xetal-asks.md. Found
 while building the bridge ([graphics-bridge.md](graphics-bridge.md): Sculta
 GLBs as `gx:m_esh!` arrays, castle_plains drawn with its trees instanced).
 X_eTaL-graphics is read here, at 48c7d8e (2026-12-11; 3d2787a when
 T1, T5 and T8 were taken up), and never changed
 from this repository. The asks were drafts here, never filed: X_eTaL-graphics
-read this file itself (at try-sculta 07b7426) and took them up.
+read this file itself (at try-3D-modelling-engines 07b7426) and took them up.
 
 Where they stand (2026-12-11, saga step 21):
 
 | Ask | What | X_eTaL-graphics | Used here |
 | --- | ---- | --------------- | --------- |
 | T1 | instance rows with a full transform | done, Saga 3 step 6b: `gx:t_ransforms!` | neon_city's cars and fliers |
-| T2 | node trees for rigid rigs | done, Saga 5 step 1 (45d0dcf): `gx:t_ree!`, `gx:p_ose!`; try-sculta's robot arm is its golden | robot_arm_rig posed by rows (`gx:p_ose!`) |
-| T3 | glTF import with the node tree | done, Saga 5 step 2 (3434ba6): `gx:g_ltf!`, `gx:n_ode!`, `gx:r_est!`; try-sculta's arm, goblin and castle are fixtures | robot_arm_rig's GLB loaded whole |
+| T2 | node trees for rigid rigs | done, Saga 5 step 1 (45d0dcf): `gx:t_ree!`, `gx:p_ose!`; try-3D-modelling-engines's robot arm is its golden | robot_arm_rig posed by rows (`gx:p_ose!`) |
+| T3 | glTF import with the node tree | done, Saga 5 step 2 (3434ba6): `gx:g_ltf!`, `gx:n_ode!`, `gx:r_est!`; try-3D-modelling-engines's arm, goblin and castle are fixtures | robot_arm_rig's GLB loaded whole |
 | T4 | skinning | planned, Saga 5 (skinning) | |
 | T5 | meshes over 65,536 vertices | done, Saga 3 step 6a: 32-bit indices | castle_plains whole, 83,960 vertices |
 | T6 | metallic, roughness, alpha | done, Saga 5 step 3 (5c3d604): GLB metal-roughness and alpha, `gx:m_aterial!`; textures moved to its step 008 | not yet |
@@ -23,13 +23,13 @@ Where they stand (2026-12-11, saga step 21):
 | T8 | light-giving materials | done, Saga 3 step 6a: `gx:g_low!` | neon_city's neon, screens, lamps |
 
 Saga 5 (realistic) was approved (015e99b) and has done T2, T3, T6 and T7;
-skinning (T4) and bloom (the glow's halo) are later steps of it. try-sculta
+skinning (T4) and bloom (the glow's halo) are later steps of it. try-3D-modelling-engines
 uses T2, T3 and T7 since its saga step 21 (gx/robot_arm_rig.xtl: the GLB
 loaded whole and posed from X_eTaL's kinematics); T6 is not used yet.
 Each section below keeps what was found when the ask was drafted, then
 what changed.
 
-Paths below are in X_eTaL-graphics unless marked try-sculta.
+Paths below are in X_eTaL-graphics unless marked try-3D-modelling-engines.
 
 ## Instances and transforms
 
@@ -42,12 +42,12 @@ extension/lib/Graphics.xtl:56-61): one turn, about y, and one scale.
 Found: Sculta reuses a mesh by moving it. castle_plains draws its roof mesh
 from 14 nodes; 4 fit a row, 10 are scaled unevenly (1.71 by 1.92 by 1.71,
 the outer towers' roofs) and must be flattened into the castle mesh
-(try-sculta tools/glb-to-gx.mjs reports this for every GLB). A rig's parts
+(try-3D-modelling-engines tools/glb-to-gx.mjs reports this for every GLB). A rig's parts
 turn about any axis: the goblin's shoulder turns about x.
 
-Found since (2026-12-08): the cell's bench (try-sculta cell_bench) stores 43
+Found since (2026-12-08): the cell's bench (try-3D-modelling-engines cell_bench) stores 43
 meshes for 193 nodes, where Blender's models of the same bench store a mesh
-an object (Sculta 86 meshes, Blender 222, for the cell's 25 models; try-sculta
+an object (Sculta 86 meshes, Blender 222, for the cell's 25 models; try-3D-modelling-engines
 docs/plan.md, "The assembly cell"): the rack's 16 posts are one mesh, the
 tray's pockets another, and so on, each placed by a node. The neon city
 (X_eTaL-extensions' NeonCity.xtl, seed 7) is over 1,000 boxes: 424 make
@@ -68,7 +68,7 @@ matrix: x y z, a quaternion qx qy qz qw (made unit length when drawn;
 as glTF's nodes (crates/graphics-arrays/src/transforms.rs,
 `TRANSFORM_FLOATS = 13`; extension/lib/Graphics.xtl). `gx:r_ows!` rewrites
 these rows too. About 2.1 us a row from X_eTaL (docs/bridge-cost.md).
-Used here: try-sculta tools/glb-to-gx.mjs `--parts` writes each mesh drawn
+Used here: try-3D-modelling-engines tools/glb-to-gx.mjs `--parts` writes each mesh drawn
 by several nodes as one set, a node's transform decomposed into a row;
 neon_city's 244 cars and fliers are six sets (gx/neon_city.xtl).
 
@@ -77,13 +77,13 @@ neon_city's 244 cars and fliers are six sets (gx/neon_city.xtl).
 Not settled: there is no hierarchy; every mesh and instance is placed in
 the world.
 
-Found: try-sculta's rigs (robot_arm_rig, goblin_rig; try-sculta
+Found: try-3D-modelling-engines's rigs (robot_arm_rig, goblin_rig; try-3D-modelling-engines
 docs/plan.md, saga steps 7 and 9) are parts in a tree of joints. Each joint
 turns about its axis through its pivot, and its children follow. The joint
 table holds parent, pivot, axis, limits and rest angle a joint. anim.html
 draws them in Three.js by setting one local transform a joint and letting
 the scene graph compose them; the tracks are a row of joint angles a frame
-(try-sculta models/gen/*.anim.json).
+(try-3D-modelling-engines models/gen/*.anim.json).
 
 Found since (2026-12-08): the assembly cell's arm is a third such rig, given
 as Denavit-Hartenberg rows (X_eTaL-extensions extensions/cell/rigs/arm.toml).
@@ -99,7 +99,7 @@ let X_eTaL-graphics play the same rows.
   table as it is) would let a track drive it with no math in the program.
 
 Planned (2026-12-09): Saga 5 step 0, node-trees, as asked, with the
-joint-angle form and try-sculta's robot arm as a golden.
+joint-angle form and try-3D-modelling-engines's robot arm as a golden.
 
 ## Assets
 
@@ -118,7 +118,7 @@ alpha).
   program can move one by name (`"shoulder_r"`). Meshes drawn by several
   nodes are loaded once. Sculta's GLBs (glTF 2.0, POSITION and NORMAL, no
   texture coordinates, no textures, pass the Khronos validator) are a ready
-  test set: try-sculta's www/files/*.glb.
+  test set: try-3D-modelling-engines's www/files/*.glb.
 
 Planned (2026-12-09): Saga 5 step 1, gltf: `gx:g_ltf! path`, nodes as a
 node tree, meshes once, names to indices, base color and emissive (T8),
@@ -152,7 +152,7 @@ castle_plains' 110 by 110 grid would pass the limit by itself.
 Done (2026-12-09, at 8a20223): graphics-math's `Indices` keeps 16-bit
 indices while they fit and takes 32-bit ones past that; `gx:m_esh!` is
 unchanged. Checked here: castle_plains with its trees flattened in, 83,960
-vertices, draws as one mesh in one draw (try-sculta, saga step 16).
+vertices, draws as one mesh in one draw (try-3D-modelling-engines, saga step 16).
 
 ### 6. Material parameters
 
@@ -177,7 +177,7 @@ sprite art. No material gives off light of its own.
 
 Found: Sculta's materials have an emissive color (`mat(..., emissive=(r,
 g, b))`), written to the GLB as glTF's `emissiveFactor`: the goblin's eyes
-(try-sculta www/files/goblin.glb). The neon city lights itself: its neon
+(try-3D-modelling-engines www/files/goblin.glb). The neon city lights itself: its neon
 bands, screens, lamps, beacons and signs are all light-giving
 materials (NeonCity.xtl, Cycles.xtl's `cy:n_eon` and `cy:s_creen`), and
 at night under fog they are most of what shows. Drawn by lit.wgsl they
@@ -207,7 +207,7 @@ Answered: XETAL_COMMIT is bcdd3530, which X_eTaL-extensions' pin
 (EXTENSIONS_COMMIT ecf574e4) pairs with; `xetal-xg` runs programs with that
 X_eTaL.
 
-Found: it has no `d_ata<` for `.xtln` data files and no `[]ARGS`. try-sculta
+Found: it has no `d_ata<` for `.xtln` data files and no `[]ARGS`. try-3D-modelling-engines
 writes its data as `.xtln` (joint tables, the castle's wall walks and trees)
 and its programs take their output path as an argument; for `xetal-xg` the
 data are rewritten as libraries and the output paths are fixed in the

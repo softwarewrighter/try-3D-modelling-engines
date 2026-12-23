@@ -387,7 +387,8 @@ This file gives Claude Code (and other agentrail-aware agents) the rules for thi
   saga makes X_eTaL (`../X_eTaL` and its sibling repos) generate the
   Sculta-Pipe inputs. Plan: `docs/plan.md`. Sculta was originally shipped
   as Forma (`forma`, Forma-Pipe, `*.forma`, npm `forma-3d`); this repo was
-  try-forma until 2026-12-15, and the saga record (.agentrail, never
+  try-forma until 2026-12-15 and try-sculta until 2026-12-23 (now
+  try-3D-modelling-engines), and the saga record (.agentrail, never
   hand-edited) still says Forma. Build and gate use `SCULTA` (a binary),
   else `../../wrong-nebula/sculta/target/release/sculta`, else PATH, else
   `npx -y sculta-3d`.
@@ -463,7 +464,7 @@ This file gives Claude Code (and other agentrail-aware agents) the rules for thi
   (X_eTaL-graphics' saga cites that path). Sculta is not ours: no asks of
   it; work around its limits here.
 - Live site: `scripts/publish-pages.sh` (after committing www/) force-pushes
-  www/ as the only commit of gh-pages (https://softwarewrighter.github.io/try-sculta/);
+  www/ as the only commit of gh-pages (https://softwarewrighter.github.io/try-3D-modelling-engines/);
   `--dry-run` shows what it would push. Then `scripts/check-live.sh` waits
   until Pages serves www/ byte-equal and runs the anim checks live.
   Footers (gen-preview.py `footer()`) carry build(host sha UTC) with data-sha;

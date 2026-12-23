@@ -42,5 +42,5 @@ if [[ $dry == --dry-run ]]; then
   exit 0
 fi
 git push --quiet --force origin "$commit:refs/heads/gh-pages"
-echo "published www/ (main $head, $files files) to gh-pages: https://softwarewrighter.github.io/try-sculta/"
+echo "published www/ (main $head, $files files) to gh-pages: https://softwarewrighter.github.io/try-3D-modelling-engines/"
 echo "publish-pages: scripts/check-live.sh checks the deployed site (waits for GitHub Pages)"
