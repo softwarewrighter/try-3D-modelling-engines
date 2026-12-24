@@ -1,4 +1,4 @@
-# Transcript: step 005-holiday-bob
+# Transcript: step 011-holiday-bob
 
 - session: `e8eab912-8d6d-41ac-a344-ed6cbe94c7be`
 - log lines: 1–848 (848 lines)
