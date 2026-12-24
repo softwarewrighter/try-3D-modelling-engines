@@ -95,6 +95,18 @@ echo "   live/: $(grep -c '^\(look\|reach\)' "$log.live") answers, the same as x
 rm -f "$log.cli" "$log.live"
 
 echo "== 5/5 bob (shaded renders, docs/bob-plan.md; skips when bob is absent)"
+# The Bob.xtl import path (docs/bob-plan.md step 3): the lit-table demo
+# writes a Bob-Pipe scene; bob builds it when present.
+xetal run models/bob/lit_table.xtl "$smoke/lit_table.pipe" > "$log" 2>&1 || { cat "$log"; echo "check: lit_table.xtl failed" >&2; exit 1; }
+bob_bin=${BOB:-}
+[[ -z "$bob_bin" ]] && command -v bob >/dev/null && bob_bin=bob
+[[ -z "$bob_bin" && -x "$HOME/.local/bin/bob" ]] && bob_bin="$HOME/.local/bin/bob"
+if [[ -n "$bob_bin" ]]; then
+  "$bob_bin" eval "$smoke/lit_table.pipe" > "$log" 2>&1 || { cat "$log"; echo "check: lit_table.pipe failed under bob" >&2; exit 1; }
+  echo "   lit_table.xtl -> lit_table.pipe: $(head -1 "$log")"
+else
+  echo "   lit_table.xtl -> lit_table.pipe: written (bob absent, build skipped)"
+fi
 scripts/bob-sweep.sh --check | sed 's/^/   /'
 
 echo "check: all passed"

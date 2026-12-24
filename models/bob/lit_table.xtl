@@ -1,0 +1,22 @@
+## A lit table: the tiny demo of xtl/Bob.xtl (docs/bob-plan.md step 3).
+## The model text comes from Sculta.xtl, the scene (an area key light, a
+## camera and the render line) from Bob.xtl. The Bob-Pipe text is written
+## to the file named by the first argument; scripts/check.sh builds it
+## with bob when bob is on PATH:
+##   xetal run models/bob/lit_table.xtl work/lit_table.pipe
+##   bob eval -q --render work/lit_table.png work/lit_table.pipe
+"f:" u_se< "Sculta"
+"b:" u_se< "Bob"
+
+## The four leg places: columns of (x, y, 0).
+corners := 3 4 r_eshape (0.5 * -1.0 -1.0 1.0 1.0) c_at (0.3 * -1.0 1.0 -1.0 1.0) c_at 4 r_eshape 0.0
+
+leg := ("z0" f:k_w 0) f:w_ith 0.03 f:c_yl 0.7
+table := "table" f:p_art (("z0" f:k_w 0.7) f:w_ith f:b_ox 1.2 0.8 0.04) c_at ("vertical" f:b_evel 0.03) c_at (f:a_dd (f:a_tAll corners) f:w_ith leg) c_at "walnut" f:m_at 0.4 0.26 0.15
+
+key := ("power" f:k_w 250) f:w_ith ("size" f:k_w 2) f:w_ith ("look" f:k_wv 0 0 0.4) f:w_ith "area" b:l_ight -2.5 -3 3.5
+cam := ("fov" f:k_w 35) f:w_ith (2 -2.5 1.8) b:c_amera 0 0 0.4
+shot := (640 480) b:r_ender 48
+
+script := f:s_cript (e_nclose f:c_omment "lit table: the Bob.xtl demo") c_at (e_nclose table) c_at (e_nclose key) c_at (e_nclose cam) c_at e_nclose shot
+n := script []N_PUT d_isclose f_irst []ARGS
