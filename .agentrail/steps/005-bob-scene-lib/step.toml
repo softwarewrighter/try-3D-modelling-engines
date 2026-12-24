@@ -1,6 +1,6 @@
 number = 5
 slug = "bob-scene-lib"
-status = "pending"
+status = "in-progress"
 description = "docs/bob-plan.md step 3 (reordered 2026-12-22: the comparison page ships firs..."
 role = "production"
 context_files = []
