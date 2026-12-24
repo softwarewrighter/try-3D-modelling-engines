@@ -1,0 +1,135 @@
+## Bob: Bob-Pipe scene statements as text, written for you (a library on
+## Sculta.xtl, which keeps writing the model text). Import it with an
+## alias of your choice: "b:" u_se< "Bob" (put this directory, xtl/, on
+## XETAL_PATH). Bob (github.com/Bndrwe/bob) reads Sculta-Pipe and adds a
+## path tracer: bob eval --render m.png model.pipe. A scene statement is
+## one line of text (`camera((2, -2.5, 1.8), (0, 0, 0.4))`); keyword
+## arguments go in with f:w_ith, numbers with f:k_w, points and colors
+## with f:k_wv, quoted texts with b:k_wt. Join the model's parts and the
+## scene lines with f:s_cript, as ever.
+## Names with l: are exported; names with h: are private to this file.
+"f:" u_se< "Sculta"
+
+### Keywords
+
+## A call: a name and its arguments as text.
+h:c_all := { name args -> name c_at "(" c_at args c_at ")" }
+
+## name b:k_wt t: a keyword argument whose value is a quoted text
+## (tonemap=, bloom="auto", hdri=, shader=).
+## >> "b:" u_se< "Bob"
+## >> "tonemap" b:k_wt "agx"
+## tonemap="agx"
+l:k_wt := { name t -> name c_at "=" c_at f:q_uote t }
+
+### Camera
+
+## at b:c_amera look: the camera at a point, aimed at another (bob's
+## default field of view is 40 degrees). fov=, aperture= (depth of
+## field) and focus= (the sharp distance; without it, what look= is at)
+## go in with f:w_ith.
+## >> "b:" u_se< "Bob"
+## >> "f:" u_se< "Sculta"
+## >> (2 -2.5 1.8) b:c_amera 0 0 0.4
+## camera((2, -2.5, 1.8), (0, 0, 0.4))
+## >> ("aperture" f:k_w 0.012) f:w_ith ("fov" f:k_w 35) f:w_ith (2 -2.5 1.8) b:c_amera 0 0 0.4
+## camera((2, -2.5, 1.8), (0, 0, 0.4), fov=35, aperture=0.012)
+l:c_amera := { at look -> "camera" h:c_all (f:p_t at) c_at ", " c_at f:p_t look }
+
+### Lights
+
+## kind b:l_ight at: a light at a point. Kinds: "area" (size= metres
+## across and up, aimed with look=), "point" (radius=), "spot" (look=,
+## angle= degrees, blend=), "sun" (dir=; or b:s_un). power= is watts:
+## 10 at 0.5 m, 40 at 1 m, 1000 at 5 m; keep lights outside solids.
+## >> "b:" u_se< "Bob"
+## >> "f:" u_se< "Sculta"
+## >> ("power" f:k_w 600) f:w_ith ("size" f:k_w 1) f:w_ith ("look" f:k_wv 0 0 0) f:w_ith "area" b:l_ight -2 -3 4
+## light("area", at=(-2, -3, 4), look=(0, 0, 0), size=1, power=600)
+l:l_ight := { kind at -> "light" h:c_all (f:q_uote kind) c_at ", " c_at f:a_t at }
+
+## kind b:l_ights m: one statement placing a light at every column of a
+## 3 x N matrix (a row of lamps).
+## >> "b:" u_se< "Bob"
+## >> "f:" u_se< "Sculta"
+## >> ("power" f:k_w 60) f:w_ith "point" b:l_ights 3 2 r_eshape -1 1 0 0 2 2
+## light("point", at=[(-1, 0, 2), (1, 0, 2)], power=60)
+l:l_ights := { kind m -> "light" h:c_all (f:q_uote kind) c_at ", " c_at f:a_tAll m }
+
+## The sun: a directional light shining along dir (so a low -z is late
+## light). strength=, color= and angle= (disc size) with f:w_ith.
+## >> "b:" u_se< "Bob"
+## >> "f:" u_se< "Sculta"
+## >> ("strength" f:k_w 1.3) f:w_ith b:s_un -0.5 0.6 -0.65
+## sun(dir=(-0.5, 0.6, -0.65), strength=1.3)
+l:s_un := { v -> "sun" h:c_all "dir" f:k_wv v }
+
+### World
+
+## The world: the sky and the air. A bare world() to chain keywords
+## onto with f:w_ith: a gradient sky (top=, horizon=, bottom=, color=,
+## strength=), a sun disc (sun= points toward the sun, sun_strength=,
+## sun_color=, sun_size= degrees), fog (fog= density, fog_color=,
+## fog_height= metres) and city glow near the horizon (glow= a color,
+## glow_height=).
+## >> "b:" u_se< "Bob"
+## >> "f:" u_se< "Sculta"
+## >> ("strength" f:k_w 0.9) f:w_ith ("horizon" f:k_wv 0.93 0.9 0.8) f:w_ith ("top" f:k_wv 0.45 0.62 0.85) f:w_ith b:w_orld @
+## world(top=(0.45, 0.62, 0.85), horizon=(0.93, 0.9, 0.8), strength=0.9)
+l:w_orld := { @ -> "world()" }
+
+## haze b:p_hysical sun: a physical sky (haze 1 clear to 10 thick; sun
+## points toward the sun, a low z is a sunset). More keywords with
+## f:w_ith; fog= with fog_height= makes blue aerial haze.
+## >> "b:" u_se< "Bob"
+## >> 1 b:p_hysical 0.8 0.9 0.06
+## world(physical=1, sun=(0.8, 0.9, 0.06))
+l:p_hysical := { haze sunv -> "world" h:c_all ("physical" f:k_w haze) c_at ", " c_at "sun" f:k_wv sunv }
+
+## An HDRI world: light and backdrop from an equirectangular .hdr file;
+## rotation= (degrees) and strength= with f:w_ith.
+## >> "b:" u_se< "Bob"
+## >> "f:" u_se< "Sculta"
+## >> ("rotation" f:k_w 200) f:w_ith b:h_dri "sky.hdr"
+## world(hdri="sky.hdr", rotation=200)
+l:h_dri := { file -> "world" h:c_all "hdri" l:k_wt file }
+
+### Render
+
+## wh b:r_ender spp: the render statement: the size (width height) and
+## the samples per pixel. bounces= (12 with glass or water), tonemap=
+## (b:k_wt: aces, filmic, agx, none), bloom=, lens= (vignetting,
+## fringes, grain), exposure=, denoise=, ground=, view= and more go in
+## with f:w_ith.
+## >> "b:" u_se< "Bob"
+## >> "f:" u_se< "Sculta"
+## >> ("tonemap" b:k_wt "agx") f:w_ith ("bounces" f:k_w 8) f:w_ith (640 400) b:r_ender 64
+## render(size=(640, 400), spp=64, bounces=8, tonemap="agx")
+l:r_ender := { wh spp -> "render" h:c_all ("size" f:k_wv wh) c_at ", " c_at "spp" f:k_w spp }
+
+## A photograph instead of render(): the lens focuses on what the
+## camera looks at (camera aperture=0: all sharp), film tones, grain,
+## spp=96, and a room lit by a window on the left when no light is
+## given. Takes render()'s keywords with f:w_ith.
+## >> "b:" u_se< "Bob"
+## >> "f:" u_se< "Sculta"
+## >> ("size" f:k_wv 960 600) f:w_ith b:p_hoto @
+## photo(size=(960, 600))
+l:p_hoto := { @ -> "photo()" }
+
+### Ground
+
+## The ground plane under the lowest part: a bare ground() to chain
+## color=, roughness=, shader=, scale= onto with f:w_ith. Hanging
+## things want "ground=false" on b:r_ender instead.
+## >> "b:" u_se< "Bob"
+## >> "f:" u_se< "Sculta"
+## >> ("roughness" f:k_w 0.4) f:w_ith ("color" f:k_wv 0.248 0.248 0.248) f:w_ith b:g_round @
+## ground(color=(0.248, 0.248, 0.248), roughness=0.4)
+l:g_round := { @ -> "ground()" }
+
+## A ground from a bob material preset ("concrete", "marble", ...).
+## >> "b:" u_se< "Bob"
+## >> b:g_roundMat "concrete"
+## ground("concrete")
+l:g_roundMat := { name -> "ground" h:c_all f:q_uote name }

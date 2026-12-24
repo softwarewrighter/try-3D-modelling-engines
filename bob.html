@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>try-3D-modelling-engines: bob vs sculta</title>
+<link rel="icon" href="data:,">
+<script type="importmap">{"imports": {"three": "./vendor/three/three.module.min.js"}}</script>
+<script type="module" src="bob.js"></script>
+<style>
+  :root {
+    --bg: #f6f7f9; --fg: #1d2330; --muted: #5d6677; --card: #fff;
+    --line: #dde1e8; --code: #f1f3f6; --accent: #2f6fd1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171d; --fg: #e4e7ee; --muted: #9aa3b4; --card: #1c2028;
+      --line: #2c323d; --code: #232832; --accent: #7aa7f0;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; }
+  .layout { margin: 0; padding: 20px 24px 64px;
+    display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; }
+  @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } aside { position: static !important; } }
+  aside { position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); overflow-y: auto; }
+  aside h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; }
+  aside ol { list-style: none; margin: 0 0 14px; padding: 0; }
+  aside li a { display: block; padding: 3px 10px; border-radius: 6px; color: var(--fg);
+    text-decoration: none; font-size: 14px; }
+  aside li a:hover { background: var(--card); }
+  aside li a.current { background: var(--accent); color: #fff; }
+  aside .group { font-weight: 600; font-size: 13px; margin: 0 0 4px; }
+  aside .group a { color: var(--fg); text-decoration: none; }
+  .gtabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 24px; border-bottom: 1px solid var(--line); }
+  .gtabs button { font: inherit; padding: 8px 14px; cursor: pointer; background: none; border: 0;
+    border-bottom: 2px solid transparent; color: var(--muted); margin-bottom: -1px; }
+  .gtabs button.on { color: var(--fg); border-bottom-color: var(--accent); font-weight: 600; }
+  .gtabs .count { color: var(--muted); font-weight: 400; font-size: 12px; margin-left: 4px; }
+  h1 { margin: 0 0 4px; font-size: 28px; }
+  .lead { color: var(--muted); margin: 0 0 16px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    margin-bottom: 28px; overflow: hidden; scroll-margin-top: 16px; }
+  .card header { padding: 16px 20px; border-bottom: 1px solid var(--line); }
+  .card h2 { margin: 0; font-size: 20px; }
+  .card header p { margin: 2px 0 8px; color: var(--muted); }
+  .card nav { display: flex; flex-wrap: wrap; gap: 14px; font: 13px ui-monospace, Menlo, monospace; }
+  .body { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  @media (max-width: 860px) { .body { grid-template-columns: 1fr; } }
+  .code { padding: 16px 20px; border-right: 1px solid var(--line); min-width: 0; }
+  h3 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase;
+    letter-spacing: .06em; color: var(--muted); }
+  pre { margin: 0 0 16px; padding: 12px 14px; background: var(--code); border-radius: 8px;
+    overflow-x: auto; font: 12.5px/1.5 ui-monospace, Menlo, monospace; }
+  .views { padding: 16px 20px; min-width: 0; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+  .tabs button { font: inherit; font-size: 13px; padding: 4px 12px; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--fg); }
+  .tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .pane.gx img { margin-bottom: 10px; }
+  .pane img { display: block; width: 100%; height: auto; border-radius: 8px;
+    border: 1px solid var(--line); background: #fff; }
+  model-viewer { width: 100%; height: calc(100vh - 120px); min-height: 560px; border-radius: 8px;
+    border: 1px solid var(--line); background: #eef1f5; }
+  .note { color: var(--muted); font-size: 13px; }
+  .pages { display: flex; gap: 6px; margin: 0 0 18px; }
+  .pages a { padding: 5px 14px; border: 1px solid var(--line); border-radius: 999px;
+    text-decoration: none; color: var(--fg); background: var(--card); font-size: 14px; }
+  .pages a.here { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .ctabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .ctabs button { font: inherit; font-size: 13px; padding: 4px 12px; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--fg); }
+  .ctabs button.on { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+  .code pre[data-codepane] { max-height: calc(100vh - 160px); overflow: auto; }
+  footer { color: var(--muted); font-size: 13px; margin-top: 40px; padding-top: 12px; border-top: 1px solid var(--line); }
+  footer .sep { margin: 0 6px; }
+  footer a { color: var(--accent); }
+  .timing { font: 13px ui-monospace, Menlo, monospace; color: var(--fg); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 700px) { .pair { grid-template-columns: 1fr; } }
+  .pair figure { margin: 0; min-width: 0; }
+  .pair figcaption { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .pair .missing { display: grid; place-items: center; min-height: 200px; height: 100%;
+    border: 1px dashed var(--line); border-radius: 8px; color: var(--muted);
+    font-size: 13px; padding: 12px; text-align: center; }
+  .pane[data-pane="3d"] canvas { display: block; width: 100%; height: calc(100vh - 160px);
+    min-height: 560px; border-radius: 8px; border: 1px solid var(--line); touch-action: none; cursor: grab; }
+
+  :root { --builtin: #1f5fbf; --userfunc: #1e7a34; --libfunc: #0b7d8a; --lambdaarg: #9b2f9b;
+    --number: #9a6a00; --string: #8a6d00; --symbol: #2c6fb8; --macro: #9a6a00; --doc: #2f7a40;
+    --dim: #626874; --error: #c62828; --d0: #6b6b6b; --d1: #c25e00; --d2: #c2307a; --d3: #20242c; }
+  @media (prefers-color-scheme: dark) {
+    :root { --builtin: #5b9cff; --userfunc: #3fbf5f; --libfunc: #22b8c8; --lambdaarg: #d25fd2;
+      --number: #e0b400; --string: #e8d27a; --symbol: #7fbfff; --macro: #e0b400; --doc: #8fc79a;
+      --dim: #8a90a0; --error: #ff6b6b; --d0: #9a9a9a; --d1: #ff9a3c; --d2: #ffa8d2; --d3: #f4f4f4; }
+  }
+  pre.xtl, pre.xtl code { font-family: "JuliaMono", "DejaVu Sans Mono", ui-monospace, Menlo, Consolas, monospace; }
+  .c-builtin { color: var(--builtin); } .c-userfunc { color: var(--userfunc); }
+  .c-libfunc { color: var(--libfunc); } .c-lambdaarg { color: var(--lambdaarg); }
+  .c-number, .c-exponent { color: var(--number); } .c-string { color: var(--string); }
+  .c-symbol { color: var(--symbol); } .c-quote { font-weight: bold; }
+  .c-comment { color: var(--dim); } .c-macro { color: var(--macro); font-weight: bold; }
+  .c-doc { color: var(--doc); font-style: italic; } .c-heading { color: var(--doc); font-weight: bold; }
+  .c-applied { text-decoration: underline; text-decoration-thickness: .14em; text-underline-offset: .18em; }
+  .c-depth0 { color: var(--d0); } .c-depth1 { color: var(--d1); } .c-depth2 { color: var(--d2); } .c-depth3 { color: var(--d3); }
+  .c-unmatched { color: var(--error); text-decoration: underline wavy; } .c-error { color: var(--error); }
+  details.source { margin: 10px 0 0; border: 1px solid var(--line); border-radius: 8px; background: var(--code); }
+  details.source > summary { cursor: pointer; padding: 6px 12px; font: 13px ui-monospace, Menlo, monospace; }
+  details.source .how { color: var(--muted); font-family: system-ui, sans-serif; margin: 0 6px; }
+  details.source pre { margin: 0; border-radius: 0 0 8px 8px; border-top: 1px solid var(--line);
+    max-height: 70vh; overflow: auto; font-size: 12.5px; line-height: 1.5; }
+  a.src::after { content: " \25BE"; font-size: .85em; }
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+  <h2>Contents</h2>
+  <p class="group"><a href="#g-s-mechanical">Mechanical parts</a></p><ol><li><a href="#flange">flange</a></li><li><a href="#gears">gears</a></li><li><a href="#bolt">bolt</a></li><li><a href="#robot_arm">robot_arm</a></li><li><a href="#turntable">turntable</a></li><li><a href="#pick_and_place">pick_and_place</a></li></ol><p class="group"><a href="#g-s-objects">Everyday objects</a></p><ol><li><a href="#mug">mug</a></li><li><a href="#table">table</a></li><li><a href="#rocket">rocket</a></li></ol><p class="group"><a href="#g-s-characters">Characters</a></p><ol><li><a href="#goblin">goblin</a></li><li><a href="#elf">elf</a></li><li><a href="#dwarf">dwarf</a></li><li><a href="#orc">orc</a></li><li><a href="#troll">troll</a></li></ol><p class="group"><a href="#g-x-basics">Basics</a></p><ol><li><a href="#ring">ring</a></li></ol><p class="group"><a href="#g-x-arrays">Array geometry</a></p><ol><li><a href="#staircase">staircase</a></li><li><a href="#vase">vase</a></li><li><a href="#truss_bridge">truss_bridge</a></li><li><a href="#geodesic_dome">geodesic_dome</a></li></ol><p class="group"><a href="#g-x-castles">Castles</a></p><ol><li><a href="#castle_coast">castle_coast</a></li><li><a href="#castle_plains">castle_plains</a></li><li><a href="#plains_tree">plains_tree</a></li></ol><p class="group"><a href="#g-x-rigs">Rigs</a></p><ol><li><a href="#robot_arm_rig">robot_arm_rig</a></li><li><a href="#goblin_rig">goblin_rig</a></li></ol><p class="group"><a href="#g-x-libraries">Library demos</a></p><ol><li><a href="#bar_chart">bar_chart</a></li><li><a href="#bottle">bottle</a></li><li><a href="#space_frame">space_frame</a></li></ol><p class="group"><a href="#g-x-cell">The assembly cell</a></p><ol><li><a href="#cell_parts">cell_parts</a></li><li><a href="#cell_pcb">cell_pcb</a></li><li><a href="#pick_and_place_pcb">pick_and_place_pcb</a></li><li><a href="#cell_bench">cell_bench</a></li></ol><p class="group"><a href="#g-x-city">The neon city</a></p><ol><li><a href="#neon_city">neon_city</a></li></ol><p class="group"><a href="#g-x-tensors">Tensors as blocks</a></p><ol><li><a href="#tensor_rank3">tensor_rank3</a></li><li><a href="#tensor_layouts">tensor_layouts</a></li><li><a href="#tensor_matmul">tensor_matmul</a></li></ol>
+</aside>
+<main>
+  <nav class="pages"><a href="index.html">Sculta models (14)</a><a href="xetal.html">X_eTaL models (21)</a><a href="anim.html">Animation (2)</a><a href="bob.html" class="here">Bob vs Sculta (35)</a><a href="holiday.html">Holiday (9)</a></nav>
+  <h1>try-3D-modelling-engines: bob vs sculta</h1>
+  <p class="lead">Every model the site builds, by both engines: <a href="https://github.com/wrong-nebula/sculta">Sculta</a>'s flat 4-view preview beside <a href="https://github.com/Bndrwe/bob">bob</a>'s path-traced render, with the time each engine took for its whole job (sculta: GLB + 4-view PNG + SVG blueprint; bob: GLB + one shaded render at 960x540, 8 spp, denoised). The table behind the timing lines is <a href="https://github.com/softwarewrighter/try-3D-modelling-engines/blob/main/docs/bob-compat.md">docs/bob-compat.md</a>, regenerated by scripts/bob-sweep.sh; the renders here are the sweep's (auto camera, studio lights) -- hero framings, materials and skies come in later steps. Over the sweep, sculta took 6.8s and bob 16.6s for 35 models (35 build under bob; bob at or under sculta's time on 2); timings are single runs, informative, not exact.</p>
+  <div class="gtabs" role="tablist"><button data-group="all">All<span class="count">35</span></button><button data-group="s-mechanical">Mechanical parts<span class="count">6</span></button><button data-group="s-objects">Everyday objects<span class="count">3</span></button><button data-group="s-characters">Characters<span class="count">5</span></button><button data-group="x-basics">Basics<span class="count">1</span></button><button data-group="x-arrays">Array geometry<span class="count">4</span></button><button data-group="x-castles">Castles<span class="count">3</span></button><button data-group="x-rigs">Rigs<span class="count">2</span></button><button data-group="x-libraries">Library demos<span class="count">3</span></button><button data-group="x-cell">The assembly cell<span class="count">4</span></button><button data-group="x-city">The neon city<span class="count">1</span></button><button data-group="x-tensors">Tensors as blocks<span class="count">3</span></button></div>
+  
+<section class="card" id="flange" data-group="s-mechanical">
+  <header>
+    <h2>flange</h2>
+    <p>Brushed-steel mounting flange with a center bore and four bolt holes</p>
+    <p class="timing">1 part &middot; sculta 0.02s / bob 0.34s (19.82x sculta's time)</p>
+    <nav>
+      <a href="index.html#flange">the model's card</a>
+      <a href="files/flange_bob.glb" download>flange_bob.glb</a>
+      <a href="files/flange_bob.png">flange_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/flange.png"><img src="files/flange.png" alt="flange: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/flange_bob.png"><img src="files/flange_bob.png" alt="flange path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/flange_bob.glb"></div>
+  </div>
+</section>
+<section class="card" id="gears" data-group="s-mechanical">
+  <header>
+    <h2>gears</h2>
+    <p>A meshing pair of involute spur gears (pinion + wheel)</p>
+    <p class="timing">2 parts &middot; sculta 0.04s / bob 0.43s (11.10x sculta's time) &middot; parts differ: sculta 1 / bob 2</p>
+    <nav>
+      <a href="index.html#gears">the model's card</a>
+      <a href="files/gears_bob.glb" download>gears_bob.glb</a>
+      <a href="files/gears_bob.png">gears_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/gears.png"><img src="files/gears.png" alt="gears: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/gears_bob.png"><img src="files/gears_bob.png" alt="gears path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/gears_bob.glb"></div>
+  </div>
+</section>
+<section class="card" id="bolt" data-group="s-mechanical">
+  <header>
+    <h2>bolt</h2>
+    <p>Hex bolt with a helical thread</p>
+    <p class="timing">2 parts &middot; sculta 0.09s / bob 0.35s (3.76x sculta's time) &middot; parts differ: sculta 1 / bob 2</p>
+    <nav>
+      <a href="index.html#bolt">the model's card</a>
+      <a href="files/bolt_bob.glb" download>bolt_bob.glb</a>
+      <a href="files/bolt_bob.png">bolt_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/bolt.png"><img src="files/bolt.png" alt="bolt: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/bolt_bob.png"><img src="files/bolt_bob.png" alt="bolt path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/bolt_bob.glb"></div>
+  </div>
+</section>
+<section class="card" id="robot_arm" data-group="s-mechanical">
+  <header>
+    <h2>robot_arm</h2>
+    <p>5-DOF robot arm: waist, shoulder, elbow, wrist pitch and wrist roll, posed by joint angles</p>
+    <p class="timing">6 parts &middot; sculta 0.03s / bob 0.35s (10.81x sculta's time) &middot; parts differ: sculta 1 / bob 6</p>
+    <nav>
+      <a href="index.html#robot_arm">the model's card</a>
+      <a href="files/robot_arm_bob.glb" download>robot_arm_bob.glb</a>
+      <a href="files/robot_arm_bob.png">robot_arm_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/robot_arm.png"><img src="files/robot_arm.png" alt="robot_arm: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/robot_arm_bob.png"><img src="files/robot_arm_bob.png" alt="robot_arm path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/robot_arm_bob.glb"></div>
+  </div>
+</section>
+<section class="card" id="turntable" data-group="s-mechanical">
+  <header>
+    <h2>turntable</h2>
+    <p>Lazy-susan turntable: base disc, ball-bearing ring, rimmed top tray, with spice jars</p>
+    <p class="timing">7 parts &middot; sculta 0.18s / bob 0.69s (3.85x sculta's time) &middot; parts differ: sculta 1 / bob 7</p>
+    <nav>
+      <a href="index.html#turntable">the model's card</a>
+      <a href="files/turntable_bob.glb" download>turntable_bob.glb</a>
+      <a href="files/turntable_bob.png">turntable_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/turntable.png"><img src="files/turntable.png" alt="turntable: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/turntable_bob.png"><img src="files/turntable_bob.png" alt="turntable path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/turntable_bob.glb"></div>
+  </div>
+</section>
+<section class="card" id="pick_and_place" data-group="s-mechanical">
+  <header>
+    <h2>pick_and_place</h2>
+    <p>Pick-and-place soldering machine: XYZ gantry with a vacuum nozzle and a soldering iron,</p>
+    <p class="timing">18 parts &middot; sculta 0.03s / bob 0.39s (13.07x sculta's time) &middot; parts differ: sculta 1 / bob 18</p>
+    <nav>
+      <a href="index.html#pick_and_place">the model's card</a>
+      <a href="files/pick_and_place_bob.glb" download>pick_and_place_bob.glb</a>
+      <a href="files/pick_and_place_bob.png">pick_and_place_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/pick_and_place.png"><img src="files/pick_and_place.png" alt="pick_and_place: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/pick_and_place_bob.png"><img src="files/pick_and_place_bob.png" alt="pick_and_place path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/pick_and_place_bob.glb"></div>
+  </div>
+</section>
+<section class="card" id="mug" data-group="s-objects">
+  <header>
+    <h2>mug</h2>
+    <p>Ceramic coffee mug: hollowed cylinder with a curved handle</p>
+    <p class="timing">1 part &middot; sculta 0.02s / bob 0.37s (17.00x sculta's time)</p>
+    <nav>
+      <a href="index.html#mug">the model's card</a>
+      <a href="files/mug_bob.glb" download>mug_bob.glb</a>
+      <a href="files/mug_bob.png">mug_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/mug.png"><img src="files/mug.png" alt="mug: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/mug_bob.png"><img src="files/mug_bob.png" alt="mug path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/mug_bob.glb"></div>
+  </div>
+</section>
+<section class="card" id="table" data-group="s-objects">
+  <header>
+    <h2>table</h2>
+    <p>Small wooden side table with bevelled top and four legs</p>
+    <p class="timing">3 parts &middot; sculta 0.01s / bob 0.35s (29.58x sculta's time) &middot; parts differ: sculta 1 / bob 3</p>
+    <nav>
+      <a href="index.html#table">the model's card</a>
+      <a href="files/table_bob.glb" download>table_bob.glb</a>
+      <a href="files/table_bob.png">table_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/table.png"><img src="files/table.png" alt="table: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/table_bob.png"><img src="files/table_bob.png" alt="table path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/table_bob.glb"></div>
+  </div>
+</section>
+<section class="card" id="rocket" data-group="s-objects">
+  <header>
+    <h2>rocket</h2>
+    <p>Toy rocket: revolved body, nose cone, three radial fins and a nozzle</p>
+    <p class="timing">4 parts &middot; sculta 0.01s / bob 0.30s (19.87x sculta's time) &middot; parts differ: sculta 1 / bob 4</p>
+    <nav>
+      <a href="index.html#rocket">the model's card</a>
+      <a href="files/rocket_bob.glb" download>rocket_bob.glb</a>
+      <a href="files/rocket_bob.png">rocket_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/rocket.png"><img src="files/rocket.png" alt="rocket: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/rocket_bob.png"><img src="files/rocket_bob.png" alt="rocket path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/rocket_bob.glb"></div>
+  </div>
+</section>
+<section class="card" id="goblin" data-group="s-characters">
+  <header>
+    <h2>goblin</h2>
+    <p>Goblin: hunched, big-eared and long-nosed, with a crude dagger</p>
+    <p class="timing">4 parts &middot; sculta 0.20s / bob 0.51s (2.50x sculta's time) &middot; parts differ: sculta 1 / bob 4</p>
+    <nav>
+      <a href="index.html#goblin">the model's card</a>
+      <a href="files/goblin_bob.glb" download>goblin_bob.glb</a>
+      <a href="files/goblin_bob.png">goblin_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/goblin.png"><img src="files/goblin.png" alt="goblin: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/goblin_bob.png"><img src="files/goblin_bob.png" alt="goblin path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/goblin_bob.glb"></div>
+  </div>
+</section>
+<section class="card" id="elf" data-group="s-characters">
+  <header>
+    <h2>elf</h2>
+    <p>Elf: tall and slender archer with pointed ears, long hair, longbow and quiver</p>
+    <p class="timing">8 parts &middot; sculta 0.24s / bob 0.45s (1.83x sculta's time) &middot; parts differ: sculta 1 / bob 8</p>
+    <nav>
+      <a href="index.html#elf">the model's card</a>
+      <a href="files/elf_bob.glb" download>elf_bob.glb</a>
+      <a href="files/elf_bob.png">elf_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/elf.png"><img src="files/elf.png" alt="elf: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/elf_bob.png"><img src="files/elf_bob.png" alt="elf path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/elf_bob.glb"></div>
+  </div>
+</section>
+<section class="card" id="dwarf" data-group="s-characters">
+  <header>
+    <h2>dwarf</h2>
+    <p>Dwarf: short and stocky warrior with a braided red beard, horned helmet and axe</p>
+    <p class="timing">9 parts &middot; sculta 0.20s / bob 0.42s (2.15x sculta's time) &middot; parts differ: sculta 1 / bob 9</p>
+    <nav>
+      <a href="index.html#dwarf">the model's card</a>
+      <a href="files/dwarf_bob.glb" download>dwarf_bob.glb</a>
+      <a href="files/dwarf_bob.png">dwarf_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/dwarf.png"><img src="files/dwarf.png" alt="dwarf: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/dwarf_bob.png"><img src="files/dwarf_bob.png" alt="dwarf path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/dwarf_bob.glb"></div>
+  </div>
+</section>
+<section class="card" id="orc" data-group="s-characters">
+  <header>
+    <h2>orc</h2>
+    <p>Orc: broad, muscular brute with tusks, iron shoulder plates and a heavy sword</p>
+    <p class="timing">6 parts &middot; sculta 0.23s / bob 0.52s (2.31x sculta's time) &middot; parts differ: sculta 1 / bob 6</p>
+    <nav>
+      <a href="index.html#orc">the model's card</a>
+      <a href="files/orc_bob.glb" download>orc_bob.glb</a>
+      <a href="files/orc_bob.png">orc_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/orc.png"><img src="files/orc.png" alt="orc: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/orc_bob.png"><img src="files/orc_bob.png" alt="orc path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/orc_bob.glb"></div>
+  </div>
+</section>
+<section class="card" id="troll" data-group="s-characters">
+  <header>
+    <h2>troll</h2>
+    <p>Troll: huge, hunched brute with long arms, a big nose, small eyes and a tree-trunk club</p>
+    <p class="timing">5 parts &middot; sculta 0.22s / bob 0.53s (2.45x sculta's time) &middot; parts differ: sculta 1 / bob 5</p>
+    <nav>
+      <a href="index.html#troll">the model's card</a>
+      <a href="files/troll_bob.glb" download>troll_bob.glb</a>
+      <a href="files/troll_bob.png">troll_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/troll.png"><img src="files/troll.png" alt="troll: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/troll_bob.png"><img src="files/troll_bob.png" alt="troll path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/troll_bob.glb"></div>
+  </div>
+</section>
+<section class="card" id="ring" data-group="x-basics">
+  <header>
+    <h2>ring</h2>
+    <p>Ring fence: a disc with a ring of posts, each capped by a ball, a rail around their tops and a post in the middle. The post places are one 3 x n matrix computed from n angles, so changing n re-spaces the ring.</p>
+    <p class="timing">5 parts &middot; sculta 0.11s / bob 0.44s (4.01x sculta's time) &middot; parts differ: sculta 1 / bob 5</p>
+    <nav>
+      <a href="xetal.html#ring">the model's card</a>
+      <a href="files/ring_bob.glb" download>ring_bob.glb</a>
+      <a href="files/ring_bob.png">ring_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/ring.png"><img src="files/ring.png" alt="ring: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/ring_bob.png"><img src="files/ring_bob.png" alt="ring path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/ring_bob.glb"></div>
+  </div>
+</section>
+<section class="card" id="staircase" data-group="x-arrays">
+  <header>
+    <h2>staircase</h2>
+    <p>Spiral staircase: a column, steps turning about it, a baluster at the outer end of each step and a handrail sweeping over them. Every step&#x27;s angle and height come from one index vector, so the number of steps, the turn and the rise are three numbers.</p>
+    <p class="timing">4 parts &middot; sculta 0.04s / bob 0.31s (8.24x sculta's time) &middot; parts differ: sculta 1 / bob 4</p>
+    <nav>
+      <a href="xetal.html#staircase">the model's card</a>
+      <a href="files/staircase_bob.glb" download>staircase_bob.glb</a>
+      <a href="files/staircase_bob.png">staircase_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/staircase.png"><img src="files/staircase.png" alt="staircase: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/staircase_bob.png"><img src="files/staircase_bob.png" alt="staircase path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/staircase_bob.glb"></div>
+  </div>
+</section>
+<section class="card" id="vase" data-group="x-arrays">
+  <header>
+    <h2>vase</h2>
+    <p>Vases from computed profiles. The turned vase revolves a hollow profile: its outer radius r(z) is one array expression over the heights, the inner wall is the same curve moved in by the thickness, and the outline is the two joined. The fluted vase lofts through star-shaped sections whose radius depends on angle and height, so the flutes twist as they rise.</p>
+    <p class="timing">2 parts &middot; sculta 0.08s / bob 0.43s (5.30x sculta's time) &middot; parts differ: sculta 1 / bob 2</p>
+    <nav>
+      <a href="xetal.html#vase">the model's card</a>
+      <a href="files/vase_bob.glb" download>vase_bob.glb</a>
+      <a href="files/vase_bob.png">vase_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/vase.png"><img src="files/vase.png" alt="vase: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/vase_bob.png"><img src="files/vase_bob.png" alt="vase path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/vase_bob.glb"></div>
+  </div>
+</section>
+<section class="card" id="truss_bridge" data-group="x-arrays">
+  <header>
+    <h2>truss_bridge</h2>
+    <p>Warren truss bridge: two trusses whose diagonals are one zigzag path each, chords along the top and bottom, cross beams under the deck, bracing across the top and stone abutments at the ends. The zigzag is index arithmetic: point j is at x = j L / 2n, on the top chord when j is even. Change the span, the panels or the height and it re-forms.</p>
+    <p class="timing">6 parts &middot; sculta 0.05s / bob 0.41s (8.56x sculta's time) &middot; parts differ: sculta 1 / bob 6</p>
+    <nav>
+      <a href="xetal.html#truss_bridge">the model's card</a>
+      <a href="files/truss_bridge_bob.glb" download>truss_bridge_bob.glb</a>
+      <a href="files/truss_bridge_bob.png">truss_bridge_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/truss_bridge.png"><img src="files/truss_bridge.png" alt="truss_bridge: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/truss_bridge_bob.png"><img src="files/truss_bridge_bob.png" alt="truss_bridge path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/truss_bridge_bob.glb"></div>
+  </div>
+</section>
+<section class="card" id="geodesic_dome" data-group="x-arrays">
+  <header>
+    <h2>geodesic_dome</h2>
+    <p>Geodesic dome: an icosahedron, turned vertex-up with Geometry3D, subdivided twice (each edge&#x27;s midpoint pushed out onto the sphere), cut to the upper hemisphere, with a strut on every edge and a hub on every vertex. Edges are found, not listed: the pairs of points closer than 1.2 times the shortest distance, from an outer-product distance matrix.</p>
+    <p class="timing">4 parts &middot; sculta 0.92s / bob 1.42s (1.54x sculta's time) &middot; parts differ: sculta 1 / bob 4</p>
+    <nav>
+      <a href="xetal.html#geodesic_dome">the model's card</a>
+      <a href="files/geodesic_dome_bob.glb" download>geodesic_dome_bob.glb</a>
+      <a href="files/geodesic_dome_bob.png">geodesic_dome_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/geodesic_dome.png"><img src="files/geodesic_dome.png" alt="geodesic_dome: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/geodesic_dome_bob.png"><img src="files/geodesic_dome_bob.png" alt="geodesic_dome path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/geodesic_dome_bob.glb"></div>
+  </div>
+</section>
+<section class="card" id="castle_coast" data-group="x-castles">
+  <header>
+    <h2>castle_coast</h2>
+    <p>Castle on a craggy coastline: a headland of sheer, broken cliffs above the sea, with sea stacks offshore. The castle holds the headland: a curtain wall with round towers at its corners, a gatehouse on the landward side, a square keep, a hall, and a stair cut down the crag to a landing stage. The ground is one height-field function of x and y, so the same function shapes the terrain and seats every piece on it.</p>
+    <p class="timing">23 parts &middot; sculta 0.42s / bob 0.66s (1.56x sculta's time) &middot; parts differ: sculta 1 / bob 23</p>
+    <nav>
+      <a href="xetal.html#castle_coast">the model's card</a>
+      <a href="files/castle_coast_bob.glb" download>castle_coast_bob.glb</a>
+      <a href="files/castle_coast_bob.png">castle_coast_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/castle_coast.png"><img src="files/castle_coast.png" alt="castle_coast: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/castle_coast_bob.png"><img src="files/castle_coast_bob.png" alt="castle_coast path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/castle_coast_bob.glb"></div>
+  </div>
+</section>
+<section class="card" id="castle_plains" data-group="x-castles">
+  <header>
+    <h2>castle_plains</h2>
+    <p>Castle on a broad plain of rolling hills: a concentric castle on a low rise. An outer ring of ten round towers with conical roofs and curtain walls, a gatehouse to the south; an inner bailey with square corner towers and its own gate; a tall keep with roofed corner turrets. A road winds up the hillside to the gate, and trees dot the hills. The ground is one function of x and y, which also seats every piece and tree and lays the road on the slope.</p>
+    <p class="timing">57 parts &middot; sculta 0.91s / bob 0.62s (0.68x sculta's time) &middot; parts differ: sculta 1 / bob 57</p>
+    <nav>
+      <a href="xetal.html#castle_plains">the model's card</a>
+      <a href="files/castle_plains_bob.glb" download>castle_plains_bob.glb</a>
+      <a href="files/castle_plains_bob.png">castle_plains_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/castle_plains.png"><img src="files/castle_plains.png" alt="castle_plains: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/castle_plains_bob.png"><img src="files/castle_plains_bob.png" alt="castle_plains path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/castle_plains_bob.glb"></div>
+  </div>
+</section>
+<section class="card" id="plains_tree" data-group="x-castles">
+  <header>
+    <h2>plains_tree</h2>
+    <p>Plains tree: one tree of castle_plains, standing at the origin: a trunk and a cone of leaves (c:t_rees, the same function the castle plants its 144 trees with). It is the mesh an instanced renderer draws once per tree, each at a row of castle_plains.trees.xtln (docs/graphics-bridge.md).</p>
+    <p class="timing">2 parts &middot; sculta 0.02s / bob 0.28s (17.81x sculta's time) &middot; parts differ: sculta 1 / bob 2</p>
+    <nav>
+      <a href="xetal.html#plains_tree">the model's card</a>
+      <a href="files/plains_tree_bob.glb" download>plains_tree_bob.glb</a>
+      <a href="files/plains_tree_bob.png">plains_tree_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/plains_tree.png"><img src="files/plains_tree.png" alt="plains_tree: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/plains_tree_bob.png"><img src="files/plains_tree_bob.png" alt="plains_tree path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/plains_tree_bob.glb"></div>
+  </div>
+</section>
+<section class="card" id="robot_arm_rig" data-group="x-rigs">
+  <header>
+    <h2>robot_arm_rig</h2>
+    <p>The 5-DOF robot arm (models/robot_arm.sculta), ready to animate: each link is its own part, built at the rest pose (upper arm up, forearm and gripper forward), in the glTF group of the joint that carries it, the groups nested waist / shoulder / elbow / wrist_pitch / wrist_roll. A joint table beside the script (robot_arm_rig.joints.json) gives each joint&#x27;s pivot, axis, limits and rest angle, so a player turns a link by rotating its group about the pivot; the same table in X_eTaL notation (robot_arm_rig.joints.xtln) feeds xtl/Kinematics.xtl. Units mm.</p>
+    <p class="timing">9 parts &middot; sculta 0.03s / bob 0.30s (10.89x sculta's time) &middot; group() rewritten to bob&#x27;s form; parts differ: sculta 1 / bob 9</p>
+    <nav>
+      <a href="xetal.html#robot_arm_rig">the model's card</a>
+      <a href="files/robot_arm_rig_bob.glb" download>robot_arm_rig_bob.glb</a>
+      <a href="files/robot_arm_rig_bob.png">robot_arm_rig_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/robot_arm_rig.png"><img src="files/robot_arm_rig.png" alt="robot_arm_rig: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/robot_arm_rig_bob.png"><img src="files/robot_arm_rig_bob.png" alt="robot_arm_rig path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/robot_arm_rig_bob.glb"></div>
+  </div>
+</section>
+<section class="card" id="goblin_rig" data-group="x-rigs">
+  <header>
+    <h2>goblin_rig</h2>
+    <p>The goblin (models/goblin.sculta), ready to animate: the same ellipsoids and capsules, but each body segment is its own part in the glTF group of the joint that carries it. The capsules are the bones: a capsule&#x27;s ends are joint pivots, so the chain of pivots in the joint table (goblin_rig.joints.json, and goblin_rig.joints.xtln for X_eTaL) is the skeleton. Joints: the spine, the neck (turns) and head (nods); for each side the shoulder, elbow, hip, knee and ankle, all hinges. The goblin faces -y, so +x is its left; the dagger is in its left hand. Units m.</p>
+    <p class="timing">16 parts &middot; sculta 0.20s / bob 0.45s (2.32x sculta's time) &middot; group() rewritten to bob&#x27;s form; parts differ: sculta 1 / bob 16</p>
+    <nav>
+      <a href="xetal.html#goblin_rig">the model's card</a>
+      <a href="files/goblin_rig_bob.glb" download>goblin_rig_bob.glb</a>
+      <a href="files/goblin_rig_bob.png">goblin_rig_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/goblin_rig.png"><img src="files/goblin_rig.png" alt="goblin_rig: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/goblin_rig_bob.png"><img src="files/goblin_rig_bob.png" alt="goblin_rig path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/goblin_rig_bob.glb"></div>
+  </div>
+</section>
+<section class="card" id="bar_chart" data-group="x-libraries">
+  <header>
+    <h2>bar_chart</h2>
+    <p>Bar chart: visitors a month to the two castles (made-up sample data, thousands), a 3D bar chart from a CSV file read with X_eTaL-libraries&#x27; Csv: a row of bars a castle, each bar&#x27;s height its month&#x27;s count, the months in block letters along the front and the legend lying behind. The data: models/data/castle_visitors.csv (month,coast,plains).</p>
+    <p class="timing">18 parts &middot; sculta 0.04s / bob 0.34s (8.32x sculta's time) &middot; parts differ: sculta 1 / bob 18</p>
+    <nav>
+      <a href="xetal.html#bar_chart">the model's card</a>
+      <a href="files/bar_chart_bob.glb" download>bar_chart_bob.glb</a>
+      <a href="files/bar_chart_bob.png">bar_chart_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/bar_chart.png"><img src="files/bar_chart.png" alt="bar_chart: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/bar_chart_bob.png"><img src="files/bar_chart_bob.png" alt="bar_chart path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/bar_chart_bob.glb"></div>
+  </div>
+</section>
+<section class="card" id="bottle" data-group="x-libraries">
+  <header>
+    <h2>bottle</h2>
+    <p>Bottle: a glass bottle turned from polynomial profiles, filled to its 750 ml line, with X_eTaL-libraries&#x27; Polynomials. The shoulder is a smoothstep polynomial joining the body to the neck (its slope 0 at both ends, checked with the derivative); the capacity is the integral of pi r^2 up the inside; the fill line is the root of &quot;volume so far minus 750 ml&quot;. The wine is a solid of its own up to that line. Units mm.</p>
+    <p class="timing">2 parts &middot; sculta 0.06s / bob 0.41s (7.38x sculta's time) &middot; parts differ: sculta 1 / bob 2</p>
+    <nav>
+      <a href="xetal.html#bottle">the model's card</a>
+      <a href="files/bottle_bob.glb" download>bottle_bob.glb</a>
+      <a href="files/bottle_bob.png">bottle_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/bottle.png"><img src="files/bottle.png" alt="bottle: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/bottle_bob.png"><img src="files/bottle_bob.png" alt="bottle path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/bottle_bob.glb"></div>
+  </div>
+</section>
+<section class="card" id="space_frame" data-group="x-libraries">
+  <header>
+    <h2>space_frame</h2>
+    <p>Space frame: a double-layer grid roof on four columns, its members a graph built and checked with X_eTaL-libraries&#x27; Graphs. The nodes are a top grid and a bottom grid set under the middles of its squares; a member joins every two nodes at a member&#x27;s length (the edges, from a distance matrix), g:c_omponents checks the frame is one piece, each node&#x27;s ball grows with its degree (g:o_utDegree), and each member is colored by how many members it is from the corner the load path starts at (breadth-first levels, g:l_evels).</p>
+    <p class="timing">19 parts &middot; sculta 1.09s / bob 0.73s (0.66x sculta's time) &middot; parts differ: sculta 1 / bob 19</p>
+    <nav>
+      <a href="xetal.html#space_frame">the model's card</a>
+      <a href="files/space_frame_bob.glb" download>space_frame_bob.glb</a>
+      <a href="files/space_frame_bob.png">space_frame_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/space_frame.png"><img src="files/space_frame.png" alt="space_frame: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/space_frame_bob.png"><img src="files/space_frame_bob.png" alt="space_frame path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/space_frame_bob.glb"></div>
+  </div>
+</section>
+<section class="card" id="cell_parts" data-group="x-cell">
+  <header>
+    <h2>cell_parts</h2>
+    <p>The assembly cell&#x27;s parts library as Sculta parts: every kind in ../X_eTaL-extensions/extensions/cell/parts/*.toml (read there by xtl/Toml.xtl), its body, its leads (a DIP&#x27;s worked out from its pin pattern) and its marks, colored as the cell&#x27;s CellModels.xtl colors them (xtl/CellParts.xtl). Laid out by family: the DIPs and the TO-92 at the back, the axial parts, the radial ones and the tile, the board and the battery snap in front; each kind in its own group (cell_parts/KIND), its body&#x27;s center at z 0.</p>
+    <p class="timing">35 parts &middot; sculta 0.04s / bob 0.34s (9.11x sculta's time) &middot; group() rewritten to bob&#x27;s form; parts differ: sculta 1 / bob 35</p>
+    <nav>
+      <a href="xetal.html#cell_parts">the model's card</a>
+      <a href="files/cell_parts_bob.glb" download>cell_parts_bob.glb</a>
+      <a href="files/cell_parts_bob.png">cell_parts_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/cell_parts.png"><img src="files/cell_parts.png" alt="cell_parts: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/cell_parts_bob.png"><img src="files/cell_parts_bob.png" alt="cell_parts path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/cell_parts_bob.glb"></div>
+  </div>
+</section>
+<section class="card" id="cell_pcb" data-group="x-cell">
+  <header>
+    <h2>cell_pcb</h2>
+    <p>The assembly cell&#x27;s 555 LED blinker on a printed circuit board (xtl/Board.xtl): the parts and nets of the cell&#x27;s circuits/blinker.toml, each part from its parts/KIND.toml with its leads formed through the board, on a two-layer board laid out here (traces along x on the top, along y on the bottom, vias at the turns), checked to join each net in one piece and no two nets.</p>
+    <p class="timing">38 parts &middot; sculta 0.09s / bob 0.40s (4.41x sculta's time) &middot; group() rewritten to bob&#x27;s form; parts differ: sculta 1 / bob 38</p>
+    <nav>
+      <a href="xetal.html#cell_pcb">the model's card</a>
+      <a href="files/cell_pcb_bob.glb" download>cell_pcb_bob.glb</a>
+      <a href="files/cell_pcb_bob.png">cell_pcb_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/cell_pcb.png"><img src="files/cell_pcb.png" alt="cell_pcb: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/cell_pcb_bob.png"><img src="files/cell_pcb_bob.png" alt="cell_pcb path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/cell_pcb_bob.glb"></div>
+  </div>
+</section>
+<section class="card" id="pick_and_place_pcb" data-group="x-cell">
+  <header>
+    <h2>pick_and_place_pcb</h2>
+    <p>A version of the pick-and-place machine (models/pick_and_place.sculta) at work on the cell&#x27;s 555 LED blinker: the machine&#x27;s Sculta-Pipe read as it is, its placeholder board and chips (the parts pcb, chips and pads) left out, the gantry moved so the vacuum nozzle stands over the board&#x27;s middle, and the populated board of xtl/Board.xtl laid in the fixture&#x27;s recess with its chip, the NE555, still held up under the nozzle, above its eight pads.</p>
+    <p class="timing">53 parts &middot; sculta 0.10s / bob 0.43s (4.38x sculta's time) &middot; group() rewritten to bob&#x27;s form; parts differ: sculta 1 / bob 53</p>
+    <nav>
+      <a href="xetal.html#pick_and_place_pcb">the model's card</a>
+      <a href="files/pick_and_place_pcb_bob.glb" download>pick_and_place_pcb_bob.glb</a>
+      <a href="files/pick_and_place_pcb_bob.png">pick_and_place_pcb_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/pick_and_place_pcb.png"><img src="files/pick_and_place_pcb.png" alt="pick_and_place_pcb: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/pick_and_place_pcb_bob.png"><img src="files/pick_and_place_pcb_bob.png" alt="pick_and_place_pcb path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/pick_and_place_pcb_bob.glb"></div>
+  </div>
+</section>
+<section class="card" id="cell_bench" data-group="x-cell">
+  <header>
+    <h2>cell_bench</h2>
+    <p>The assembly cell&#x27;s bench, built with Sculta from the numbers its Blender models are built from (xtl/Bench.xtl reads the calls CellModels.xtl writes for Blender): the arm at its home pose, the tool rack beside it with the eight tools hanging in their slots, the rotary stage with its vise, the microscope on its gantry, and two parts trays, the first holding the 555 LED blinker&#x27;s kit in the pockets circuits/blinker.toml gives each part (xtl/CellParts.xtl). Where everything stands is the cell&#x27;s layout, rust/src/layout.rs.</p>
+    <p class="timing">136 parts &middot; sculta 0.07s / bob 0.31s (4.53x sculta's time) &middot; group() rewritten to bob&#x27;s form; parts differ: sculta 1 / bob 136</p>
+    <nav>
+      <a href="xetal.html#cell_bench">the model's card</a>
+      <a href="files/cell_bench_bob.glb" download>cell_bench_bob.glb</a>
+      <a href="files/cell_bench_bob.png">cell_bench_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/cell_bench.png"><img src="files/cell_bench.png" alt="cell_bench: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/cell_bench_bob.png"><img src="files/cell_bench_bob.png" alt="cell_bench path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/cell_bench_bob.glb"></div>
+  </div>
+</section>
+<section class="card" id="neon_city" data-group="x-city">
+  <header>
+    <h2>neon_city</h2>
+    <p>The neon city of X_eTaL-extensions (blender/demos/NeonCity.xtl), built by Sculta instead of Blender: an avenue between two walls of towers, 240 lots each worked out from a hash of its number and the seed (nc:l_ots), the towers&#x27; tiers and spires, the machines, aerials and beacons on the roofs, neon bands, screens, the street with its lamps, bridges and the gate of the great screen, signs, and the cars and fliers where the film has them halfway through. The same seed is the same city: nc:seed (7) unless a second argument gives another (xetal run neon_city.xtl out.sculta 11). Light-giving things (neon, screens, lamps, beacons, headlights) are emissive. Left out: the facades&#x27; lit windows, the puddles&#x27; mirrors, the lamps&#x27; light, the haze and the steam (Cycles&#x27; shaders and volumes), and the camera&#x27;s flight. Title: The neon city from a seed</p>
+    <p class="timing">280 parts &middot; sculta 0.78s / bob 1.21s (1.56x sculta's time) &middot; parts differ: sculta 1 / bob 280</p>
+    <nav>
+      <a href="xetal.html#neon_city">the model's card</a>
+      <a href="files/neon_city_bob.glb" download>neon_city_bob.glb</a>
+      <a href="files/neon_city_bob.png">neon_city_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/neon_city.png"><img src="files/neon_city.png" alt="neon_city: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/neon_city_bob.png"><img src="files/neon_city_bob.png" alt="neon_city path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/neon_city_bob.glb"></div>
+  </div>
+</section>
+<section class="card" id="tensor_rank3" data-group="x-tensors">
+  <header>
+    <h2>tensor_rank3</h2>
+    <p>A rank-3 tensor as blocks: X_eTaL-tensors&#x27; 2 3 4 tensor of the numbers 0 to 23 (Tensor&#x27;s tn:a_range), a cube an element, colored by its value and numbered on its face: its last axis along x, the one before down, the first back, as two slabs of 3 by 4. Its shape, rank, size (from tn:d_escribe&#x27;s numbers) and row-major strides (Layout&#x27;s ly:s_trides) stand above it, and an arrow an axis, each in its color, says how long.</p>
+    <p class="timing">33 parts &middot; sculta 0.06s / bob 0.37s (6.20x sculta's time) &middot; parts differ: sculta 1 / bob 33</p>
+    <nav>
+      <a href="xetal.html#tensor_rank3">the model's card</a>
+      <a href="files/tensor_rank3_bob.glb" download>tensor_rank3_bob.glb</a>
+      <a href="files/tensor_rank3_bob.png">tensor_rank3_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/tensor_rank3.png"><img src="files/tensor_rank3.png" alt="tensor_rank3: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/tensor_rank3_bob.png"><img src="files/tensor_rank3_bob.png" alt="tensor_rank3 path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/tensor_rank3_bob.glb"></div>
+  </div>
+</section>
+<section class="card" id="tensor_layouts" data-group="x-tensors">
+  <header>
+    <h2>tensor_layouts</h2>
+    <p>Reshape and transpose as layouts side by side: X_eTaL-tensors&#x27; 3 by 4 matrix of 0 to 11, the same twelve numbers reshaped to 2 by 6 (tn:r_eshapeTo) and transposed to 4 by 3 (tn:p_ermute 2 1), each a block an element colored by its value, so a color follows its number. Under each, its memory in row-major order (Layout&#x27;s ly:f_lat), a strip of twelve: a reshape keeps the memory and changes the strides; a transpose copied moves the numbers, while as a view (ly:t_ransposeView) it keeps the memory and swaps the strides.</p>
+    <p class="timing">89 parts &middot; sculta 0.09s / bob 0.36s (3.84x sculta's time) &middot; parts differ: sculta 1 / bob 89</p>
+    <nav>
+      <a href="xetal.html#tensor_layouts">the model's card</a>
+      <a href="files/tensor_layouts_bob.glb" download>tensor_layouts_bob.glb</a>
+      <a href="files/tensor_layouts_bob.png">tensor_layouts_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/tensor_layouts.png"><img src="files/tensor_layouts.png" alt="tensor_layouts: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/tensor_layouts_bob.png"><img src="files/tensor_layouts_bob.png" alt="tensor_layouts path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/tensor_layouts_bob.glb"></div>
+  </div>
+</section>
+<section class="card" id="tensor_matmul" data-group="x-tensors">
+  <header>
+    <h2>tensor_matmul</h2>
+    <p>A matrix multiply as blocks: X_eTaL-tensors&#x27; C = A B (Contract&#x27;s cn:m_atmul) with A 2 by 3 and B 3 by 4, laid out so each output lines up with what it is made of: A to the left of C (a row of A, a row of C), B above C (a column of B, a column of C). Colored by axis: A&#x27;s blocks by their row, B&#x27;s by their column, each block of C by the two mixed. One output is pulled forward with the row and the column it sums over the shared axis: C 1 4 is A&#x27;s row 1 times B&#x27;s column 4.</p>
+    <p class="timing">34 parts &middot; sculta 0.05s / bob 0.34s (7.02x sculta's time) &middot; parts differ: sculta 1 / bob 34</p>
+    <nav>
+      <a href="xetal.html#tensor_matmul">the model's card</a>
+      <a href="files/tensor_matmul_bob.glb" download>tensor_matmul_bob.glb</a>
+      <a href="files/tensor_matmul_bob.png">tensor_matmul_bob.png</a>
+    </nav>
+  </header>
+  <div class="views">
+    <div class="tabs" role="tablist">
+      <button class="on" data-view="compare">Side by side</button>
+        <button data-view="3d">3D</button>
+    </div>
+    <div class="pane" data-pane="compare">
+      <div class="pair">
+        <figure><a href="files/tensor_matmul.png"><img src="files/tensor_matmul.png" alt="tensor_matmul: sculta's 4-view preview" loading="lazy"></a>
+        <figcaption>sculta: 4-view studio preview (GLB + PNG + SVG blueprint)</figcaption></figure>
+        <figure><a href="files/tensor_matmul_bob.png"><img src="files/tensor_matmul_bob.png" alt="tensor_matmul path-traced by bob" loading="lazy"></a><figcaption>bob: path-traced (960x540, 8 spp, denoised; studio lights, auto camera)</figcaption></figure>
+      </div>
+    </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/tensor_matmul_bob.glb"></div>
+  </div>
+</section>
+  <p class="note">The 3D tab loads bob's .glb (PBR materials) with the vendored Three.js
+  GLTFLoader (bob.js). Browsers block that from a file:// page; serve the folder instead,
+  e.g. <code>basic-http-server -a 0.0.0.0:8765 www</code>.</p>
+  <footer>
+  <span>Copyright (c) 2026 Michael A Wright</span><span class="sep">&middot;</span>
+  <span><a href="https://github.com/softwarewrighter/try-3D-modelling-engines/blob/main/LICENSE">MIT License</a></span><span class="sep">&middot;</span>
+  <a href="https://github.com/softwarewrighter/try-3D-modelling-engines">GitHub</a><span class="sep">&middot;</span>
+  <span>Sculta <a href="https://github.com/wrong-nebula/sculta/commit/bdf85539a2b458ba50e2acd92ec8a15d3bbc048b">bdf8553</a></span><span class="sep">&middot;</span>
+  <span>X_eTaL <a href="https://github.com/softwarewrighter/X_eTaL/commit/ce7c608c7396d61b7a5a5d15753a3e9ae2de1e5b">ce7c608</a></span><span class="sep">&middot;</span>
+  <span>X_eTaL-libraries <a href="https://github.com/softwarewrighter/X_eTaL-libraries/commit/98e174e67b081894fc0ab4e3ac3c97784750e352">98e174e</a></span><span class="sep">&middot;</span>
+  <span>X_eTaL-extensions <a href="https://github.com/softwarewrighter/X_eTaL-extensions/commit/4d063029f26d839493af99dadfa822c1630b2320">4d06302</a></span><span class="sep">&middot;</span>
+  <span>X_eTaL-tensors <a href="https://github.com/softwarewrighter/X_eTaL-tensors/commit/4fc2416614cdaa97d070dda20c16e390f8dd2343">4fc2416</a></span><span class="sep">&middot;</span>
+  <span>X_eTaL-graphics <a href="https://github.com/softwarewrighter/X_eTaL-graphics/commit/f1400548ef049ecd78872ea7bf5bdd0e1870faa0">f140054</a></span><span class="sep">&middot;</span>
+  <span><a href="https://github.com/Bndrwe/bob">bob</a> 1.1.1</span><span class="sep">&middot;</span>
+  <span class="build" data-sha="9c08710">build(super 9c08710 20261224T1832)</span>
+</footer>
+</main>
+</div>
+<script>
+  // Group tabs: show one group's cards (or all). The URL hash keeps the choice:
+  // #g-<group> selects a tab, #<model> selects that model's tab and scrolls to it.
+  const cards = [...document.querySelectorAll(".card")];
+  const gbtns = [...document.querySelectorAll(".gtabs button")];
+  function showGroup(g) {
+    gbtns.forEach(b => b.classList.toggle("on", b.dataset.group === g));
+    cards.forEach(c => c.hidden = !(g === "all" || c.dataset.group === g));
+  }
+  function fromHash() {
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (h.startsWith("g-")) { showGroup(h.slice(2)); window.scrollTo(0, 0); return; }
+    const card = h && document.getElementById(h);
+    if (card && card.classList.contains("card")) {
+      showGroup(gbtns.some(b => b.classList.contains("on") && b.dataset.group === "all") ? "all" : card.dataset.group);
+      card.scrollIntoView();
+    } else showGroup("all");
+  }
+  gbtns.forEach(b => b.addEventListener("click", () => { history.replaceState(null, "", "#g-" + b.dataset.group); showGroup(b.dataset.group); }));
+  window.addEventListener("hashchange", fromHash);
+  fromHash();
+  // Highlight the card in view in the contents list.
+  const links = new Map([...document.querySelectorAll("aside li a")].map(a => [a.hash.slice(1), a]));
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) links.forEach((a, id) => a.classList.toggle("current", id === e.target.id));
+  }), { rootMargin: "-20% 0px -70% 0px" });
+  cards.forEach(c => io.observe(c));
+
+  // Code tabs (X_eTaL page): program, generated Sculta-Pipe, commands.
+  document.querySelectorAll(".code").forEach(code => {
+    code.querySelectorAll(".ctabs button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        code.querySelectorAll(".ctabs button").forEach(b => b.classList.toggle("on", b === btn));
+        code.querySelectorAll("[data-codepane]").forEach(p => p.hidden = p.dataset.codepane !== btn.dataset.code);
+      });
+    });
+  });
+
+  document.querySelectorAll(".views").forEach(views => {
+    views.querySelectorAll(".tabs button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        views.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b === btn));
+        views.querySelectorAll(".pane").forEach(p => {
+          const show = p.dataset.pane === btn.dataset.view;
+          p.hidden = !show;
+          
+        });
+      });
+    });
+  });
+</script>
+<script>
+  function showSource(a) {
+    if (a.dataset.tab) {
+      const card = a.closest(".card");
+      card.querySelector(`.ctabs button[data-code="${a.dataset.tab}"]`)?.click();
+      const pane = card.querySelector(`[data-codepane="${a.dataset.tab}"], #${a.dataset.src}`);
+      pane?.scrollIntoView({ block: "nearest" });
+      return;
+    }
+    const d = document.getElementById(a.dataset.src);
+    d.open = !d.open;
+    if (d.open) d.scrollIntoView({ block: "nearest" });
+  }
+  document.querySelectorAll("a.src").forEach(a => a.addEventListener("click", e => {
+    e.preventDefault();
+    showSource(a);
+  }));
+  function sourceFromHash() {
+    const d = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (d && d.matches("details.source")) { d.open = true; d.scrollIntoView(); }
+  }
+  window.addEventListener("hashchange", sourceFromHash);
+  sourceFromHash();
+</script>
+</body>
+</html>
