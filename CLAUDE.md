@@ -476,6 +476,11 @@ This file gives Claude Code (and other agentrail-aware agents) the rules for thi
   `scripts/readme-clips.sh` cuts the README's WebP loops from clips/. Refilm only when a clip
   should change (each refilm adds its megabytes to git). Its Chrome and
   server code, tools/chrome.mjs, is shared with tools/test-pages.mjs.
+- Holiday set: `models/holiday/*.pipe` are Bob-Pipe (bob only, not Sculta:
+  world(), snow(), fur()); `scripts/holiday.sh` checks and renders them into
+  work/holiday/ and regenerates docs/holiday.md; build.sh copies them to
+  out/files/holiday_*; holiday.html has a tab per model (HOLIDAY_GROUPS in
+  gen-preview.py). bob's stripes shader did not band a leg: model stripes.
 - Build: `scripts/build.sh`. Gate: `scripts/check.sh` (run before commits).
   Publish: `scripts/publish.py` (`--check` to preview). Preview: serve a
   site folder with `basic-http-server -a 0.0.0.0:8765 www` (or `out`, or

@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>try-3D-modelling-engines: holiday models</title>
+<link rel="icon" href="data:,">
+<script type="importmap">{"imports": {"three": "./vendor/three/three.module.min.js"}}</script>
+<script type="module" src="bob.js"></script>
+<style>
+  :root {
+    --bg: #f6f7f9; --fg: #1d2330; --muted: #5d6677; --card: #fff;
+    --line: #dde1e8; --code: #f1f3f6; --accent: #2f6fd1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171d; --fg: #e4e7ee; --muted: #9aa3b4; --card: #1c2028;
+      --line: #2c323d; --code: #232832; --accent: #7aa7f0;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; }
+  .layout { margin: 0; padding: 20px 24px 64px;
+    display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; }
+  @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } aside { position: static !important; } }
+  aside { position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); overflow-y: auto; }
+  aside h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; }
+  aside ol { list-style: none; margin: 0 0 14px; padding: 0; }
+  aside li a { display: block; padding: 3px 10px; border-radius: 6px; color: var(--fg);
+    text-decoration: none; font-size: 14px; }
+  aside li a:hover { background: var(--card); }
+  aside li a.current { background: var(--accent); color: #fff; }
+  aside .group { font-weight: 600; font-size: 13px; margin: 0 0 4px; }
+  aside .group a { color: var(--fg); text-decoration: none; }
+  .gtabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 24px; border-bottom: 1px solid var(--line); }
+  .gtabs button { font: inherit; padding: 8px 14px; cursor: pointer; background: none; border: 0;
+    border-bottom: 2px solid transparent; color: var(--muted); margin-bottom: -1px; }
+  .gtabs button.on { color: var(--fg); border-bottom-color: var(--accent); font-weight: 600; }
+  .gtabs .count { color: var(--muted); font-weight: 400; font-size: 12px; margin-left: 4px; }
+  h1 { margin: 0 0 4px; font-size: 28px; }
+  .lead { color: var(--muted); margin: 0 0 16px; max-width: 70ch; }
+  a { color: var(--accent); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    margin-bottom: 28px; overflow: hidden; scroll-margin-top: 16px; }
+  .card header { padding: 16px 20px; border-bottom: 1px solid var(--line); }
+  .card h2 { margin: 0; font-size: 20px; }
+  .card header p { margin: 2px 0 8px; color: var(--muted); }
+  .card nav { display: flex; flex-wrap: wrap; gap: 14px; font: 13px ui-monospace, Menlo, monospace; }
+  .body { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  @media (max-width: 860px) { .body { grid-template-columns: 1fr; } }
+  .code { padding: 16px 20px; border-right: 1px solid var(--line); min-width: 0; }
+  h3 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase;
+    letter-spacing: .06em; color: var(--muted); }
+  pre { margin: 0 0 16px; padding: 12px 14px; background: var(--code); border-radius: 8px;
+    overflow-x: auto; font: 12.5px/1.5 ui-monospace, Menlo, monospace; }
+  .views { padding: 16px 20px; min-width: 0; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+  .tabs button { font: inherit; font-size: 13px; padding: 4px 12px; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--fg); }
+  .tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .pane.gx img { margin-bottom: 10px; }
+  .pane img { display: block; width: 100%; height: auto; border-radius: 8px;
+    border: 1px solid var(--line); background: #fff; }
+  model-viewer { width: 100%; height: calc(100vh - 120px); min-height: 560px; border-radius: 8px;
+    border: 1px solid var(--line); background: #eef1f5; }
+  .note { color: var(--muted); font-size: 13px; }
+  .pages { display: flex; gap: 6px; margin: 0 0 18px; }
+  .pages a { padding: 5px 14px; border: 1px solid var(--line); border-radius: 999px;
+    text-decoration: none; color: var(--fg); background: var(--card); font-size: 14px; }
+  .pages a.here { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .ctabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .ctabs button { font: inherit; font-size: 13px; padding: 4px 12px; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--fg); }
+  .ctabs button.on { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+  .code pre[data-codepane] { max-height: calc(100vh - 160px); overflow: auto; }
+  footer { color: var(--muted); font-size: 13px; margin-top: 40px; padding-top: 12px; border-top: 1px solid var(--line); }
+  footer .sep { margin: 0 6px; }
+  footer a { color: var(--accent); }
+  .timing { font: 13px ui-monospace, Menlo, monospace; color: var(--fg); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 700px) { .pair { grid-template-columns: 1fr; } }
+  .pair figure { margin: 0; min-width: 0; }
+  .pair figcaption { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .pair .missing { display: grid; place-items: center; min-height: 200px; height: 100%;
+    border: 1px dashed var(--line); border-radius: 8px; color: var(--muted);
+    font-size: 13px; padding: 12px; text-align: center; }
+  .pane[data-pane="3d"] canvas { display: block; width: 100%; height: calc(100vh - 160px);
+    min-height: 560px; border-radius: 8px; border: 1px solid var(--line); touch-action: none; cursor: grab; }
+
+  :root { --builtin: #1f5fbf; --userfunc: #1e7a34; --libfunc: #0b7d8a; --lambdaarg: #9b2f9b;
+    --number: #9a6a00; --string: #8a6d00; --symbol: #2c6fb8; --macro: #9a6a00; --doc: #2f7a40;
+    --dim: #626874; --error: #c62828; --d0: #6b6b6b; --d1: #c25e00; --d2: #c2307a; --d3: #20242c; }
+  @media (prefers-color-scheme: dark) {
+    :root { --builtin: #5b9cff; --userfunc: #3fbf5f; --libfunc: #22b8c8; --lambdaarg: #d25fd2;
+      --number: #e0b400; --string: #e8d27a; --symbol: #7fbfff; --macro: #e0b400; --doc: #8fc79a;
+      --dim: #8a90a0; --error: #ff6b6b; --d0: #9a9a9a; --d1: #ff9a3c; --d2: #ffa8d2; --d3: #f4f4f4; }
+  }
+  pre.xtl, pre.xtl code { font-family: "JuliaMono", "DejaVu Sans Mono", ui-monospace, Menlo, Consolas, monospace; }
+  .c-builtin { color: var(--builtin); } .c-userfunc { color: var(--userfunc); }
+  .c-libfunc { color: var(--libfunc); } .c-lambdaarg { color: var(--lambdaarg); }
+  .c-number, .c-exponent { color: var(--number); } .c-string { color: var(--string); }
+  .c-symbol { color: var(--symbol); } .c-quote { font-weight: bold; }
+  .c-comment { color: var(--dim); } .c-macro { color: var(--macro); font-weight: bold; }
+  .c-doc { color: var(--doc); font-style: italic; } .c-heading { color: var(--doc); font-weight: bold; }
+  .c-applied { text-decoration: underline; text-decoration-thickness: .14em; text-underline-offset: .18em; }
+  .c-depth0 { color: var(--d0); } .c-depth1 { color: var(--d1); } .c-depth2 { color: var(--d2); } .c-depth3 { color: var(--d3); }
+  .c-unmatched { color: var(--error); text-decoration: underline wavy; } .c-error { color: var(--error); }
+  details.source { margin: 10px 0 0; border: 1px solid var(--line); border-radius: 8px; background: var(--code); }
+  details.source > summary { cursor: pointer; padding: 6px 12px; font: 13px ui-monospace, Menlo, monospace; }
+  details.source .how { color: var(--muted); font-family: system-ui, sans-serif; margin: 0 6px; }
+  details.source pre { margin: 0; border-radius: 0 0 8px 8px; border-top: 1px solid var(--line);
+    max-height: 70vh; overflow: auto; font-size: 12.5px; line-height: 1.5; }
+  a.src::after { content: " \25BE"; font-size: .85em; }
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+  <h2>Contents</h2>
+  <p class="group"><a href="#g-christmas_tree">Christmas tree</a></p><ol><li><a href="#christmas_tree">christmas_tree</a></li></ol><p class="group"><a href="#g-snowman">Snowman</a></p><ol><li><a href="#snowman">snowman</a></li></ol><p class="group"><a href="#g-candy_cane">Candy canes</a></p><ol><li><a href="#candy_cane">candy_cane</a></li></ol><p class="group"><a href="#g-elf">Elf</a></p><ol><li><a href="#elf">elf</a></li></ol><p class="group"><a href="#g-santa">Santa</a></p><ol><li><a href="#santa">santa</a></li></ol><p class="group"><a href="#g-sleigh">Sleigh</a></p><ol><li><a href="#sleigh">sleigh</a></li></ol><p class="group"><a href="#g-reindeer">Reindeer</a></p><ol><li><a href="#reindeer">reindeer</a></li></ol><p class="group"><a href="#g-snowflake">Snowflake</a></p><ol><li><a href="#snowflake">snowflake</a></li></ol><p class="group"><a href="#g-santas_village">Santa&#x27;s village</a></p><ol><li><a href="#santas_village">santas_village</a></li></ol>
+</aside>
+<main>
+  <nav class="pages"><a href="index.html">Sculta models (14)</a><a href="xetal.html">X_eTaL models (21)</a><a href="anim.html">Animation (2)</a><a href="bob.html">Bob vs Sculta (35)</a><a href="holiday.html" class="here">Holiday (9)</a></nav>
+  <h1>try-3D-modelling-engines: holiday models</h1>
+  <p class="lead">Happy holidays! A Christmas set modelled and rendered with <a href="https://github.com/Bndrwe/bob">Bob</a>: each model is a short Bob-Pipe script (the Sculta-Pipe language plus cameras, lights, skies, fur and falling snow), checked watertight by <code>bob eval --strict</code> and path-traced by bob with its own camera, lights and sky. Pick a tab for one model, or All for the set; the 3D tab turns the scene GLB (fur and falling snow are in the renders only). All 9 built and rendered in 63s; the table is <a href="https://github.com/softwarewrighter/try-3D-modelling-engines/blob/main/docs/holiday.md">docs/holiday.md</a>, regenerated by scripts/holiday.sh.</p>
+  <div class="gtabs" role="tablist"><button data-group="all">All<span class="count">9</span></button><button data-group="christmas_tree">Christmas tree</button><button data-group="snowman">Snowman</button><button data-group="candy_cane">Candy canes</button><button data-group="elf">Elf</button><button data-group="santa">Santa</button><button data-group="sleigh">Sleigh</button><button data-group="reindeer">Reindeer</button><button data-group="snowflake">Snowflake</button><button data-group="santas_village">Santa&#x27;s village</button></div>
+  
+<section class="card" id="christmas_tree" data-group="christmas_tree">
+  <header>
+    <h2>christmas_tree</h2>
+    <p>A decorated Christmas tree: four stacked cone tiers, red, gold and blue baubles, warm glowing bulbs, a gold star, and presents underneath. Bob-Pipe, metres, Z up.</p>
+    <p class="timing">13 parts &middot; 16,275 faces &middot; watertight: yes &middot; 900x1200, 64 spp &middot; bob 2.5s (model, GLB and render)</p>
+    <nav>
+      <a href="#christmas_tree-input" class="src" data-src="christmas_tree-input" data-tab="input">christmas_tree.pipe</a>
+      <a href="files/holiday_christmas_tree.glb" download>holiday_christmas_tree.glb</a>
+      <a href="files/holiday_christmas_tree.png">holiday_christmas_tree.png</a>
+    </nav>
+  </header>
+  <div class="body">
+    <div class="code">
+      <h3>Bob-Pipe</h3>
+      <pre id="christmas_tree-input"><code># A decorated Christmas tree: four stacked cone tiers, red, gold and blue baubles,
+# warm glowing bulbs, a gold star, and presents underneath. Bob-Pipe, metres, Z up.
+_tiers = [(0.95, 0.35, 0.95), (0.76, 0.85, 0.85), (0.57, 1.3, 0.75), (0.38, 1.72, 0.62)]
+# A point on tier i&#x27;s cone, fraction f up its side, at angle a degrees, d metres out.
+def on_tier(i, f, a, d=0.03) = (((_tiers[i][0]) * (1 - f) + d) * cos(radians(a)),
+  ((_tiers[i][0]) * (1 - f) + d) * sin(radians(a)), _tiers[i][1] + f * _tiers[i][2])
+_n = [9, 8, 6, 4]
+stand = cyl(0.32, 0.12, z0=0, segs=48) | bevel(top_rim, 0.02, segs=3) | mat(&quot;red_plastic&quot;, color=&quot;#9e1b1b&quot;, roughness=0.35)
+trunk = cyl(0.09, 0.5, z0=0.1, segs=24) | mat(&quot;wood&quot;, color=&quot;#5a3b22&quot;)
+tree = cone(_tiers[0][0], 0.05, _tiers[0][2], z0=_tiers[0][1], segs=48)
+  | add(cone(_tiers[1][0], 0.05, _tiers[1][2], z0=_tiers[1][1], segs=48))
+  | add(cone(_tiers[2][0], 0.05, _tiers[2][2], z0=_tiers[2][1], segs=48))
+  | add(cone(_tiers[3][0], 0.0, _tiers[3][2], z0=_tiers[3][1], segs=48))
+  | mat(&quot;leaf&quot;, color=&quot;#1f5a2e&quot;, roughness=0.8)
+red_baubles = sphere(0.055, segs=20, at=[on_tier(i, 0.12, 360 / _n[i] * k + 20 * i, 0.05) for i in range(4) for k in range(_n[i]) if k % 3 == 0])
+  | mat(&quot;red_glass_bauble&quot;, color=&quot;#c8102e&quot;, metallic=0.6, roughness=0.15, clearcoat=1)
+gold_baubles = sphere(0.05, segs=20, at=[on_tier(i, 0.12, 360 / _n[i] * k + 20 * i, 0.05) for i in range(4) for k in range(_n[i]) if k % 3 == 1])
+  | mat(&quot;gold&quot;, roughness=0.2)
+blue_baubles = sphere(0.05, segs=20, at=[on_tier(i, 0.12, 360 / _n[i] * k + 20 * i, 0.05) for i in range(4) for k in range(_n[i]) if k % 3 == 2])
+  | mat(&quot;blue_bauble&quot;, color=&quot;#1d4fa8&quot;, metallic=0.6, roughness=0.15, clearcoat=1)
+bulbs = sphere(0.022, segs=10, at=[on_tier(i, f, 360 / 14 * k + 90 * f + 10 * i, 0.02) for i in range(4) for f in (0.38, 0.66) for k in range(14 - 3 * i)])
+  | mat(&quot;bulb&quot;, color=&quot;#ffd27a&quot;, emissive=&quot;#ffc05a&quot;, emission=6)
+_star2d = [((0.15 if j % 2 == 0 else 0.065) * cos(radians(90 + 36 * j)), (0.15 if j % 2 == 0 else 0.065) * sin(radians(90 + 36 * j))) for j in range(10)]
+star = extrude2d(_star2d, 0.04) | move(0, 0, -0.02) | rot(90, 0, 0) | move(0, 0, 2.42)
+  | mat(&quot;gold&quot;, emissive=&quot;#ffd060&quot;, emission=2, roughness=0.25)
+# Presents: one material per part, ribbons a separate part.
+_gifts = [(0.75, -0.35, 0.34, 0.3, 0.26, 20), (-0.7, -0.45, 0.42, 0.36, 0.22, -15), (0.15, -0.85, 0.28, 0.28, 0.3, 40), (-0.25, 0.85, 0.36, 0.3, 0.24, 10)]
+def gift(g) = box(g[2], g[3], g[4], z0=0) | rot(0, 0, g[5]) | move(g[0], g[1], 0)
+def ribbon(g) = box(g[2] + 0.01, 0.05, g[4] + 0.01, z0=0) | add(box(0.05, g[3] + 0.01, g[4] + 0.01, z0=0)) | rot(0, 0, g[5]) | move(g[0], g[1], 0)
+gift_green = join(gift(_gifts[0]), gift(_gifts[3])) | mat(&quot;fabric&quot;, color=&quot;#2e7d4f&quot;, roughness=0.6)
+gift_red = gift(_gifts[1]) | mat(&quot;fabric&quot;, color=&quot;#b3202a&quot;, roughness=0.6)
+gift_blue = gift(_gifts[2]) | mat(&quot;fabric&quot;, color=&quot;#2a4f9e&quot;, roughness=0.6)
+ribbons = join(ribbon(_gifts[0]), ribbon(_gifts[1]), ribbon(_gifts[2]), ribbon(_gifts[3])) | mat(&quot;gold&quot;, roughness=0.3)
+floor = box(5, 5, 0.04, z0=-0.04) | mat(&quot;walnut&quot;, plank=0.18)
+world(color=&quot;#20232e&quot;, strength=0.6)
+light(&quot;area&quot;, at=(-2.2, -2.8, 3.2), look=(0, 0, 1), power=900, size=1.2, color=&quot;#ffe8c8&quot;)
+light(&quot;area&quot;, at=(2.6, -1.0, 2.0), look=(0, 0, 1), power=250, size=1, color=&quot;#c8d8ff&quot;)
+camera((2.6, -4.2, 1.7), (0, 0, 1.15), fov=36)
+render(size=(900, 1200), spp=64, ground=false)
+</code></pre>
+      <h3>Command</h3>
+      <pre class="cmd"><code>bob eval --strict --scene \
+  --out out/files/holiday_christmas_tree.glb --render out/files/holiday_christmas_tree.png \
+  models/holiday/christmas_tree.pipe</code></pre>
+    </div>
+    <div class="views">
+      <div class="tabs" role="tablist">
+        <button class="on" data-view="render">Render</button>
+        <button data-view="3d">3D</button>
+      </div>
+      <div class="pane" data-pane="render">
+        <a href="files/holiday_christmas_tree.png"><img src="files/holiday_christmas_tree.png" alt="christmas_tree, path-traced by bob" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/holiday_christmas_tree.glb"></div>
+    </div>
+  </div>
+</section>
+<section class="card" id="snowman" data-group="snowman">
+  <header>
+    <h2>snowman</h2>
+    <p>A snowman on a snowy field: three snowballs, coal eyes and buttons, a carrot nose, a top hat with a red band, a knitted scarf and twig arms, with snow falling.</p>
+    <p class="timing">8 parts &middot; 15,273 faces &middot; watertight: yes &middot; 900x1200, 64 spp &middot; bob 7.5s (model, GLB and render)</p>
+    <nav>
+      <a href="#snowman-input" class="src" data-src="snowman-input" data-tab="input">snowman.pipe</a>
+      <a href="files/holiday_snowman.glb" download>holiday_snowman.glb</a>
+      <a href="files/holiday_snowman.png">holiday_snowman.png</a>
+    </nav>
+  </header>
+  <div class="body">
+    <div class="code">
+      <h3>Bob-Pipe</h3>
+      <pre id="snowman-input"><code># A snowman on a snowy field: three snowballs, coal eyes and buttons, a carrot nose,
+# a top hat with a red band, a knitted scarf and twig arms, with snow falling.
+body = sphere(0.42, segs=48, at=(0, 0, 0.36)) | add(sphere(0.31, segs=48, at=(0, 0, 0.94)))
+  | add(sphere(0.21, segs=48, at=(0, 0, 1.38))) | smooth() | mat(&quot;snow&quot;, color=(0.93, 0.95, 0.98), subsurface=0.4, sss_radius=0.02, roughness=0.8)
+coal = sphere(0.025, segs=12, at=[(s * 0.075, -0.19, 1.45) for s in (-1, 1)])
+  | add(sphere(0.03, segs=12, at=[(0, -0.3 * cos(radians(a)), 0.94 + 0.3 * sin(radians(a))) for a in (-25, 0, 25)]))
+  | add(sphere(0.016, segs=8, at=[(0.13 * sin(radians(a)), -0.17 * cos(radians(a)) - 0.005, 1.31 - 0.04 * cos(radians(a * 1.5))) for a in (-40, -20, 0, 20, 40)]))
+  | mat(&quot;coal&quot;, color=&quot;#151515&quot;, roughness=0.9)
+nose = cone(0.035, 0.004, 0.2, z0=0, segs=20) | rot(90, 0, 0) | move(0, -0.18, 1.38) | mat(&quot;carrot&quot;, color=&quot;#e0701c&quot;, roughness=0.6)
+hat = cyl(0.2, 0.025, z0=0, segs=48) | add(cyl(0.13, 0.26, z0=0.0, segs=48)) | rot(-8, 0, 0) | move(0, 0.01, 1.55)
+  | mat(&quot;hat&quot;, color=&quot;#1a1a1e&quot;, roughness=0.5, sheen=0.4)
+hat_band = cyl(0.134, 0.05, z0=0.03, segs=48) | cut(cyl(0.125, 0.2, segs=48)) | rot(-8, 0, 0) | move(0, 0.01, 1.55) | mat(&quot;fabric&quot;, color=&quot;#b3202a&quot;)
+scarf = torus(0.2, 0.045, segs=48) | scale(1, 1, 0.8) | move(0, 0, 1.2)
+  | add(box(0.1, 0.04, 0.32, z0=0) | rot(0, -12, 8) | move(0.1, -0.2, 0.88))
+  | mat(&quot;fabric&quot;, color=&quot;#c62828&quot;, roughness=0.9)
+arms = join(tube([(0.27, 0, 1.0), (0.5, -0.03, 1.15), (0.68, -0.05, 1.32)], [0.018, 0.012, 0.007], segs=8)
+  | add(tube([(0.52, -0.03, 1.17), (0.6, -0.04, 1.12)], [0.008, 0.004], segs=6)),
+  tube([(-0.27, 0, 1.0), (-0.52, -0.02, 1.08), (-0.72, -0.05, 1.1)], [0.018, 0.012, 0.007], segs=8)
+  | add(tube([(-0.55, -0.02, 1.085), (-0.62, -0.03, 1.18)], [0.008, 0.004], segs=6)))
+  | mat(&quot;wood&quot;, color=&quot;#4a3020&quot;, roughness=0.9)
+field = terrain(14, 14, 0.25, res=96, seed=3, falloff=0.3, scale=4, flat=(0, 0, 1.2)) | move(0, 0, -0.06)
+  | mat(&quot;snow&quot;, color=(0.92, 0.94, 0.98), subsurface=0.4, sss_radius=0.02, roughness=0.85)
+world(physical=3, sun=(-0.7, -0.6, 0.25), sun_color=&quot;#ffd9b0&quot;)
+snow(amount=0.8, size=1)
+camera((1.3, -3.2, 1.25), (0, 0, 0.85), fov=38)
+render(size=(900, 1200), spp=64, ground=false)
+</code></pre>
+      <h3>Command</h3>
+      <pre class="cmd"><code>bob eval --strict --scene \
+  --out out/files/holiday_snowman.glb --render out/files/holiday_snowman.png \
+  models/holiday/snowman.pipe</code></pre>
+    </div>
+    <div class="views">
+      <div class="tabs" role="tablist">
+        <button class="on" data-view="render">Render</button>
+        <button data-view="3d">3D</button>
+      </div>
+      <div class="pane" data-pane="render">
+        <a href="files/holiday_snowman.png"><img src="files/holiday_snowman.png" alt="snowman, path-traced by bob" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/holiday_snowman.glb"></div>
+    </div>
+  </div>
+</section>
+<section class="card" id="candy_cane" data-group="candy_cane">
+  <header>
+    <h2>candy_cane</h2>
+    <p>Candy canes: two red and white striped sticks with hooks, the stripes true helices (six circle sectors swept along the cane with a twist), standing in a snow mound.</p>
+    <p class="timing">3 parts &middot; 13,201 faces &middot; watertight: yes &middot; 800x1100, 64 spp &middot; bob 1.4s (model, GLB and render)</p>
+    <nav>
+      <a href="#candy_cane-input" class="src" data-src="candy_cane-input" data-tab="input">candy_cane.pipe</a>
+      <a href="files/holiday_candy_cane.glb" download>holiday_candy_cane.glb</a>
+      <a href="files/holiday_candy_cane.png">holiday_candy_cane.png</a>
+    </nav>
+  </header>
+  <div class="body">
+    <div class="code">
+      <h3>Bob-Pipe</h3>
+      <pre id="candy_cane-input"><code># Candy canes: two red and white striped sticks with hooks, the stripes true helices
+# (six circle sectors swept along the cane with a twist), standing in a snow mound.
+_r = 0.04
+_h = 0.9
+_R = 0.13
+_path = [(0, 0, _h * j / 60) for j in range(60)] + [(_R - _R * cos(radians(180 * j / 40)), 0, _h + _R * sin(radians(180 * j / 40))) for j in range(41)] + [(2 * _R, 0, _h - 0.02 * j) for j in range(1, 6)]
+def sector(k) = [(0, 0)] + [(_r * cos(radians(60 * k + 7.5 * j)), _r * sin(radians(60 * k + 7.5 * j))) for j in range(9)]
+_tw = 2160
+_red = join(sweep(sector(0), _path, twist=_tw), sweep(sector(2), _path, twist=_tw), sweep(sector(4), _path, twist=_tw))
+stripes_red = join(_red, _red | scale(0.72) | rot(0, 0, 160) | move(0.2, 0.12, 0))
+  | mat(&quot;red_candy&quot;, color=&quot;#d0102a&quot;, roughness=0.15, clearcoat=1, subsurface=0.3)
+_white = join(sweep(sector(1), _path, twist=_tw), sweep(sector(3), _path, twist=_tw), sweep(sector(5), _path, twist=_tw))
+stripes_white = join(_white, _white | scale(0.72) | rot(0, 0, 160) | move(0.2, 0.12, 0))
+  | mat(&quot;white_candy&quot;, color=&quot;#f6f2ea&quot;, roughness=0.15, clearcoat=1, subsurface=0.3)
+mound = sphere(0.34, segs=48) | scale(1, 1, 0.45) | move(0.1, 0.06, 0) | bisect(normal=(0, 0, -1)) | smooth()
+  | mat(&quot;snow&quot;, color=(0.93, 0.95, 0.98), subsurface=0.4, sss_radius=0.02, roughness=0.8)
+world(color=&quot;#1b2a44&quot;, strength=0.7)
+light(&quot;area&quot;, at=(-1.5, -2.0, 2.2), look=(0.1, 0, 0.5), power=260, size=0.8, color=&quot;#fff1dc&quot;)
+light(&quot;area&quot;, at=(1.6, 0.8, 1.2), look=(0.1, 0, 0.5), power=90, size=0.6, color=&quot;#b8ccff&quot;)
+camera((0.9, -2.2, 0.85), (0.13, 0, 0.55), fov=34)
+render(size=(800, 1100), spp=64)
+</code></pre>
+      <h3>Command</h3>
+      <pre class="cmd"><code>bob eval --strict --scene \
+  --out out/files/holiday_candy_cane.glb --render out/files/holiday_candy_cane.png \
+  models/holiday/candy_cane.pipe</code></pre>
+    </div>
+    <div class="views">
+      <div class="tabs" role="tablist">
+        <button class="on" data-view="render">Render</button>
+        <button data-view="3d">3D</button>
+      </div>
+      <div class="pane" data-pane="render">
+        <a href="files/holiday_candy_cane.png"><img src="files/holiday_candy_cane.png" alt="candy_cane, path-traced by bob" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/holiday_candy_cane.glb"></div>
+    </div>
+  </div>
+</section>
+<section class="card" id="elf" data-group="elf">
+  <header>
+    <h2>elf</h2>
+    <p>A Christmas elf: green tunic with a gold-buckled belt, red and white striped stockings, curled shoes, pointed ears and a pointed hat with a bell. 1 m tall, facing -y. Joint points take a side s (1 left, -1 right).</p>
+    <p class="timing">14 parts &middot; 20,062 faces &middot; watertight: yes &middot; 800x1100, 64 spp &middot; bob 1.4s (model, GLB and render)</p>
+    <nav>
+      <a href="#elf-input" class="src" data-src="elf-input" data-tab="input">elf.pipe</a>
+      <a href="files/holiday_elf.glb" download>holiday_elf.glb</a>
+      <a href="files/holiday_elf.png">holiday_elf.png</a>
+    </nav>
+  </header>
+  <div class="body">
+    <div class="code">
+      <h3>Bob-Pipe</h3>
+      <pre id="elf-input"><code># A Christmas elf: green tunic with a gold-buckled belt, red and white striped
+# stockings, curled shoes, pointed ears and a pointed hat with a bell. 1 m tall,
+# facing -y. Joint points take a side s (1 left, -1 right).
+def hip(s) = (s * 0.07, 0, 0.42)
+def knee(s) = (s * 0.08, -0.01, 0.23)
+def ankle(s) = (s * 0.08, 0, 0.05)
+def shoulder(s) = (s * 0.15, 0, 0.7)
+def elbow(s) = (s * 0.21, -0.03, 0.56)
+def wrist(s) = (s * 0.19, -0.11, 0.47)
+def limb(a, b, r0, r1) = tube([a, b], [r0, r1], segs=16) | add(sphere(r0, segs=16, at=a))
+tunic = revolve([(0, 0.38), (0.17, 0.36), (0.14, 0.5), (0.13, 0.66), (0.09, 0.73), (0, 0.74)], segs=48)
+  | scale(1, 0.8, 1) | add(limb(shoulder(1), elbow(1), 0.045, 0.04)) | add(limb(shoulder(-1), elbow(-1), 0.045, 0.04))
+  | mat(&quot;fabric&quot;, color=&quot;#1f7a3a&quot;, roughness=0.85, sheen=0.5)
+collar = join(revolve([(0.07, 0.7), (0.15, 0.68), (0.11, 0.75), (0.05, 0.76)], segs=12) | scale(1, 0.8, 1),
+  revolve([(0, 0.36), (0.175, 0.355), (0.168, 0.4), (0, 0.4)], segs=12) | scale(1, 0.8, 1) | cut(cyl(0.12, 0.2, at=(0, 0, 0.38))))
+  | mat(&quot;fabric&quot;, color=&quot;#c62828&quot;, roughness=0.85)
+belt = cyl(0.152, 0.045, z0=0.46, segs=48) | scale(1, 0.8, 1) | mat(&quot;leather&quot;, color=&quot;#2a1a12&quot;)
+buckle = box(0.06, 0.02, 0.055, at=(0, -0.123, 0.4825)) | cut(box(0.03, 0.05, 0.025, at=(0, -0.123, 0.4825))) | mat(&quot;gold&quot;)
+skin_parts = icosphere(0.105, 3) | scale(0.95, 0.95, 1.05) | move(0, 0, 0.85)
+  | add(cone(0.035, 0.004, 0.13, z0=0, segs=16) | scale(1, 0.4, 1) | rot(0, 70, 0) | move(0.09, 0.0, 0.87))
+  | add(cone(0.035, 0.004, 0.13, z0=0, segs=16) | scale(1, 0.4, 1) | rot(0, -70, 0) | move(-0.09, 0.0, 0.87))
+  | add(sphere(0.022, at=(0, -0.105, 0.84)))
+  | mat(&quot;skin&quot;, color=&quot;#f1c6a5&quot;)
+hands = join(limb(elbow(1), wrist(1), 0.035, 0.028) | add(sphere(0.035, at=wrist(1))), limb(elbow(-1), wrist(-1), 0.035, 0.028) | add(sphere(0.035, at=wrist(-1)))) | mat(&quot;skin&quot;, color=&quot;#f1c6a5&quot;)
+cheeks = sphere(0.022, segs=12, at=[(s * 0.055, -0.083, 0.83) for s in (-1, 1)]) | mat(&quot;skin&quot;, color=&quot;#e88a80&quot;)
+eyes = sphere(0.014, segs=12, at=[(s * 0.035, -0.095, 0.875) for s in (-1, 1)]) | mat(&quot;eyes&quot;, color=&quot;#1b1b1b&quot;, roughness=0.2)
+hair = icosphere(0.11, 3) | scale(1, 0.98, 0.9) | move(0, 0.012, 0.88) | cut(box(0.3, 0.2, 0.18, at=(0, -0.12, 0.83)))
+  | mat(&quot;hair&quot;, color=&quot;#8a4b1f&quot;, roughness=0.9)
+hat = cone(0.11, 0.008, 0.34, z0=0, segs=48) | deform(bend, axis=z, angle=50) | move(0, 0.01, 0.92)
+  | mat(&quot;fabric&quot;, color=&quot;#1f7a3a&quot;, roughness=0.85, sheen=0.5)
+hat_brim = torus(0.105, 0.022, segs=48) | move(0, 0.01, 0.935) | mat(&quot;fabric&quot;, color=&quot;#c62828&quot;, roughness=0.9)
+stockings = join(limb(hip(1), knee(1), 0.045, 0.035) | add(limb(knee(1), ankle(1), 0.035, 0.03)),
+  limb(hip(-1), knee(-1), 0.045, 0.035) | add(limb(knee(-1), ankle(-1), 0.035, 0.03)))
+  | mat(&quot;fabric&quot;, color=&quot;#c62828&quot;, roughness=0.8)
+# The white stripes: rings a little proud of the stocking, its radius at each height.
+stripes = join([cyl(0.031 + 0.012 * (z - 0.06) / 0.3 + 0.003, 0.028, segs=24, at=(s * 0.08, -0.004, z)) for s in (-1, 1) for z in (0.09, 0.15, 0.21, 0.27, 0.33)])
+  | mat(&quot;fabric&quot;, color=&quot;#f3efe6&quot;, roughness=0.8)
+def shoe(s) = tube([(s * 0.08, 0.04, 0.03), (s * 0.08, -0.05, 0.03), (s * 0.08, -0.12, 0.05), (s * 0.08, -0.13, 0.1)], [0.04, 0.035, 0.018, 0.01], segs=16)
+shoes = join(shoe(1), shoe(-1)) | mat(&quot;leather&quot;, color=&quot;#7a1d1d&quot;, roughness=0.5)
+world(physical=2, sun=(-0.6, -1, 0.6))
+light(&quot;area&quot;, at=(-1.2, -1.6, 1.6), look=(0, 0, 0.6), power=120, size=0.8)
+camera((0.9, -2.2, 0.85), (0, 0, 0.58), fov=34)
+render(size=(800, 1100), spp=64)
+</code></pre>
+      <h3>Command</h3>
+      <pre class="cmd"><code>bob eval --strict --scene \
+  --out out/files/holiday_elf.glb --render out/files/holiday_elf.png \
+  models/holiday/elf.pipe</code></pre>
+    </div>
+    <div class="views">
+      <div class="tabs" role="tablist">
+        <button class="on" data-view="render">Render</button>
+        <button data-view="3d">3D</button>
+      </div>
+      <div class="pane" data-pane="render">
+        <a href="files/holiday_elf.png"><img src="files/holiday_elf.png" alt="elf, path-traced by bob" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/holiday_elf.glb"></div>
+    </div>
+  </div>
+</section>
+<section class="card" id="santa" data-group="santa">
+  <header>
+    <h2>santa</h2>
+    <p>Santa: a round red suit trimmed with white fur, a black belt with a gold buckle, a full white beard and moustache, a floppy hat with a pompom, black boots and mittens. 1.75 m, facing -y; the beard, trim and pompom are fur().</p>
+    <p class="timing">11 parts &middot; 23,414 faces &middot; watertight: yes &middot; 900x1200, 64 spp &middot; bob 13.9s (model, GLB and render)</p>
+    <nav>
+      <a href="#santa-input" class="src" data-src="santa-input" data-tab="input">santa.pipe</a>
+      <a href="files/holiday_santa.glb" download>holiday_santa.glb</a>
+      <a href="files/holiday_santa.png">holiday_santa.png</a>
+    </nav>
+  </header>
+  <div class="body">
+    <div class="code">
+      <h3>Bob-Pipe</h3>
+      <pre id="santa-input"><code># Santa: a round red suit trimmed with white fur, a black belt with a gold buckle,
+# a full white beard and moustache, a floppy hat with a pompom, black boots and
+# mittens. 1.75 m, facing -y; the beard, trim and pompom are fur().
+def hip(s) = (s * 0.13, 0, 0.82)
+def knee(s) = (s * 0.15, -0.02, 0.45)
+def ankle(s) = (s * 0.15, 0, 0.12)
+def shoulder(s) = (s * 0.3, 0, 1.36)
+def elbow(s) = (s * 0.42, -0.08, 1.12)
+def wrist(s) = (s * 0.4, -0.25, 1.0)
+def limb(a, b, r0, r1) = tube([a, b], [r0, r1], segs=20) | add(sphere(r0, segs=20, at=a))
+suit = sphere(0.42, segs=64) | scale(1, 0.85, 1.0) | move(0, -0.03, 1.02)
+  | add(revolve([(0, 1.2), (0.33, 1.22), (0.3, 1.42), (0.12, 1.5), (0, 1.5)], segs=48) | scale(1, 0.8, 1))
+  | add(limb(shoulder(1), elbow(1), 0.1, 0.085)) | add(limb(shoulder(-1), elbow(-1), 0.1, 0.085))
+  | add(limb(elbow(1), wrist(1), 0.085, 0.075)) | add(limb(elbow(-1), wrist(-1), 0.085, 0.075))
+  | add(limb(hip(1), knee(1), 0.12, 0.1)) | add(limb(hip(-1), knee(-1), 0.12, 0.1))
+  | add(limb(knee(1), ankle(1), 0.1, 0.09)) | add(limb(knee(-1), ankle(-1), 0.1, 0.09))
+  | mat(&quot;fabric&quot;, color=&quot;#b3161e&quot;, roughness=0.8, sheen=0.6)
+belt = cyl(0.43, 0.09, z0=0.92, segs=64) | scale(1, 0.85, 1) | move(0, -0.03, 0) | mat(&quot;leather&quot;, color=&quot;#141414&quot;, roughness=0.35)
+buckle = box(0.15, 0.04, 0.12, at=(0, -0.4, 0.965)) | cut(box(0.08, 0.1, 0.06, at=(0, -0.4, 0.965))) | mat(&quot;gold&quot;, roughness=0.2)
+trim = join(torus(0.33, 0.045, segs=64) | scale(1, 0.85, 1) | move(0, -0.03, 0.74),
+  torus(0.095, 0.035, segs=24) | rot(0, 90, 0) | move(wrist(1)[0] * 0.98, wrist(1)[1] + 0.04, wrist(1)[2] + 0.02),
+  torus(0.095, 0.035, segs=24) | rot(0, 90, 0) | move(wrist(-1)[0] * 0.98, wrist(-1)[1] + 0.04, wrist(-1)[2] + 0.02),
+  torus(0.105, 0.04, segs=24) | move(ankle(1)[0], ankle(1)[1], 0.3), torus(0.105, 0.04, segs=24) | move(ankle(-1)[0], ankle(-1)[1], 0.3))
+  | mat(&quot;fabric&quot;, color=&quot;#f4f1ea&quot;, roughness=1) | fur(length=0.015, density=1, lift=0.8, clump=0.7)
+skin_parts = icosphere(0.15, 3) | scale(0.95, 0.95, 1.05) | move(0, -0.01, 1.66)
+  | add(sphere(0.035, segs=16, at=(0, -0.155, 1.64)))
+  | mat(&quot;skin&quot;, color=&quot;#f2c3a6&quot;)
+eyes = sphere(0.016, segs=12, at=[(s * 0.05, -0.135, 1.7) for s in (-1, 1)]) | mat(&quot;eyes&quot;, color=&quot;#1d1d1d&quot;, roughness=0.2)
+beard = sphere(0.17, segs=48) | scale(1, 0.75, 1.25) | move(0, -0.06, 1.52) | cut(box(0.5, 0.5, 0.5, at=(0, 0.05, 1.86)))
+  | cut(box(0.5, 0.5, 0.5, at=(0, 0.2, 1.5)))
+  | add(sphere(0.045, segs=16, at=[(s * 0.045, -0.155, 1.61) for s in (-1, 1)]) | scale(1, 1, 0.7) | move(0, 0, 0.48))
+  | add(sphere(0.04, segs=16, at=[(s * 0.12, -0.08, 1.74) for s in (-1, 1)]))
+  | mat(&quot;fabric&quot;, color=&quot;#f4f1ea&quot;, roughness=1) | fur(length=0.02, density=1, lift=0.3, lie=(0, 0, -1), clump=0.6, curl=0.3)
+hat = cone(0.16, 0.02, 0.4, z0=0, segs=48) | deform(bend, axis=z, angle=80) | move(0, 0.01, 1.76)
+  | mat(&quot;fabric&quot;, color=&quot;#b3161e&quot;, roughness=0.8, sheen=0.6)
+hat_trim = join(torus(0.155, 0.04, segs=48) | move(0, 0.0, 1.78), sphere(0.06, segs=24, at=(0.25, 0.01, 1.92)))
+  | mat(&quot;fabric&quot;, color=&quot;#f4f1ea&quot;, roughness=1) | fur(length=0.012, density=1, lift=0.8, clump=0.7)
+mittens = sphere(0.075, segs=20, at=[(s * 0.4, -0.29, 0.98) for s in (-1, 1)]) | mat(&quot;leather&quot;, color=&quot;#161616&quot;, roughness=0.5)
+def boot(s) = tube([(s * 0.15, 0.03, 0.06), (s * 0.15, -0.16, 0.06)], [0.1, 0.075], segs=20) | add(cyl(0.1, 0.24, z0=0.02, at=(s * 0.15, 0, 0), segs=24))
+boots = join(boot(1), boot(-1)) | bisect(normal=(0, 0, -1), offset=0) | mat(&quot;leather&quot;, color=&quot;#141414&quot;, roughness=0.35)
+world(color=&quot;#2a2f3c&quot;, strength=0.5)
+light(&quot;area&quot;, at=(-2.0, -3.0, 3.0), look=(0, 0, 1.0), power=900, size=1.2, color=&quot;#fff0dc&quot;)
+light(&quot;area&quot;, at=(2.5, -1.0, 1.8), look=(0, 0, 1.0), power=260, size=1, color=&quot;#c8d6ff&quot;)
+light(&quot;area&quot;, at=(0.5, 2.5, 2.5), look=(0, 0, 1.2), power=300, size=1)
+camera((1.4, -3.6, 1.45), (0, 0, 0.98), fov=36)
+render(size=(900, 1200), spp=64)
+</code></pre>
+      <h3>Command</h3>
+      <pre class="cmd"><code>bob eval --strict --scene \
+  --out out/files/holiday_santa.glb --render out/files/holiday_santa.png \
+  models/holiday/santa.pipe</code></pre>
+    </div>
+    <div class="views">
+      <div class="tabs" role="tablist">
+        <button class="on" data-view="render">Render</button>
+        <button data-view="3d">3D</button>
+      </div>
+      <div class="pane" data-pane="render">
+        <a href="files/holiday_santa.png"><img src="files/holiday_santa.png" alt="santa, path-traced by bob" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/holiday_santa.glb"></div>
+    </div>
+  </div>
+</section>
+<section class="card" id="sleigh" data-group="sleigh">
+  <header>
+    <h2>sleigh</h2>
+    <p>Santa&#x27;s sleigh: a red body with a high scrolled front and gold trim, on gold runners that curl up at the nose, a sack of presents in the back. Facing -y. The body&#x27;s side profile (y along the sleigh, z up), extruded across x.</p>
+    <p class="timing">9 parts &middot; 14,142 faces &middot; watertight: yes &middot; 1200x900, 64 spp &middot; bob 2.4s (model, GLB and render)</p>
+    <nav>
+      <a href="#sleigh-input" class="src" data-src="sleigh-input" data-tab="input">sleigh.pipe</a>
+      <a href="files/holiday_sleigh.glb" download>holiday_sleigh.glb</a>
+      <a href="files/holiday_sleigh.png">holiday_sleigh.png</a>
+    </nav>
+  </header>
+  <div class="body">
+    <div class="code">
+      <h3>Bob-Pipe</h3>
+      <pre id="sleigh-input"><code># Santa&#x27;s sleigh: a red body with a high scrolled front and gold trim, on gold
+# runners that curl up at the nose, a sack of presents in the back. Facing -y.
+# The body&#x27;s side profile (y along the sleigh, z up), extruded across x.
+_side = [(0.75, 0.25), (0.75, 0.95), (0.62, 1.0), (0.55, 0.62), (-0.35, 0.55), (-0.55, 0.62), (-0.85, 1.15), (-1.0, 1.12), (-0.95, 0.95), (-0.75, 0.28)]
+_w = 0.9
+body = extrude2d(_side, _w) | fillet(convex, 0.04) | rot(90, 0, 90) | move(-_w / 2, 0, 0)
+  | cut(box(_w - 0.1, 1.2, 0.8, z0=0.45, at=(0, 0.05, 0)))
+  | mat(&quot;red_paint&quot;, color=&quot;#a5121c&quot;, roughness=0.25, clearcoat=1)
+seat = box(_w - 0.12, 0.38, 0.12, z0=0.4, at=(0, 0.45, 0)) | add(box(_w - 0.12, 0.1, 0.42, z0=0.4, at=(0, 0.66, 0)))
+  | bevel(all, 0.025, segs=3) | mat(&quot;leather&quot;, color=&quot;#3b1f14&quot;, roughness=0.5)
+def rail(s) = tube([(s * (_w / 2 + 0.005), y, z) for y, z in [(0.75, 0.95), (0.62, 1.0), (0.55, 0.62), (-0.35, 0.55), (-0.55, 0.62), (-0.85, 1.15)]], 0.018, segs=12)
+trim = join(rail(1), rail(-1))
+  | mat(&quot;gold&quot;, roughness=0.2)
+def runner(s) = tube(resample(spline([(s * 0.38, 0.95, 0.06), (s * 0.38, 0.2, 0.03), (s * 0.38, -0.8, 0.04), (s * 0.38, -1.25, 0.2), (s * 0.38, -1.3, 0.45), (s * 0.38, -1.15, 0.5), (s * 0.38, -1.08, 0.38)], 8), 60), 0.03, segs=14)
+  | add(tube([(s * 0.38, 0.6, 0.02), (s * 0.4, 0.6, 0.3)], 0.022, segs=10)) | add(tube([(s * 0.38, -0.5, 0.02), (s * 0.4, -0.5, 0.3)], 0.022, segs=10))
+runners = join(runner(1), runner(-1)) | mat(&quot;gold&quot;, roughness=0.2)
+sack = sphere(0.36, segs=48) | scale(1, 0.8, 1.1) | move(0, 0.3, 0.85) | deform(noise, amount=0.06, scale=0.25, subdivs=1)
+  | add(cone(0.1, 0.04, 0.12, z0=1.19, at=(0, 0.3, 0), segs=24) | deform(noise, amount=0.03, scale=0.2))
+  | mat(&quot;fabric&quot;, color=&quot;#7a5a3a&quot;, roughness=1)
+presents_red = box(0.3, 0.26, 0.3, z0=0.45) | bevel(all, 0.01) | rot(0, 0, 25) | move(0.2, -0.3, 0) | mat(&quot;fabric&quot;, color=&quot;#c62828&quot;)
+presents_green = box(0.28, 0.26, 0.4, z0=0.45) | bevel(all, 0.01) | rot(0, 0, -15) | move(-0.18, -0.25, 0) | mat(&quot;fabric&quot;, color=&quot;#2e7d4f&quot;)
+presents_blue = box(0.22, 0.2, 0.18, z0=0.75) | bevel(all, 0.01) | rot(0, 0, 10) | move(0.24, -0.3, 0) | mat(&quot;fabric&quot;, color=&quot;#2a4f9e&quot;)
+snowfield = terrain(12, 12, 0.15, res=96, seed=5, falloff=0.3, scale=3, flat=(0, 0, 2.0)) | move(0, 0, -0.03)
+  | mat(&quot;snow&quot;, color=(0.92, 0.94, 0.98), subsurface=0.4, sss_radius=0.02, roughness=0.85)
+world(physical=4, sun=(0.8, -0.5, 0.18), sun_color=&quot;#ffcf9e&quot;)
+camera((-3.0, -1.6, 2.3), (0, -0.1, 0.6), fov=36)
+render(size=(1200, 900), spp=64, ground=false)
+</code></pre>
+      <h3>Command</h3>
+      <pre class="cmd"><code>bob eval --strict --scene \
+  --out out/files/holiday_sleigh.glb --render out/files/holiday_sleigh.png \
+  models/holiday/sleigh.pipe</code></pre>
+    </div>
+    <div class="views">
+      <div class="tabs" role="tablist">
+        <button class="on" data-view="render">Render</button>
+        <button data-view="3d">3D</button>
+      </div>
+      <div class="pane" data-pane="render">
+        <a href="files/holiday_sleigh.png"><img src="files/holiday_sleigh.png" alt="sleigh, path-traced by bob" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/holiday_sleigh.glb"></div>
+    </div>
+  </div>
+</section>
+<section class="card" id="reindeer" data-group="reindeer">
+  <header>
+    <h2>reindeer</h2>
+    <p>A reindeer in harness: a brown body, pale chest, slender legs with dark hooves, branching antlers, a short tail, and a red harness strap hung with gold bells. Facing -y, 1.4 m at the antler tips.</p>
+    <p class="timing">11 parts &middot; 17,240 faces &middot; watertight: yes &middot; 1100x900, 64 spp &middot; bob 1.4s (model, GLB and render)</p>
+    <nav>
+      <a href="#reindeer-input" class="src" data-src="reindeer-input" data-tab="input">reindeer.pipe</a>
+      <a href="files/holiday_reindeer.glb" download>holiday_reindeer.glb</a>
+      <a href="files/holiday_reindeer.png">holiday_reindeer.png</a>
+    </nav>
+  </header>
+  <div class="body">
+    <div class="code">
+      <h3>Bob-Pipe</h3>
+      <pre id="reindeer-input"><code># A reindeer in harness: a brown body, pale chest, slender legs with dark hooves,
+# branching antlers, a short tail, and a red harness strap hung with gold bells.
+# Facing -y, 1.4 m at the antler tips.
+def leg(x, y) = tube([(x, y, 0.78), (x, y - 0.02, 0.45), (x, y + 0.02, 0.1)], [0.065, 0.04, 0.032], segs=16)
+_spine = [(0, 0.45, 0.85), (0, 0.15, 0.9), (0, -0.2, 0.92), (0, -0.4, 0.9)]
+body = tube(_spine, [0.17, 0.2, 0.2, 0.18], segs=32, cap=round)
+  | add(tube([(0, -0.38, 0.95), (0, -0.52, 1.18), (0, -0.58, 1.3)], [0.13, 0.1, 0.085], segs=24))
+  | add(leg(0.12, 0.4)) | add(leg(-0.12, 0.4)) | add(leg(0.12, -0.32)) | add(leg(-0.12, -0.32))
+  | add(sphere(0.06, at=(0, 0.6, 0.93)) | scale(1, 1, 1))
+  | mat(&quot;fur_brown&quot;, color=&quot;#6b4423&quot;, roughness=0.9, sheen=0.5)
+head = join(icosphere(0.11, 3) | scale(0.9, 1.25, 0.9) | move(0, -0.66, 1.33)
+  | add(tube([(0, -0.7, 1.31), (0, -0.84, 1.26)], [0.075, 0.06], segs=20, cap=round))
+,
+  cone(0.04, 0.01, 0.09, z0=0, segs=12) | scale(1, 0.5, 1) | rot(0, 70, 0) | move(0.08, -0.6, 1.4),
+  cone(0.04, 0.01, 0.09, z0=0, segs=12) | scale(1, 0.5, 1) | rot(0, -70, 0) | move(-0.08, -0.6, 1.4))
+  | mat(&quot;fur_brown&quot;, color=&quot;#6b4423&quot;, roughness=0.9, sheen=0.5)
+chest = sphere(0.15, segs=32) | scale(0.9, 0.7, 1.1) | move(0, -0.45, 0.9) | mat(&quot;fur_pale&quot;, color=&quot;#c9a77c&quot;, roughness=0.95, sheen=0.5)
+nose = sphere(0.035, segs=16, at=(0, -0.895, 1.265)) | mat(&quot;nose&quot;, color=&quot;#1a1110&quot;, roughness=0.3)
+eyes = sphere(0.016, segs=12, at=[(s * 0.065, -0.74, 1.37) for s in (-1, 1)]) | mat(&quot;eyes&quot;, color=&quot;#111111&quot;, roughness=0.15)
+hooves = cyl(0.036, 0.08, z0=0, segs=16, at=[(x, y + 0.02, 0) for x in (0.12, -0.12) for y in (0.4, -0.32)]) | mat(&quot;hoof&quot;, color=&quot;#2a211c&quot;, roughness=0.5)
+def antler(s) = join(tube(resample(spline([(s * 0.05, -0.62, 1.42), (s * 0.16, -0.58, 1.55), (s * 0.24, -0.5, 1.72), (s * 0.26, -0.4, 1.85)], 6), 20), [0.022, 0.012], segs=10),
+  tube([(s * 0.16, -0.58, 1.56), (s * 0.12, -0.7, 1.68)], [0.012, 0.006], segs=8),
+  tube([(s * 0.23, -0.52, 1.7), (s * 0.18, -0.6, 1.83)], [0.011, 0.005], segs=8),
+  tube([(s * 0.25, -0.45, 1.8), (s * 0.34, -0.47, 1.9)], [0.009, 0.004], segs=8))
+antlers = antler(1) | add(antler(-1)) | mat(&quot;bone&quot;, color=&quot;#d9c7a3&quot;, roughness=0.7)
+tail = cone(0.05, 0.01, 0.1, z0=0, segs=12) | rot(-110, 0, 0) | move(0, 0.63, 0.95) | mat(&quot;fur_pale&quot;, color=&quot;#e8dcc4&quot;, roughness=1)
+harness = torus(0.205, 0.022, segs=48) | rot(0, 90, 0) | move(0, -0.18, 0.9) | scale(1, 1, 1)
+  | add(torus(0.15, 0.02, segs=40) | rot(-40, 0, 0) | move(0, -0.47, 1.05))
+  | mat(&quot;leather&quot;, color=&quot;#a5121c&quot;, roughness=0.5)
+bells = sphere(0.03, segs=16, at=[(0.15 * sin(radians(a)), -0.47 - 0.11 * cos(radians(a)) * 0.77, 1.05 - 0.15 * cos(radians(a)) * 0.64) for a in (-60, -30, 0, 30, 60)]) | mat(&quot;gold&quot;, roughness=0.15)
+snowfield = terrain(12, 12, 0.12, res=96, seed=8, falloff=0.3, scale=3, flat=(0, 0, 1.3)) | move(0, 0, -0.03)
+  | mat(&quot;snow&quot;, color=(0.92, 0.94, 0.98), subsurface=0.4, sss_radius=0.02, roughness=0.85)
+world(physical=3, sun=(-0.8, -0.6, 0.3), sun_color=&quot;#ffe0bc&quot;)
+camera((-2.4, -2.6, 1.4), (0, -0.1, 0.9), fov=36)
+render(size=(1100, 900), spp=64, ground=false)
+</code></pre>
+      <h3>Command</h3>
+      <pre class="cmd"><code>bob eval --strict --scene \
+  --out out/files/holiday_reindeer.glb --render out/files/holiday_reindeer.png \
+  models/holiday/reindeer.pipe</code></pre>
+    </div>
+    <div class="views">
+      <div class="tabs" role="tablist">
+        <button class="on" data-view="render">Render</button>
+        <button data-view="3d">3D</button>
+      </div>
+      <div class="pane" data-pane="render">
+        <a href="files/holiday_reindeer.png"><img src="files/holiday_reindeer.png" alt="reindeer, path-traced by bob" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/holiday_reindeer.glb"></div>
+    </div>
+  </div>
+</section>
+<section class="card" id="snowflake" data-group="snowflake">
+  <header>
+    <h2>snowflake</h2>
+    <p>A snowflake ornament: six dendrite arms, each a spine with three pairs of side branches and a hexagonal centre, cut from ice-clear glass, hung from a silver thread against a night-blue backdrop. In the XZ plane, facing -y.</p>
+    <p class="timing">4 parts &middot; 672 faces &middot; watertight: yes &middot; 1000x1000, 96 spp &middot; bob 2.4s (model, GLB and render)</p>
+    <nav>
+      <a href="#snowflake-input" class="src" data-src="snowflake-input" data-tab="input">snowflake.pipe</a>
+      <a href="files/holiday_snowflake.glb" download>holiday_snowflake.glb</a>
+      <a href="files/holiday_snowflake.png">holiday_snowflake.png</a>
+    </nav>
+  </header>
+  <div class="body">
+    <div class="code">
+      <h3>Bob-Pipe</h3>
+      <pre id="snowflake-input"><code># A snowflake ornament: six dendrite arms, each a spine with three pairs of
+# side branches and a hexagonal centre, cut from ice-clear glass, hung from a
+# silver thread against a night-blue backdrop. In the XZ plane, facing -y.
+_t = 0.03
+def bar(x, y, l, a, w) = box(l, w, _t) | move(l / 2, 0, 0) | rot(0, 0, a) | move(x, y, 0)
+def branch(x, l, s) = bar(x, 0, l, s * 60, 0.035)
+_arm = bar(0, 0, 0.5, 0, 0.05)
+  | add(branch(0.16, 0.12, 1)) | add(branch(0.16, 0.12, -1))
+  | add(branch(0.28, 0.16, 1)) | add(branch(0.28, 0.16, -1))
+  | add(branch(0.4, 0.08, 1)) | add(branch(0.4, 0.08, -1))
+  | add(extrude2d(regpoly2d(6, 0.04, at=(0.5, 0)), _t) | move(0, 0, -_t / 2))
+flake = _arm | radial(6) | add(extrude2d(regpoly2d(6, 0.12), _t * 1.4) | move(0, 0, -_t * 0.7))
+  | cut(extrude2d(regpoly2d(6, 0.06, rot=30), 1) | move(0, 0, -0.5))
+  | rot(90, 0, 0) | move(0, 0, 1.2)
+  | mat(&quot;ice&quot;, color=&quot;#e6f3ff&quot;, roughness=0.2, transmission=0.4, ior=1.31, subsurface=0.5, sss_radius=0.01, clearcoat=1)
+loop = torus(0.03, 0.006, segs=24) | rot(0, 90, 0) | move(0, 0, 1.74) | mat(&quot;chrome&quot;)
+thread = cyl(0.002, 0.8, z0=1.765, segs=8) | mat(&quot;chrome&quot;)
+backdrop = box(8, 0.05, 6, at=(0, 2.5, 1.5)) | mat(&quot;fabric&quot;, color=&quot;#0e1e3d&quot;, roughness=1, sheen=0.4)
+world(color=&quot;#0b1530&quot;, strength=0.3)
+light(&quot;area&quot;, at=(-1.5, -2.0, 2.4), look=(0, 0, 1.2), power=320, size=1, color=&quot;#e8f2ff&quot;)
+light(&quot;area&quot;, at=(1.8, -1.0, 0.6), look=(0, 0, 1.2), power=140, size=0.8, color=&quot;#a8c8ff&quot;)
+light(&quot;point&quot;, at=(0, 1.2, 1.2), power=40, color=&quot;#9fc4ff&quot;)
+camera((0.35, -3.1, 1.3), (0, 0, 1.25), fov=34)
+render(size=(1000, 1000), spp=96, ground=false, bloom=0.3)
+</code></pre>
+      <h3>Command</h3>
+      <pre class="cmd"><code>bob eval --strict --scene \
+  --out out/files/holiday_snowflake.glb --render out/files/holiday_snowflake.png \
+  models/holiday/snowflake.pipe</code></pre>
+    </div>
+    <div class="views">
+      <div class="tabs" role="tablist">
+        <button class="on" data-view="render">Render</button>
+        <button data-view="3d">3D</button>
+      </div>
+      <div class="pane" data-pane="render">
+        <a href="files/holiday_snowflake.png"><img src="files/holiday_snowflake.png" alt="snowflake, path-traced by bob" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/holiday_snowflake.glb"></div>
+    </div>
+  </div>
+</section>
+<section class="card" id="santas_village" data-group="santas_village">
+  <header>
+    <h2>santas_village</h2>
+    <p>Santa&#x27;s village at dusk: a big workshop and five cottages with lit windows and snow-laden roofs, chimneys, snowy pines, a striped pole with a gold ball, lamp posts, all on rolling snow under a twilight sky with snow falling.</p>
+    <p class="timing">15 parts &middot; 19,340 faces &middot; watertight: yes &middot; 1600x900, 64 spp &middot; bob 30.0s (model, GLB and render)</p>
+    <nav>
+      <a href="#santas_village-input" class="src" data-src="santas_village-input" data-tab="input">santas_village.pipe</a>
+      <a href="files/holiday_santas_village.glb" download>holiday_santas_village.glb</a>
+      <a href="files/holiday_santas_village.png">holiday_santas_village.png</a>
+    </nav>
+  </header>
+  <div class="body">
+    <div class="code">
+      <h3>Bob-Pipe</h3>
+      <pre id="santas_village-input"><code># Santa&#x27;s village at dusk: a big workshop and five cottages with lit windows and
+# snow-laden roofs, chimneys, snowy pines, a striped pole with a gold ball, lamp
+# posts, all on rolling snow under a twilight sky with snow falling.
+
+# A house: (x, y, width, depth, wall height, roof height, turned 90?)
+_houses = [(0, 1.5, 4.2, 3.0, 2.6, 1.6, 0), (-4.6, -0.6, 2.2, 2.6, 1.8, 1.2, 1), (4.4, -0.4, 2.4, 2.2, 1.9, 1.2, 0),
+  (-3.2, 4.6, 2.0, 2.0, 1.7, 1.1, 0), (3.6, 4.4, 2.2, 2.4, 1.8, 1.2, 1), (-6.5, 3.0, 1.8, 2.0, 1.6, 1.0, 0)]
+def walls(h) = box(h[2], h[3], h[4], z0=-0.3) | rot(0, 0, 90 * h[6]) | move(h[0], h[1], 0)
+def roof(h) = extrude2d([(-h[2] / 2 - 0.25, 0), (h[2] / 2 + 0.25, 0), (0, h[5])], h[3] + 0.4) | rot(90, 0, 0)
+  | move(0, (h[3] + 0.4) / 2, h[4] - 0.3 + 0.0) | rot(0, 0, 90 * h[6]) | move(h[0], h[1], 0)
+def chimney(h) = box(0.4, 0.4, h[5] + 0.6, z0=h[4] - 0.3) | move(h[2] * 0.25, 0, 0) | rot(0, 0, 90 * h[6]) | move(h[0], h[1], 0)
+def door(h) = box(0.7, 0.1, 1.25, z0=-0.1) | add(cyl(0.35, 0.1, axis=y, at=(0, 0, 1.15))) | move(0, -h[3] / 2, 0) | rot(0, 0, 90 * h[6]) | move(h[0], h[1], 0)
+walls_red = join([walls(h) for h in [_houses[0], _houses[2], _houses[5]]])
+  | mat(&quot;windows&quot;, color=&quot;#9b2a22&quot;, color2=&quot;#ffcf7a&quot;, scale=1.1, bay=1.2, lit=0.9)
+walls_green = join([walls(h) for h in [_houses[1], _houses[3], _houses[4]]])
+  | mat(&quot;windows&quot;, color=&quot;#2f5e3c&quot;, color2=&quot;#ffcf7a&quot;, scale=1.2, bay=1.1, lit=0.9)
+roofs = join([roof(h) for h in _houses]) | mat(&quot;snow&quot;, color=(0.92, 0.94, 0.98), subsurface=0.4, sss_radius=0.02, roughness=0.8)
+eaves = join([roof(h) | scale(1, 1, 1) | move(0, 0, -0.08) for h in _houses]) | mat(&quot;wood&quot;, color=&quot;#4a2c1a&quot;)
+chimneys = join([chimney(h) for h in _houses]) | mat(&quot;brick&quot;, color=&quot;#8a4a36&quot;, scale=9)
+doors = join([door(h) for h in _houses]) | mat(&quot;wood&quot;, color=&quot;#5a3320&quot;, plank=0.12)
+# Pines: three stacked cones on a trunk.
+_pines = [(-1.8, -2.4, 1.0), (2.2, -2.8, 0.8), (-6.2, -3.4, 1.2), (6.8, 2.0, 1.1), (-0.6, 6.4, 1.3), (6.0, -3.2, 0.9), (-7.4, 0.6, 1.0), (1.4, 7.0, 1.2)]
+def pine(p) = join([cone(p[2] * (0.9 - 0.2 * i), 0.0, p[2] * 1.1, z0=p[2] * (0.35 + 0.55 * i), segs=12, at=(p[0], p[1], 0)) for i in range(3)])
+pines = join([pine(p) for p in _pines]) | mat(&quot;leaf&quot;, color=&quot;#1d4a2b&quot;, roughness=0.8)
+pine_snow = join([cone(p[2] * 0.32, 0.0, p[2] * 0.42, z0=p[2] * 2.0, segs=12, at=(p[0], p[1], 0)) for p in _pines])
+  | mat(&quot;snow&quot;, color=(0.92, 0.94, 0.98), subsurface=0.4, sss_radius=0.02, roughness=0.8)
+trunks = cyl(0.12, 0.6, z0=-0.2, segs=10, at=[(p[0], p[1], 0) for p in _pines]) | mat(&quot;wood&quot;, color=&quot;#4a3020&quot;)
+# The pole at the village centre, red and white bands, a gold ball on top.
+pole_red = join([cyl(0.12, 0.3, z0=0.6 * i, segs=24, at=(0, -1.8, 0)) for i in range(5)]) | mat(&quot;red_paint&quot;, color=&quot;#c8102e&quot;, roughness=0.3, clearcoat=1)
+pole_white = join([cyl(0.12, 0.3, z0=0.6 * i + 0.3, segs=24, at=(0, -1.8, 0)) for i in range(5)]) | mat(&quot;white_paint&quot;, color=&quot;#f4f1ea&quot;, roughness=0.3, clearcoat=1)
+pole_ball = sphere(0.22, segs=32, at=(0, -1.8, 3.2)) | mat(&quot;gold&quot;, roughness=0.15)
+_lamps = [(-2.4, -0.4), (2.4, -0.4), (-1.2, -4.2), (1.4, -4.4)]
+lamp_posts = cyl(0.05, 2.0, z0=-0.2, segs=12, at=[(l[0], l[1], 0) for l in _lamps]) | mat(&quot;steel&quot;, color=&quot;#1c1c1c&quot;, roughness=0.4)
+lamp_globes = sphere(0.16, segs=20, at=[(l[0], l[1], 1.95) for l in _lamps]) | mat(&quot;lamp&quot;, color=&quot;#ffe2a8&quot;, emissive=&quot;#ffc670&quot;, emission=12)
+field = terrain(30, 30, 0.6, res=128, seed=11, falloff=0.35, scale=7, flat=(0, 1, 7)) | move(0, 0, -0.05)
+  | mat(&quot;snow&quot;, color=(0.9, 0.92, 0.97), subsurface=0.4, sss_radius=0.02, roughness=0.85)
+light(&quot;point&quot;, at=[(l[0], l[1], 1.95) for l in _lamps], power=60, color=&quot;#ffc670&quot;)
+world(physical=3, sun=(0.3, 1, 0.015), sun_color=&quot;#ff9e6e&quot;, glow=&quot;#ffb070&quot;)
+snow(amount=0.7, size=1.2)
+camera((5.5, -11.5, 4.2), (0, 1.2, 1.0), fov=40)
+render(size=(1600, 900), spp=64, ground=false, bloom=0.4)
+</code></pre>
+      <h3>Command</h3>
+      <pre class="cmd"><code>bob eval --strict --scene \
+  --out out/files/holiday_santas_village.glb --render out/files/holiday_santas_village.png \
+  models/holiday/santas_village.pipe</code></pre>
+    </div>
+    <div class="views">
+      <div class="tabs" role="tablist">
+        <button class="on" data-view="render">Render</button>
+        <button data-view="3d">3D</button>
+      </div>
+      <div class="pane" data-pane="render">
+        <a href="files/holiday_santas_village.png"><img src="files/holiday_santas_village.png" alt="santas_village, path-traced by bob" loading="lazy"></a>
+      </div>
+      <div class="pane" data-pane="3d" hidden data-glb="files/holiday_santas_village.glb"></div>
+    </div>
+  </div>
+</section>
+  <p class="note">The 3D tab loads bob's .glb (PBR materials) with the vendored Three.js
+  GLTFLoader (bob.js). Browsers block that from a file:// page; serve the folder instead,
+  e.g. <code>basic-http-server -a 0.0.0.0:8765 www</code>.</p>
+  <footer>
+  <span>Copyright (c) 2026 Michael A Wright</span><span class="sep">&middot;</span>
+  <span><a href="https://github.com/softwarewrighter/try-3D-modelling-engines/blob/main/LICENSE">MIT License</a></span><span class="sep">&middot;</span>
+  <a href="https://github.com/softwarewrighter/try-3D-modelling-engines">GitHub</a><span class="sep">&middot;</span>
+  <span>Sculta <a href="https://github.com/wrong-nebula/sculta/commit/bdf85539a2b458ba50e2acd92ec8a15d3bbc048b">bdf8553</a></span><span class="sep">&middot;</span>
+  <span>X_eTaL <a href="https://github.com/softwarewrighter/X_eTaL/commit/ce7c608c7396d61b7a5a5d15753a3e9ae2de1e5b">ce7c608</a></span><span class="sep">&middot;</span>
+  <span>X_eTaL-libraries <a href="https://github.com/softwarewrighter/X_eTaL-libraries/commit/98e174e67b081894fc0ab4e3ac3c97784750e352">98e174e</a></span><span class="sep">&middot;</span>
+  <span>X_eTaL-extensions <a href="https://github.com/softwarewrighter/X_eTaL-extensions/commit/4d063029f26d839493af99dadfa822c1630b2320">4d06302</a></span><span class="sep">&middot;</span>
+  <span>X_eTaL-tensors <a href="https://github.com/softwarewrighter/X_eTaL-tensors/commit/4fc2416614cdaa97d070dda20c16e390f8dd2343">4fc2416</a></span><span class="sep">&middot;</span>
+  <span>X_eTaL-graphics <a href="https://github.com/softwarewrighter/X_eTaL-graphics/commit/f1400548ef049ecd78872ea7bf5bdd0e1870faa0">f140054</a></span><span class="sep">&middot;</span>
+  <span><a href="https://github.com/Bndrwe/bob">bob</a> 1.3</span><span class="sep">&middot;</span>
+  <span class="build" data-sha="9c08710">build(super 9c08710 20261224T1833)</span>
+</footer>
+</main>
+</div>
+<script>
+  // Group tabs: show one group's cards (or all). The URL hash keeps the choice:
+  // #g-<group> selects a tab, #<model> selects that model's tab and scrolls to it.
+  const cards = [...document.querySelectorAll(".card")];
+  const gbtns = [...document.querySelectorAll(".gtabs button")];
+  function showGroup(g) {
+    gbtns.forEach(b => b.classList.toggle("on", b.dataset.group === g));
+    cards.forEach(c => c.hidden = !(g === "all" || c.dataset.group === g));
+  }
+  function fromHash() {
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (h.startsWith("g-")) { showGroup(h.slice(2)); window.scrollTo(0, 0); return; }
+    const card = h && document.getElementById(h);
+    if (card && card.classList.contains("card")) {
+      showGroup(gbtns.some(b => b.classList.contains("on") && b.dataset.group === "all") ? "all" : card.dataset.group);
+      card.scrollIntoView();
+    } else showGroup("all");
+  }
+  gbtns.forEach(b => b.addEventListener("click", () => { history.replaceState(null, "", "#g-" + b.dataset.group); showGroup(b.dataset.group); }));
+  window.addEventListener("hashchange", fromHash);
+  fromHash();
+  // Highlight the card in view in the contents list.
+  const links = new Map([...document.querySelectorAll("aside li a")].map(a => [a.hash.slice(1), a]));
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) links.forEach((a, id) => a.classList.toggle("current", id === e.target.id));
+  }), { rootMargin: "-20% 0px -70% 0px" });
+  cards.forEach(c => io.observe(c));
+
+  // Code tabs (X_eTaL page): program, generated Sculta-Pipe, commands.
+  document.querySelectorAll(".code").forEach(code => {
+    code.querySelectorAll(".ctabs button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        code.querySelectorAll(".ctabs button").forEach(b => b.classList.toggle("on", b === btn));
+        code.querySelectorAll("[data-codepane]").forEach(p => p.hidden = p.dataset.codepane !== btn.dataset.code);
+      });
+    });
+  });
+
+  document.querySelectorAll(".views").forEach(views => {
+    views.querySelectorAll(".tabs button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        views.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b === btn));
+        views.querySelectorAll(".pane").forEach(p => {
+          const show = p.dataset.pane === btn.dataset.view;
+          p.hidden = !show;
+          
+        });
+      });
+    });
+  });
+</script>
+<script>
+  function showSource(a) {
+    if (a.dataset.tab) {
+      const card = a.closest(".card");
+      card.querySelector(`.ctabs button[data-code="${a.dataset.tab}"]`)?.click();
+      const pane = card.querySelector(`[data-codepane="${a.dataset.tab}"], #${a.dataset.src}`);
+      pane?.scrollIntoView({ block: "nearest" });
+      return;
+    }
+    const d = document.getElementById(a.dataset.src);
+    d.open = !d.open;
+    if (d.open) d.scrollIntoView({ block: "nearest" });
+  }
+  document.querySelectorAll("a.src").forEach(a => a.addEventListener("click", e => {
+    e.preventDefault();
+    showSource(a);
+  }));
+  function sourceFromHash() {
+    const d = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (d && d.matches("details.source")) { d.open = true; d.scrollIntoView(); }
+  }
+  window.addEventListener("hashchange", sourceFromHash);
+  sourceFromHash();
+</script>
+</body>
+</html>

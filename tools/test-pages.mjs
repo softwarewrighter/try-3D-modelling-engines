@@ -115,14 +115,14 @@ async function testPage(file) {
   checkSources(w);
 }
 
-// The page switcher: all sibling pages linked, this one marked. bob.html
-// joined the switcher with its step; a published site from before it (www/
-// until the next publish) still carries the three-page switcher, which is
-// lag, not breakage.
+// The page switcher: all sibling pages linked, this one marked. bob.html and
+// holiday.html joined the switcher with their steps; a published site from
+// before them (www/ until the next publish) still carries the shorter
+// switcher, which is lag, not breakage.
 function checkSwitcher(w, file) {
   const dir = file.replace(/[^/]*$/, "");
   const here = file.split("/").pop();
-  const expected = fs.existsSync(dir + "bob.html") ? 4 : 3;
+  const expected = 3 + (fs.existsSync(dir + "bob.html") ? 1 : 0) + (fs.existsSync(dir + "holiday.html") ? 1 : 0);
   const sw = [...w.document.querySelectorAll("nav.pages a")];
   check(sw.length === expected && sw.filter((a) => a.classList.contains("here")).map((a) => a.getAttribute("href")).join() === here,
     `page switcher links ${sw.map((a) => a.getAttribute("href")).join(", ")}, marks ${here}`);
@@ -249,6 +249,44 @@ async function testBob(file) {
   check(bad.length === 0, `side by side (${pairs}), 3D tabs (${viewers}), fallbacks (${fallbacks})${bad.length ? ": " + bad.slice(0, 4).join("; ") : ""}`);
   check(!!w.document.querySelector('script[src="bob.js"]') && !w.document.querySelector('script[src*="model-viewer"]'),
     "the 3D viewer is bob.js (vendored Three.js GLTFLoader), not model-viewer");
+  checkSwitcher(w, file);
+  checkLinks(w, file);
+  checkFooter(w);
+}
+
+// --- holiday.html: the bob holiday set, a tab per model ---------------------
+
+async function testHoliday(file) {
+  console.log(`== ${file}`);
+  const html = fs.readFileSync(file, "utf8");
+  let w = load(html);
+  const all = cards(w);
+  check(all.length >= 9, `has the holiday cards (${all.length})`);
+  check(activeTab(w) === "all" && visible(w).length === all.length, "no hash: All tab shows every card");
+  for (const c of all) {
+    w = load(html, `#g-${c.dataset.group}`);
+    check(activeTab(w) === c.dataset.group && visible(w).join() === c.id, `#g-${c.dataset.group} shows only ${c.id}`);
+  }
+  w = load(html);
+  const bad = [];
+  let renders = 0;
+  for (const c of cards(w)) {
+    if (!c.querySelector(".code pre code")?.textContent.includes("render(")) bad.push(`${c.id}: no Bob-Pipe source`);
+    const render = c.querySelector('[data-pane="render"]');
+    const img = render.querySelector("img")?.getAttribute("src");
+    if (img) {
+      renders++;
+      if (img !== `files/holiday_${c.id}.png`) bad.push(`${c.id}: render is ${img}`);
+      if (!/bob [\d.]+s/.test(c.querySelector("header .timing")?.textContent || "")) bad.push(`${c.id}: no timing line`);
+      const btn = c.querySelector('.tabs button[data-view="3d"]');
+      if (!btn) { bad.push(`${c.id}: a render but no 3D tab`); continue; }
+      btn.click();
+      const p3 = c.querySelector('[data-pane="3d"]');
+      if (!(!p3.hidden && render.hidden && p3.dataset.glb === `files/holiday_${c.id}.glb`)) bad.push(`${c.id}: 3D tab does not show its GLB`);
+    } else if (!render.querySelector(".missing")) bad.push(`${c.id}: neither a render nor the fallback line`);
+  }
+  check(bad.length === 0, `sources, renders (${renders}) and 3D tabs${bad.length ? ": " + bad.slice(0, 4).join("; ") : ""}`);
+  check(!!w.document.querySelector('script[src="bob.js"]'), "the 3D viewer is bob.js");
   checkSwitcher(w, file);
   checkLinks(w, file);
   checkFooter(w);
@@ -439,6 +477,7 @@ const pages = process.argv.slice(2);
 for (const p of pages.length ? pages : ["../out/index.html"]) {
   if (p.endsWith("anim.html")) await testAnim(p);
   else if (p.endsWith("bob.html")) await testBob(p);
+  else if (p.endsWith("holiday.html")) await testHoliday(p);
   else await testPage(p);
 }
 console.log(failures ? `${failures} check(s) failed` : "all page checks passed");

@@ -53,6 +53,15 @@ if [[ -d work/bob-sweep ]]; then
     cp "$f" "out/files/${n}_bob.${b##*.}"
   done
 fi
+# The holiday set's bob renders and scene GLBs (scripts/holiday.sh), for
+# holiday.html: work/holiday/<name>.{png,glb} -> out/files/holiday_<name>.*.
+# Absent ones are fine: the page shows its fallback line instead.
+mkdir -p out/models/holiday && cp models/holiday/*.pipe out/models/holiday/
+if [[ -d work/holiday ]]; then
+  for f in work/holiday/*.png work/holiday/*.glb; do
+    cp "$f" "out/files/holiday_$(basename "$f")"
+  done
+fi
 echo "== X_eTaL-graphics (gx/)"
 scripts/gx-bridge.sh
 python3 scripts/gen-preview.py out

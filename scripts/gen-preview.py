@@ -10,7 +10,9 @@ results: the 4-view render, the SVG blueprint and an interactive 3D view of the
 kinematics computed in X_eTaL (its script is web/anim.js). bob.html: every
 model by both engines, sculta's preview beside bob's path-traced render from
 scripts/bob-sweep.sh, the sweep's timing line, and a 3D tab on bob's GLB
-(its script is web/bob.js). The pages link to each other.
+(its script is web/bob.js). holiday.html: the holiday set,
+models/holiday/*.pipe in Bob-Pipe, rendered by scripts/holiday.sh, a tab per
+model. The pages link to each other.
 
 X_eTaL sources (.xtl, .xtln) are shown as X_eTaL renders them (decorated, by
 `xetal render --html`, syntax-colored), not as typed: a link to one opens a
@@ -752,6 +754,132 @@ def write_bob(site) -> None:
                                source_css=SOURCE_CSS.format(), source_js=SOURCE_JS.format()))
     print(f"wrote {out.relative_to(ROOT)} ({count} models compared, {len(rows)} swept)")
 
+# --- holiday.html: the holiday set, made with bob ----------------------------
+
+HOLIDAY_MODELS = sorted((ROOT / "models" / "holiday").glob("*.pipe"))
+# A tab per model, in this order (a model not listed goes under "Other").
+HOLIDAY_GROUPS = [(n, label, [n]) for n, label in [
+    ("christmas_tree", "Christmas tree"), ("snowman", "Snowman"), ("candy_cane", "Candy canes"),
+    ("elf", "Elf"), ("santa", "Santa"), ("sleigh", "Sleigh"), ("reindeer", "Reindeer"),
+    ("snowflake", "Snowflake"), ("santas_village", "Santa's village")]]
+HOLIDAY_CMD = ("bob eval --strict --scene \\\n"
+               "  --out out/files/holiday_{n}.glb --render out/files/holiday_{n}.png \\\n"
+               "  models/holiday/{n}.pipe")
+
+
+def pipe_summary(src: str, name: str) -> str:
+    """A Bob-Pipe model's opening comment paragraph."""
+    words = []
+    for line in src.splitlines():
+        if not line.startswith("#"):
+            break
+        words.append(line.lstrip("# ").strip())
+    return " ".join(words) or name
+
+
+def holiday_rows() -> dict:
+    """docs/holiday.md's table (scripts/holiday.sh regenerates it)."""
+    doc = ROOT / "docs" / "holiday.md"
+    rows = {}
+    if doc.exists():
+        for line in doc.read_text().splitlines():
+            m = re.match(r"\| (\w+) \| (\d+) \| (\d+) \| (\w+) \| (\S+) \| (\S+) \| ([\d.]+) \|$", line)
+            if m:
+                rows[m[1]] = dict(parts=int(m[2]), faces=int(m[3]), watertight=m[4], size=m[5], spp=m[6], secs=m[7])
+    return rows
+
+
+def holiday_card(path: pathlib.Path, gid: str, row: dict | None) -> str:
+    """One holiday model: its Bob-Pipe source and command beside bob's
+    path-traced render and a 3D tab on its scene GLB."""
+    n = path.stem
+    src = path.read_text()
+    desc = html.escape(pipe_summary(src, n))
+    png, glb = f"files/holiday_{n}.png", f"files/holiday_{n}.glb"
+    has_png, has_glb = (SITE / png).exists(), (SITE / glb).exists()
+    if row:
+        timing = (f"{row['parts']} parts &middot; {row['faces']:,} faces &middot; watertight: {row['watertight']}"
+                  f" &middot; {row['size']}, {row['spp']} spp &middot; bob {row['secs']}s (model, GLB and render)")
+    else:
+        timing = "not rendered yet: run scripts/holiday.sh"
+    if has_png:
+        render = f'<a href="{png}"><img src="{png}" alt="{n}, path-traced by bob" loading="lazy"></a>'
+    else:
+        render = '<div class="missing">no render yet: run scripts/holiday.sh (needs bob)</div>'
+    tab_3d = '\n        <button data-view="3d">3D</button>' if has_glb else ""
+    pane_3d = f'\n      <div class="pane" data-pane="3d" hidden data-glb="{glb}"></div>' if has_glb else ""
+    links = (f'\n      <a href="{glb}" download>holiday_{n}.glb</a>' if has_glb else "") + \
+            (f'\n      <a href="{png}">holiday_{n}.png</a>' if has_png else "")
+    return f"""
+<section class="card" id="{n}" data-group="{gid}">
+  <header>
+    <h2>{n}</h2>
+    <p>{desc}</p>
+    <p class="timing">{timing}</p>
+    <nav>
+      <a href="#{n}-input" class="src" data-src="{n}-input" data-tab="input">{n}.pipe</a>{links}
+    </nav>
+  </header>
+  <div class="body">
+    <div class="code">
+      <h3>Bob-Pipe</h3>
+      <pre id="{n}-input"><code>{html.escape(src)}</code></pre>
+      <h3>Command</h3>
+      <pre class="cmd"><code>{html.escape(HOLIDAY_CMD.format(n=n))}</code></pre>
+    </div>
+    <div class="views">
+      <div class="tabs" role="tablist">
+        <button class="on" data-view="render">Render</button>{tab_3d}
+      </div>
+      <div class="pane" data-pane="render">
+        {render}
+      </div>{pane_3d}
+    </div>
+  </div>
+</section>"""
+
+
+def write_holiday(site) -> None:
+    """holiday.html: the holiday set (models/holiday/*.pipe), a tab per model."""
+    rows = holiday_rows()
+    groups = grouped(HOLIDAY_MODELS, HOLIDAY_GROUPS)
+    toc = "".join(
+        f'<p class="group"><a href="#g-{gid}">{html.escape(label)}</a></p><ol>'
+        + "".join(f'<li><a href="#{p.stem}">{p.stem}</a></li>' for p in paths)
+        + "</ol>"
+        for gid, label, paths in groups)
+    tabs = f'<button data-group="all">All<span class="count">{len(HOLIDAY_MODELS)}</span></button>' + "".join(
+        f'<button data-group="{gid}">{html.escape(label)}</button>' for gid, label, paths in groups)
+    cards = "".join(holiday_card(p, gid, rows.get(p.stem)) for gid, _, paths in groups for p in paths)
+    total = sum(float(r["secs"]) for r in rows.values())
+    lead = ('Happy holidays! A Christmas set modelled and rendered with '
+            '<a href="https://github.com/Bndrwe/bob">Bob</a>: each model is a short Bob-Pipe script '
+            '(the Sculta-Pipe language plus cameras, lights, skies, fur and falling snow), checked '
+            'watertight by <code>bob eval --strict</code> and path-traced by bob with its own camera, '
+            'lights and sky. Pick a tab for one model, or All for the set; the 3D tab turns the scene '
+            'GLB (fur and falling snow are in the renders only).'
+            + (f' All {len(rows)} built and rendered in {total:.0f}s; the table is '
+               '<a href="https://github.com/softwarewrighter/try-3D-modelling-engines/blob/main/docs/holiday.md">docs/holiday.md</a>, '
+               'regenerated by scripts/holiday.sh.' if rows else ""))
+    out = site / "holiday.html"
+    bobv = HOLIDAY_BOB_VERSION or pinned("BOB_VERSION")
+    extra = f'<a href="https://github.com/Bndrwe/bob">bob</a> {bobv}' if bobv else ""
+    out.write_text(PAGE.format(title="try-3D-modelling-engines: holiday models", heading="try-3D-modelling-engines: holiday models",
+                               lead=lead, switcher=switcher("holiday.html"), toc=toc, tabs=tabs, cards=cards,
+                               lead_panels="", footer=footer(extra),
+                               head_js=BOB_HEAD, viewer_note=BOB_NOTE, make_viewer="",
+                               source_css=SOURCE_CSS.format(), source_js=SOURCE_JS.format()))
+    print(f"wrote {out.relative_to(ROOT)} ({len(HOLIDAY_MODELS)} holiday models, {len(rows)} rendered)")
+
+
+def _holiday_bob_version():
+    doc = ROOT / "docs" / "holiday.md"
+    m = re.search(r"rendered by bob ([\d.]+)", doc.read_text()) if doc.exists() else None
+    return m[1] if m else None
+
+
+HOLIDAY_BOB_VERSION = _holiday_bob_version()
+
 
 PAGES = [
     # (file, title, heading, lead, models, groups, card builder)
@@ -780,7 +908,8 @@ def switcher(here: str) -> str:
     for f, label, count in (("index.html", "Sculta models", len(MODELS)),
                             ("xetal.html", "X_eTaL models", len(XETAL_MODELS)),
                             ("anim.html", "Animation", len(ANIMATIONS)),
-                            ("bob.html", "Bob vs Sculta", len(MODELS) + len(XETAL_MODELS))):
+                            ("bob.html", "Bob vs Sculta", len(MODELS) + len(XETAL_MODELS)),
+                            ("holiday.html", "Holiday", len(HOLIDAY_MODELS))):
         cls = ' class="here"' if f == here else ""
         links.append(f'<a href="{f}"{cls}>{label} ({count})</a>')
     return "".join(links)
@@ -955,6 +1084,7 @@ def main() -> None:
         write_page(site, *page)
     write_anim(site)
     write_bob(site)
+    write_holiday(site)
 
 
 if __name__ == "__main__":
