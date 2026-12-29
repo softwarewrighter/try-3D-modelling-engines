@@ -27,6 +27,7 @@ copies what changed to www/, the published site.
 
 Usage: gen-preview.py [SITE_DIR]
 """
+from __future__ import annotations  # list[str] | None hints on python3 3.9 (macOS system)
 import datetime
 import html
 import os

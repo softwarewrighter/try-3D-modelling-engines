@@ -1,0 +1,149 @@
+/// Turntable. Loads one GLB (a Sculta or Bob model from this repo) and orbits it on a studio sweep.
+/// Silent. Try --params, then --set glb=www/files/holiday_snowman.glb --set turns=1 --set seconds=4.
+namespace bloodshot.turntable
+
+priv fn v(x: f32, y: f32, z: f32) -> bloodshot.V3 { bloodshot.v3(x, y, z) }
+
+priv const TAU: f32 = 6.2831855
+
+pub struct Rig {
+    priv instances: Vec<bloodshot.GlbInstance3D> = []
+    priv panel: bloodshot.MeshId = bloodshot.MeshId { index: 0u32 }
+    priv sweep: bloodshot.MeshId = bloodshot.MeshId { index: 0u32 }
+    priv center: bloodshot.V3 = bloodshot.V3 { x: 0.0, y: 0.0, z: 0.0 }
+    priv min_y: f32 = 0.0
+    priv radius: f32 = 1.0
+    priv turns: f32 = 1.0
+    priv seconds: f32 = 4.0
+    priv elevation: f32 = 0.28
+    priv spp: u32 = 32u32
+}
+
+/// World-space box of one placed primitive: (min, max); min.x > max.x when it has no vertices.
+priv fn box_of(g: bloodshot.Geometry3D, inst: bloodshot.GlbInstance3D) -> (bloodshot.V3, bloodshot.V3) {
+    let lo = v(1.0e30, 1.0e30, 1.0e30)
+    let hi = v(-1.0e30, -1.0e30, -1.0e30)
+    let m = inst.part.mesh.index.to_u64()
+    if m * 4 + 1 >= g.spans.len() { return (lo, hi) }
+    let first = g.spans[m * 4].to_u64()
+    let count = (g.spans[m * 4 + 1] & 0x1fff_ffffu32).to_u64()
+    for k in 0..count {
+        let at = (first + k) * 8
+        let p = inst.world.point(v(g.vertices[at], g.vertices[at + 1], g.vertices[at + 2]))
+        lo = v(std.num.min<f32>(lo.x, p.x), std.num.min<f32>(lo.y, p.y), std.num.min<f32>(lo.z, p.z))
+        hi = v(std.num.max<f32>(hi.x, p.x), std.num.max<f32>(hi.y, p.y), std.num.max<f32>(hi.z, p.z))
+    }
+    (lo, hi)
+}
+
+/// A ground slab: wide and nearly flat (a Bob scene's snow or lawn). Framing skips it.
+priv fn is_ground(lo: bloodshot.V3, hi: bloodshot.V3) -> bool {
+    let d = hi.sub(lo)
+    d.y < 0.04 * std.num.max<f32>(d.x, d.z)
+}
+
+/// Bounds of the model: (center, lowest y, bounding radius), ground slabs left out
+/// unless nothing else is there.
+priv fn bounds(g: bloodshot.Geometry3D, instances: [bloodshot.GlbInstance3D]) -> (bloodshot.V3, f32, f32) {
+    let lo = v(1.0e30, 1.0e30, 1.0e30)
+    let hi = v(-1.0e30, -1.0e30, -1.0e30)
+    for pass in 0..2 {
+        for i in 0..instances.len {
+            let (a, b) = box_of(g, instances[i])
+            if a.x > b.x { continue }
+            if pass == 0 && is_ground(a, b) { continue }
+            lo = v(std.num.min<f32>(lo.x, a.x), std.num.min<f32>(lo.y, a.y), std.num.min<f32>(lo.z, a.z))
+            hi = v(std.num.max<f32>(hi.x, b.x), std.num.max<f32>(hi.y, b.y), std.num.max<f32>(hi.z, b.z))
+        }
+        if lo.x <= hi.x { break }
+    }
+    if lo.x > hi.x { return (v(0.0, 0.0, 0.0), 0.0, 1.0) }
+    let c = lo.add(hi).mul(0.5)
+    (c, lo.y, std.num.max<f32>(hi.sub(lo).length() * 0.5, 0.05))
+}
+
+impl bloodshot.Painter for Rig {
+    fn draw(rig: Rig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut view: ui.View<bloodshot.PreviewMsg>) {
+        view.stack("turntable", ui.Box { w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut _v => () }
+        let r = rig.radius
+        let c = rig.center
+        let u = bloodshot.secs(sample.t_ns) / rig.seconds
+        let a = TAU * rig.turns * u
+        let dist = r * 3.6
+        let flat = std.f32.cos(rig.elevation)
+        let dir = v(std.f32.sin(a) * flat, std.f32.sin(rig.elevation), std.f32.cos(a) * flat)
+        let eye = c.add(dir.mul(dist))
+        stage.scene3d.begin(bloodshot.Camera3D { eye, target: c, fov_y_deg: 36.0, focus_distance: dist }, bloodshot.Trace3D {
+            sample_key: .Some(7u64), spp: rig.spp, bounces: 6u32, denoise_passes: 2u32, exposure: 1.0
+            environment: v(0.030, 0.032, 0.040), zenith: v(0.060, 0.068, 0.088), dome_power: 1.4
+            ..bloodshot.Trace3D {}
+        })
+        stage.scene3d.instance(rig.sweep, bloodshot.Transform3D.at(v(c.x, rig.min_y - r * 0.002, c.z)),
+            bloodshot.Material3D { albedo: v(0.040, 0.042, 0.048), roughness: 0.92, base_ior: 1.35 })
+        // Key, fill and rim softboxes fixed to the world, so the model turns through the light.
+        let r2 = r * r
+        let up = v(0.0, 1.0, 0.0)
+        stage.scene3d.area_light(rig.panel, c.add(v(2.8 * r, 2.6 * r, 2.6 * r)), c, up, 2.6 * r, 2.2 * r, v(1.0, 0.96, 0.90).mul(160.0 * r2))
+        stage.scene3d.area_light(rig.panel, c.add(v(-3.2 * r, 1.5 * r, 2.0 * r)), c, up, 3.4 * r, 2.6 * r, v(0.80, 0.88, 1.0).mul(72.0 * r2))
+        stage.scene3d.area_light(rig.panel, c.add(v(-1.5 * r, 3.1 * r, -2.8 * r)), c, up, 2.4 * r, 1.2 * r, v(0.94, 0.97, 1.0).mul(110.0 * r2))
+        for i in 0..rig.instances.len() {
+            let inst = rig.instances[i]
+            stage.scene3d.instance(inst.part.mesh, inst.world, inst.part.material)
+        }
+        stage.set_cinema_grade(bloodshot.gpu.CinemaGrade.studio_neutral())
+    }
+}
+
+priv fn build_scene(path: str, seconds: f32, turns: f32, elevation: f32, spp: u32) -> bloodshot.Scene<Rig> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let g = bloodshot.Geometry3D {}
+    let instances = bloodshot.load_gltf_file(mut g, path)?
+    let (center, min_y, radius) = bounds(g, instances.view_of())
+    let panel = g.add(bloodshot.Mesh3D.panel())
+    let sweep = g.add(bloodshot.Mesh3D.cyclorama_arclen(radius * 20.0, radius * 14.0, -radius * 5.5, radius * 2.6, radius * 12.0))
+    let duration = bloodshot.ms((seconds * 1000.0).to_u64())
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Start")
+    seq.seek(duration)
+    bloodshot.Scene<Rig> {
+        title: "Turntable", duration_ns: duration
+        rig: Rig { instances: move instances, panel, sweep, center, min_y, radius, turns, seconds, elevation, spp }
+        geometry: move g
+        spec: bloodshot.CanvasSpec.hd1080p60(), tl: seq.compile_timeline()?, audio: []
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        let path = params.text(bloodshot.TextParam {
+            name: "glb", domain: .Geo, initial: "www/files/holiday_snowman.glb", min_bytes: 1, max_bytes: 4096
+            help: "GLB to load, relative to the working directory"
+        })?
+        let seconds = params.float(bloodshot.FloatParam {
+            name: "seconds", domain: .Edit, initial: 4.0, min: 0.5, max: 120.0, unit: "s", help: "Length of the film"
+        })?
+        let turns = params.float(bloodshot.FloatParam {
+            name: "turns", domain: .Camera, initial: 1.0, min: 0.0, max: 10.0, help: "Orbits of the camera over the film"
+        })?
+        let elevation = params.float(bloodshot.FloatParam {
+            name: "elevation", domain: .Camera, initial: 0.28, min: -0.2, max: 1.4, unit: "rad", help: "Camera height angle"
+        })?
+        let spp = params.integer(bloodshot.IntParam {
+            name: "spp", domain: .Look, initial: 32, min: 1, max: 1024, help: "Path samples per pixel"
+        })?
+        let .Some(opts) = params.finish()? else { return 0u8 }
+        bloodshot.run_scene_cli(build_scene(path, seconds.to_f32(), turns.to_f32(), elevation.to_f32(), spp.to_u32())?, opts)
+    } catch {
+        e => { std.sys.Stdio.eprintln("Turntable: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        run(std.os.args())
+    }
+}

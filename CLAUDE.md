@@ -481,6 +481,13 @@ This file gives Claude Code (and other agentrail-aware agents) the rules for thi
   work/holiday/ and regenerates docs/holiday.md; build.sh copies them to
   out/files/holiday_*; holiday.html has a tab per model (HOLIDAY_GROUPS in
   gen-preview.py). bob's stripes shader did not band a leg: model stripes.
+- Bloodshot films: `films/*.blood` (Blood, `namespace bloodshot.<name>`);
+  `scripts/bloodshot-build.sh` builds them in a private clone of
+  `../../anomalyco/bloodshot` (work/bloodshot-src, at BLOODSHOT_COMMIT, the
+  sibling's toolchain linked) into work/bloodshot/bin/. Bloodshot only compiles
+  films inside its own checkout: never add them to the sibling. One Mac's GPU
+  is saturated by one render: parallel chunks on one machine gain nothing.
+  Notes and timings: docs/bloodshot.md.
 - Build: `scripts/build.sh`. Gate: `scripts/check.sh` (run before commits).
   Publish: `scripts/publish.py` (`--check` to preview). Preview: serve a
   site folder with `basic-http-server -a 0.0.0.0:8765 www` (or `out`, or
