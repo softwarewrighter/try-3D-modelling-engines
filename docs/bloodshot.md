@@ -70,3 +70,15 @@ The first frame of a process pays for scene setup and Metal compilation (about
 once on one Mac were no faster than one process: the GPU is already saturated.
 Speed-up from parallelism has to come from more GPUs (more Macs), which is what
 Bloodshot's `scripts/farm/render_macs` distributes over SSH.
+
+## Benchmark and farm
+
+`scripts/bloodshot-bench.sh` times one fixed shot (holiday_night, 60 frames,
+960x540, 16 spp) four ways on this Mac and writes docs/bloodshot-bench.md; it
+also asks Bloodshot's `render_macs` for a `--dry-run` plan over placeholder
+Macs (no SSH opened). On the M1 Ultra all four runs took 0.35-0.37 s a frame:
+per-process startup is about 0.1 s a batch once the Metal cache is warm, and
+the dispatcher adds almost nothing. render_macs refuses two `local` workers.
+Frames are not quite byte-deterministic: two renders of one frame can differ
+in a pixel or two by 1-2/255 (GPU rounding); everything else is byte-equal.
+The results are on bloodshot.html (a tab per film and the benchmark).

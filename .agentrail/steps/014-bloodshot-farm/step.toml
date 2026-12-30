@@ -1,6 +1,6 @@
 number = 14
 slug = "bloodshot-farm"
-status = "pending"
+status = "in-progress"
 description = "Bloodshot plan step 3 (docs/bloodshot.md): benchmark and farm harness. script..."
 role = "legacy"
 context_files = []

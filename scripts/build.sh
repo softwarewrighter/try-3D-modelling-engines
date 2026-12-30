@@ -62,6 +62,14 @@ if [[ -d work/holiday ]]; then
     cp "$f" "out/files/holiday_$(basename "$f")"
   done
 fi
+# Bloodshot films' videos and contact sheets (docs/bloodshot.md), for
+# bloodshot.html; absent ones show the page's fallback line.
+for pair in holiday_night.mp4:holiday_night.mp4 snowman.mp4:turntable_snowman.mp4 \
+            stills/night_video.png:holiday_night_sheet.png stills/sheet2.png:turntable_sheet.png \
+            stills/night/f150.png:holiday_night_poster.png stills/snowman/f0.png:turntable_poster.png; do
+  src="work/bloodshot/${pair%%:*}"
+  if [[ -f "$src" ]]; then cp "$src" "out/files/bloodshot_${pair##*:}"; fi
+done
 echo "== X_eTaL-graphics (gx/)"
 scripts/gx-bridge.sh
 python3 scripts/gen-preview.py out

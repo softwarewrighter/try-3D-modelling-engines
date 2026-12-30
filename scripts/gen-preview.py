@@ -30,6 +30,7 @@ Usage: gen-preview.py [SITE_DIR]
 from __future__ import annotations  # list[str] | None hints on python3 3.9 (macOS system)
 import datetime
 import html
+import json
 import os
 import pathlib
 import re
@@ -882,6 +883,172 @@ def _holiday_bob_version():
 HOLIDAY_BOB_VERSION = _holiday_bob_version()
 
 
+# --- bloodshot.html: films made with Bloodshot, and the farm benchmark -----------
+
+BLOODSHOT_FILMS = [  # (film, video, stills, what it shows)
+    ("holiday_night", "holiday_night.mp4", "holiday_night_sheet.png",
+     "Native Blood: a snowy village at night, a sleigh crossing the sky, 2500 falling flakes; 10 s at 30 fps."),
+    ("turntable", "turntable_snowman.mp4", "turntable_sheet.png",
+     "One binary for any of our GLBs (Sculta's or Bob's): here Bob's holiday snowman, plus the village and gears."),
+]
+BLOODSHOT_CMD = {
+    "holiday_night": ("scripts/bloodshot-build.sh holiday_night\n"
+                      "work/bloodshot/bin/holiday_night --lint\n"
+                      "work/bloodshot/bin/holiday_night --size 960x540 --scale 1 \\\n"
+                      "  -o work/bloodshot/holiday_night.mp4"),
+    "turntable": ("scripts/bloodshot-build.sh turntable\n"
+                  "work/bloodshot/bin/turntable --set glb=www/files/holiday_snowman.glb \\\n"
+                  "  --size 960x540 --scale 1 -o work/bloodshot/snowman.mp4"),
+}
+
+
+def md_table(text: str) -> str:
+    """The first markdown table in text, as an HTML table."""
+    rows = [l for l in text.splitlines() if l.startswith("|")]
+    if len(rows) < 2:
+        return ""
+    cells = lambda l: [html.escape(c.strip()) for c in l.strip().strip("|").split("|")]
+    head_row = "".join(f"<th>{c}</th>" for c in cells(rows[0]))
+    body = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in cells(l)) + "</tr>" for l in rows[2:])
+    return f'<table class="bench"><thead><tr>{head_row}</tr></thead><tbody>{body}</tbody></table>'
+
+
+def farm_plan() -> str:
+    """render_macs --dry-run's plan (work/bloodshot/bench/dryrun.json) as a table of shards."""
+    f = ROOT / "work" / "bloodshot" / "bench" / "dryrun.json"
+    try:
+        plan = json.loads(f.read_text())
+    except (OSError, ValueError):
+        return '<p class="missing">no dry run yet: run scripts/bloodshot-bench.sh</p>'
+    rows = []
+    for w in plan.get("workers", []):
+        ranges = ", ".join(b.get("range", "") for b in w.get("batches", []))
+        rows.append(f"<tr><td>{html.escape(str(w.get('name', '?')))}</td><td>{w.get('weight', '')}</td>"
+                    f"<td>{w.get('assigned_frames', '')}</td><td>{html.escape(ranges)}</td></tr>")
+    if not rows:
+        return '<p class="missing">the dry run listed no workers</p>'
+    return ('<table class="bench"><thead><tr><th>worker</th><th>weight</th><th>frames</th><th>batches</th></tr></thead><tbody>'
+            + "".join(rows) + "</tbody></table>"
+            + f'<p class="notes">schedule {html.escape(str(plan.get("schedule")))}, {plan.get("requested_frames")} frames, '
+              f'mode {html.escape(str(plan.get("mode")))}, film args <code>{html.escape(" ".join(plan.get("extra_args", [])))}</code>; '
+              'each worker gets one contiguous block (one scene bake), in proportion to its weight.</p>')
+
+
+def bloodshot_card(film: str, video: str, sheet: str, desc: str) -> str:
+    src_path = ROOT / "films" / f"{film}.blood"
+    src = src_path.read_text() if src_path.exists() else ""
+    vid, png = f"files/bloodshot_{video}", f"files/bloodshot_{sheet}"
+    has_vid, has_png = (SITE / vid).exists(), (SITE / png).exists()
+    poster = f"files/bloodshot_{film}_poster.png"
+    poster_attr = f' poster="{poster}"' if (SITE / poster).exists() else ""
+    video_pane = (f'<video src="{vid}"{poster_attr} controls loop muted playsinline preload="metadata"></video>' if has_vid
+                  else '<div class="missing">no video yet: see the command</div>')
+    stills_pane = (f'<a href="{png}"><img src="{png}" alt="{film} frames" loading="lazy"></a>' if has_png
+                   else '<div class="missing">no stills yet</div>')
+    return f"""
+<section class="card" id="{film}" data-group="{film}">
+  <header>
+    <h2>{film}</h2>
+    <p>{html.escape(desc)}</p>
+    <nav>
+      <a href="#{film}-input" class="src" data-src="{film}-input" data-tab="input">{film}.blood</a>
+      {f'<a href="{vid}">{video}</a>' if has_vid else ""}
+    </nav>
+  </header>
+  <div class="body">
+    <div class="code">
+      <h3>Blood</h3>
+      <pre id="{film}-input"><code>{html.escape(src)}</code></pre>
+      <h3>Command</h3>
+      <pre class="cmd"><code>{html.escape(BLOODSHOT_CMD[film])}</code></pre>
+    </div>
+    <div class="views">
+      <div class="tabs" role="tablist">
+        <button class="on" data-view="render">Video</button>
+        <button data-view="blueprint">Stills</button>
+      </div>
+      <div class="pane" data-pane="render">
+        {video_pane}
+      </div>
+      <div class="pane" data-pane="blueprint" hidden>
+        {stills_pane}
+      </div>
+    </div>
+  </div>
+</section>"""
+
+
+def bench_card() -> str:
+    doc = ROOT / "docs" / "bloodshot-bench.md"
+    text = doc.read_text() if doc.exists() else ""
+    intro = next((l for l in text.splitlines() if l.startswith("Generated by")), "not run yet: scripts/bloodshot-bench.sh")
+    notes = "".join(f"<li>{html.escape(l[2:])}</li>" for l in text.splitlines() if l.startswith("- "))
+    prose = " ".join(l for l in text.splitlines() if l.startswith("A byte difference") or l.startswith("in a pixel"))
+    script = (ROOT / "scripts" / "bloodshot-bench.sh").read_text()
+    return f"""
+<section class="card" id="benchmark" data-group="benchmark">
+  <header>
+    <h2>benchmark</h2>
+    <p>{html.escape(intro.replace("`", ""))}</p>
+    <nav><a href="#bench-input" class="src" data-src="bench-input" data-tab="input">bloodshot-bench.sh</a></nav>
+  </header>
+  <div class="body">
+    <div class="code">
+      <h3>Script</h3>
+      <pre id="bench-input"><code>{html.escape(script)}</code></pre>
+      <h3>Command</h3>
+      <pre class="cmd"><code>scripts/bloodshot-bench.sh</code></pre>
+    </div>
+    <div class="views">
+      <div class="tabs" role="tablist">
+        <button class="on" data-view="render">This Mac</button>
+        <button data-view="blueprint">Farm plan (dry run)</button>
+      </div>
+      <div class="pane" data-pane="render">
+        {md_table(text) or '<div class="missing">not run yet</div>'}
+        <ul class="notes">{notes}</ul>
+        <p class="notes">{html.escape(prose)}</p>
+      </div>
+      <div class="pane" data-pane="blueprint" hidden>
+        <p class="notes">What <code>render_macs</code> would send to each Mac for the 300-frame film
+        (placeholder hosts; no SSH was opened).</p>
+        {farm_plan()}
+      </div>
+    </div>
+  </div>
+</section>"""
+
+
+BLOODSHOT_CSS = """<style>
+  .views video { display: block; width: 100%; background: #000; border-radius: 6px; }
+  table.bench { border-collapse: collapse; margin: 8px 0; font-size: 14px; }
+  table.bench th, table.bench td { border: 1px solid var(--line); padding: 4px 10px; text-align: left; }
+  .notes { color: var(--muted); font-size: 14px; }
+</style>
+"""
+
+
+def write_bloodshot(site) -> None:
+    """bloodshot.html: Bloodshot films (films/*.blood) and the farm benchmark, a tab each."""
+    groups = [(f, f.replace("_", " ").capitalize(), [f]) for f, *_ in BLOODSHOT_FILMS] + [("benchmark", "Benchmark", ["benchmark"])]
+    toc = "".join(f'<p class="group"><a href="#g-{gid}">{html.escape(label)}</a></p>' for gid, label, _ in groups)
+    tabs = f'<button data-group="all">All<span class="count">{len(groups)}</span></button>' + "".join(
+        f'<button data-group="{gid}">{html.escape(label)}</button>' for gid, label, _ in groups)
+    cards = "".join(bloodshot_card(*f) for f in BLOODSHOT_FILMS) + bench_card()
+    lead = ('Films written in <a href="https://github.com/anomalyco/blood">Blood</a> and rendered by '
+            '<a href="https://github.com/anomalyco/bloodshot">Bloodshot</a>, a code-first film studio: '
+            'each film compiles to one native binary, and every frame is a pure function of its time, so '
+            'frames can be rendered in any order on any number of Macs. The benchmark tab times one fixed '
+            'shot on this Mac and through Bloodshot\'s render farm dispatcher, and checks that the frames agree.')
+    out = site / "bloodshot.html"
+    out.write_text(PAGE.format(title="try-3D-modelling-engines: Bloodshot films", heading="try-3D-modelling-engines: Bloodshot films",
+                               lead=lead, switcher=switcher("bloodshot.html"), toc=toc, tabs=tabs, cards=cards,
+                               lead_panels="", footer=footer(),
+                               head_js=BLOODSHOT_CSS, viewer_note="", make_viewer="",
+                               source_css=SOURCE_CSS.format(), source_js=SOURCE_JS.format()))
+    print(f"wrote {out.relative_to(ROOT)} ({len(BLOODSHOT_FILMS)} films and the benchmark)")
+
+
 PAGES = [
     # (file, title, heading, lead, models, groups, card builder)
     ("index.html", "try-3D-modelling-engines: Sculta models", "try-3D-modelling-engines: Sculta models",
@@ -910,7 +1077,8 @@ def switcher(here: str) -> str:
                             ("xetal.html", "X_eTaL models", len(XETAL_MODELS)),
                             ("anim.html", "Animation", len(ANIMATIONS)),
                             ("bob.html", "Bob vs Sculta", len(MODELS) + len(XETAL_MODELS)),
-                            ("holiday.html", "Holiday", len(HOLIDAY_MODELS))):
+                            ("holiday.html", "Holiday", len(HOLIDAY_MODELS)),
+                            ("bloodshot.html", "Bloodshot", len(BLOODSHOT_FILMS))):
         cls = ' class="here"' if f == here else ""
         links.append(f'<a href="{f}"{cls}>{label} ({count})</a>')
     return "".join(links)
@@ -1086,6 +1254,7 @@ def main() -> None:
     write_anim(site)
     write_bob(site)
     write_holiday(site)
+    write_bloodshot(site)
 
 
 if __name__ == "__main__":

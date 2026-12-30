@@ -116,13 +116,14 @@ async function testPage(file) {
 }
 
 // The page switcher: all sibling pages linked, this one marked. bob.html and
-// holiday.html joined the switcher with their steps; a published site from
+// holiday.html (and bloodshot.html) joined the switcher with their steps; a published site from
 // before them (www/ until the next publish) still carries the shorter
 // switcher, which is lag, not breakage.
 function checkSwitcher(w, file) {
   const dir = file.replace(/[^/]*$/, "");
   const here = file.split("/").pop();
-  const expected = 3 + (fs.existsSync(dir + "bob.html") ? 1 : 0) + (fs.existsSync(dir + "holiday.html") ? 1 : 0);
+  const expected = 3 + (fs.existsSync(dir + "bob.html") ? 1 : 0) + (fs.existsSync(dir + "holiday.html") ? 1 : 0)
+    + (fs.existsSync(dir + "bloodshot.html") ? 1 : 0);
   const sw = [...w.document.querySelectorAll("nav.pages a")];
   check(sw.length === expected && sw.filter((a) => a.classList.contains("here")).map((a) => a.getAttribute("href")).join() === here,
     `page switcher links ${sw.map((a) => a.getAttribute("href")).join(", ")}, marks ${here}`);
@@ -287,6 +288,44 @@ async function testHoliday(file) {
   }
   check(bad.length === 0, `sources, renders (${renders}) and 3D tabs${bad.length ? ": " + bad.slice(0, 4).join("; ") : ""}`);
   check(!!w.document.querySelector('script[src="bob.js"]'), "the 3D viewer is bob.js");
+  checkSwitcher(w, file);
+  checkLinks(w, file);
+  checkFooter(w);
+}
+
+// --- bloodshot.html: Bloodshot films and the farm benchmark, a tab each ------
+
+async function testBloodshot(file) {
+  console.log(`== ${file}`);
+  const dir = file.replace(/[^/]*$/, "");
+  const html = fs.readFileSync(file, "utf8");
+  let w = load(html);
+  const all = cards(w);
+  const ids = all.map((c) => c.id).join();
+  check(ids.includes("holiday_night") && ids.includes("turntable") && ids.includes("benchmark"), `has the film and benchmark cards (${ids})`);
+  check(activeTab(w) === "all" && visible(w).length === all.length, "no hash: All tab shows every card");
+  for (const c of all) {
+    w = load(html, `#g-${c.dataset.group}`);
+    check(activeTab(w) === c.dataset.group && visible(w).join() === c.id, `#g-${c.dataset.group} shows only ${c.id}`);
+  }
+  w = load(html);
+  const bad = [];
+  let videos = 0;
+  for (const c of cards(w).filter((c) => c.id !== "benchmark")) {
+    if (!c.querySelector(".code pre code")?.textContent.includes("namespace bloodshot.")) bad.push(`${c.id}: no Blood source`);
+    const v = c.querySelector("video");
+    if (v) {
+      videos++;
+      for (const a of ["src", "poster"]) {
+        const f = v.getAttribute(a);
+        if (f && !fs.existsSync(dir + f)) bad.push(`${c.id}: ${a} ${f} is missing`);
+      }
+    } else if (!c.querySelector('[data-pane="render"] .missing')) bad.push(`${c.id}: neither a video nor the fallback line`);
+  }
+  check(bad.length === 0, `film sources and videos (${videos})${bad.length ? ": " + bad.slice(0, 4).join("; ") : ""}`);
+  const bench = w.document.getElementById("benchmark");
+  const rows = bench ? bench.querySelectorAll('[data-pane="render"] table.bench tbody tr').length : 0;
+  check(rows > 0 || !!bench?.querySelector(".missing"), `benchmark table (${rows} runs) or its fallback`);
   checkSwitcher(w, file);
   checkLinks(w, file);
   checkFooter(w);
@@ -478,6 +517,7 @@ for (const p of pages.length ? pages : ["../out/index.html"]) {
   if (p.endsWith("anim.html")) await testAnim(p);
   else if (p.endsWith("bob.html")) await testBob(p);
   else if (p.endsWith("holiday.html")) await testHoliday(p);
+  else if (p.endsWith("bloodshot.html")) await testBloodshot(p);
   else await testPage(p);
 }
 console.log(failures ? `${failures} check(s) failed` : "all page checks passed");

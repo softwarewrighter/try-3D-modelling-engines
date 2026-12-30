@@ -487,7 +487,9 @@ This file gives Claude Code (and other agentrail-aware agents) the rules for thi
   sibling's toolchain linked) into work/bloodshot/bin/. Bloodshot only compiles
   films inside its own checkout: never add them to the sibling. One Mac's GPU
   is saturated by one render: parallel chunks on one machine gain nothing.
-  Notes and timings: docs/bloodshot.md.
+  Notes and timings: docs/bloodshot.md. bloodshot.html (gen-preview.py
+  BLOODSHOT_FILMS) shows the films and scripts/bloodshot-bench.sh's
+  docs/bloodshot-bench.md; build.sh copies work/bloodshot/ media into out/files/.
 - Build: `scripts/build.sh`. Gate: `scripts/check.sh` (run before commits).
   Publish: `scripts/publish.py` (`--check` to preview). Preview: serve a
   site folder with `basic-http-server -a 0.0.0.0:8765 www` (or `out`, or
