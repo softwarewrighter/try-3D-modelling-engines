@@ -35,6 +35,24 @@ work/bloodshot/bin/turntable --set glb=www/files/gears.glb --size 960x540 --scal
 work/bloodshot/bin/turntable --size 960x540 --scale 1 -o work/bloodshot/snowman.mp4
 ```
 
+- `films/holiday_night.blood`: native Blood, no imported files. A snowy village
+  at night, 10 s at 30 fps: seven gabled houses (extruded walls, roof and roof
+  snow) with lit windows that light the snow, firs, a plaza tree whose bulbs
+  twinkle, low hills, the moon and moonlight, a sleigh and five reindeer (red
+  nose, lantern) crossing the sky behind the village with in-shutter motion
+  blur, and 2500 snowflakes (a sphere cloud; each flake's path is a hash of its
+  index, so every frame is independent). The camera drifts in and up.
+  `--lint`: CLEAN, 300 frames, 38 ms. Parameters: `exposure`, `moon`, `lamps`,
+  `flakes` (2500), `spp` (32).
+
+```sh
+scripts/bloodshot-build.sh holiday_night
+work/bloodshot/bin/holiday_night --lint
+work/bloodshot/bin/holiday_night --size 960x540 --scale 1 --set spp=16 \
+  --stills work/bloodshot/stills/night --at f0,f90,f150,f240
+work/bloodshot/bin/holiday_night --size 960x540 --scale 1 -o work/bloodshot/holiday_night.mp4
+```
+
 ## Timings (2026-12-29, Apple M1 Ultra, 20 cores, 64 GB, bloodshot c5612c0)
 
 | job | size | frames | wall | per frame |
@@ -44,6 +62,8 @@ work/bloodshot/bin/turntable --size 960x540 --scale 1 -o work/bloodshot/snowman.
 | turntable snowman, 4 stills, one bake | 960x540 | 4 | 6.5 s | 5.3 s first, then 0.3 s |
 | turntable snowman video, 32 spp | 960x540 | 240 | 135.5 s | 0.56 s |
 | same video as 4 parallel `--chunk k/4` | 960x540 | 240 | 129.1 s | 0.54 s |
+| holiday_night, 4 stills, 16 spp | 960x540 | 4 | 6.5 s | about 0.4 s after setup |
+| holiday_night video, 32 spp | 960x540 | 300 | 287.7 s | 0.96 s |
 
 The first frame of a process pays for scene setup and Metal compilation (about
 5 s); later frames reuse it, so batch many frames per process. Four chunks at

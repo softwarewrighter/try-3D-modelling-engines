@@ -1,6 +1,6 @@
 number = 13
 slug = "bloodshot-holiday-film"
-status = "pending"
+status = "in-progress"
 description = "Bloodshot plan step 2 (docs/bloodshot.md): a native Blood film with continuit..."
 role = "legacy"
 context_files = []

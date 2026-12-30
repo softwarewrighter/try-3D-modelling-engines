@@ -1,0 +1,394 @@
+/// Holiday Night. A snowy village under the moon; snow falls, the plaza tree glows and a sleigh
+/// crosses the sky while the camera drifts in. Silent, 10 s, 1 unit = 1 m, y up.
+/// Try --params, then --set exposure=1.4 --set lamps=1.5 --set flakes=800.
+namespace bloodshot.holiday_night
+
+priv fn v(x: f32, y: f32, z: f32) -> bloodshot.V3 { bloodshot.v3(x, y, z) }
+priv fn p2(x: f32, y: f32) -> bloodshot.Point2 { bloodshot.Point2 { x, y } }
+priv fn p(radius: f32, height: f32) -> bloodshot.Profile3D { bloodshot.profile3d(radius, height) }
+
+priv const SECONDS: f32 = 10.0
+priv const PI: f32 = 3.1415927
+priv const SNOW_TOP: f32 = 14.0
+
+// ---- deterministic noise ---------------------------------------------------------------
+
+/// A hash of (i, salt) in [0, 1): the same flake on every machine, every frame.
+priv fn hash01(i: u64, salt: u64) -> f32 {
+    let x = (i * 2654435761 + salt * 40503 + 12345) % 4294967296
+    let y = ((x ^ (x / 32768)) * 2246822519) % 4294967296
+    let z = ((y ^ (y / 8192)) * 3266489917) % 4294967296
+    (z % 1000003).to_f32() / 1000003.0
+}
+
+// ---- geometry --------------------------------------------------------------------------
+
+/// Walls of a gabled house: a pentagon in x-y (y up) extruded along z, sitting on y = 0.
+priv fn walls(w: f32, d: f32, h: f32, rise: f32) -> bloodshot.Mesh3D {
+    bloodshot.Mesh3D.extrude_polygon([p2(-w / 2.0, 0.0), p2(w / 2.0, 0.0), p2(w / 2.0, h), p2(0.0, h + rise), p2(-w / 2.0, h)],
+        [], bloodshot.ExtrudeOptions { depth: d })
+}
+
+/// A chevron slab following the roof line, lifted by `lift`, `t` thick, overhanging by `o`.
+priv fn chevron(w: f32, d: f32, h: f32, rise: f32, o: f32, lift: f32, t: f32) -> bloodshot.Mesh3D {
+    let slope = rise / (w / 2.0)
+    let ex = w / 2.0 + o
+    let ey = h - slope * o + lift
+    let ry = h + rise + lift
+    bloodshot.Mesh3D.extrude_polygon([p2(-ex, ey), p2(-ex, ey + t), p2(0.0, ry + t * 1.2), p2(ex, ey + t), p2(ex, ey), p2(0.0, ry)],
+        [], bloodshot.ExtrudeOptions { depth: d + 2.0 * o })
+}
+
+/// Lit windows and a door on the front (+z) and side walls.
+priv fn windows(w: f32, d: f32, h: f32) -> bloodshot.Mesh3D {
+    let m = bloodshot.Mesh3D {}
+    let f = d / 2.0
+    let ww = std.num.min<f32>(0.55, w * 0.16)
+    m.push_box(v(-w * 0.30 - ww / 2.0, h * 0.45, f), v(-w * 0.30 + ww / 2.0, h * 0.45 + 0.7, f + 0.04), 1.0)
+    m.push_box(v(w * 0.30 - ww / 2.0, h * 0.45, f), v(w * 0.30 + ww / 2.0, h * 0.45 + 0.7, f + 0.04), 1.0)
+    m.push_box(v(-0.25, h + 0.25, f), v(0.25, h + 0.75, f + 0.04), 1.0)
+    let sx = w / 2.0
+    m.push_box(v(sx, h * 0.45, -0.3), v(sx + 0.04, h * 0.45 + 0.7, 0.3), 1.0)
+    m.push_box(v(-sx - 0.04, h * 0.45, -0.3), v(-sx, h * 0.45 + 0.7, 0.3), 1.0)
+    m
+}
+
+priv fn door(d: f32) -> bloodshot.Mesh3D {
+    let m = bloodshot.Mesh3D {}
+    m.push_box(v(-0.35, 0.0, d / 2.0), v(0.35, 1.55, d / 2.0 + 0.05), 1.0)
+    m
+}
+
+priv fn chimney(w: f32, h: f32, rise: f32) -> bloodshot.Mesh3D {
+    let m = bloodshot.Mesh3D {}
+    let x = w * 0.25
+    m.push_box(v(x - 0.22, h + rise * 0.3, -0.5), v(x + 0.22, h + rise + 0.6, -0.06), 1.0)
+    m
+}
+
+/// One house type: every mesh shares the house's local frame.
+priv struct HouseKind {
+    walls: bloodshot.MeshId, roof: bloodshot.MeshId, snow: bloodshot.MeshId
+    windows: bloodshot.MeshId, door: bloodshot.MeshId, chimney: bloodshot.MeshId
+    lamp_y: f32, front: f32
+}
+
+priv fn house_kind(mut g: bloodshot.Geometry3D, w: f32, d: f32, h: f32, rise: f32) -> HouseKind {
+    HouseKind {
+        walls: g.add(walls(w, d, h, rise))
+        roof: g.add(chevron(w, d, h, rise, 0.35, 0.0, 0.14))
+        snow: g.add(chevron(w, d, h, rise, 0.36, 0.14, 0.12))
+        windows: g.add(windows(w, d, h)), door: g.add(door(d)), chimney: g.add(chimney(w, h, rise))
+        lamp_y: h * 0.6, front: d / 2.0
+    }
+}
+
+@derive(Copy)
+priv struct Placed { x: f32, z: f32, yaw: f32, kind: u64, wall: bloodshot.V3 }
+
+/// A three-tier fir, trunk included, base at y = 0.
+priv fn fir(s: f32) -> bloodshot.Mesh3D {
+    bloodshot.Mesh3D.lathe([
+        p(0.0, 0.0), p(0.22 * s, 0.0), p(0.22 * s, 0.6 * s), p(1.6 * s, 0.6 * s), p(0.35 * s, 2.0 * s)
+        p(1.25 * s, 2.0 * s), p(0.25 * s, 3.2 * s), p(0.9 * s, 3.2 * s), p(0.0, 4.5 * s)
+    ], 40)
+}
+
+/// Bulbs spiralling round the plaza fir (scale s): `which` of three colour sets.
+priv fn bulbs(s: f32, which: u64) -> bloodshot.Mesh3D {
+    let m = bloodshot.Mesh3D {}
+    for i in 0..60 {
+        if i % 3 != which { continue }
+        let u = i.to_f32() / 60.0
+        let y = (0.75 + 3.5 * u) * s
+        // Radius of the tier surface at this height, a little outside it.
+        let tier = if y < 2.0 * s { (y - 0.6 * s) / (1.4 * s) } else if y < 3.2 * s { (y - 2.0 * s) / (1.2 * s) } else { (y - 3.2 * s) / (1.3 * s) }
+        let r0 = if y < 2.0 * s { 1.6 } else if y < 3.2 * s { 1.25 } else { 0.9 }
+        let r1 = if y < 2.0 * s { 0.35 } else if y < 3.2 * s { 0.25 } else { 0.0 }
+        let r = (r0 + (r1 - r0) * tier) * s + 0.06
+        let a = u * 2.0 * PI * 7.0
+        m.push_mesh(bloodshot.Mesh3D.icosphere(0.07 * s, 1u32), bloodshot.Transform3D.at(v(r * std.f32.cos(a), y, r * std.f32.sin(a))))
+    }
+    m
+}
+
+/// The sleigh, front toward +x, runners on y = 0, centred on z.
+priv fn sleigh_body() -> bloodshot.Mesh3D {
+    let side = bloodshot.Mesh3D.extrude_polygon([
+        p2(-1.3, 0.35), p2(1.0, 0.35), p2(1.45, 0.75), p2(1.55, 1.15), p2(1.3, 1.1), p2(1.05, 0.8)
+        p2(-0.6, 0.8), p2(-0.9, 1.45), p2(-1.45, 1.5), p2(-1.5, 0.8)
+    ], [], bloodshot.ExtrudeOptions { depth: 1.1, bevel: 0.03 })
+    side
+}
+
+priv fn sleigh_gold() -> bloodshot.Mesh3D {
+    let m = bloodshot.Mesh3D {}
+    let runner = bloodshot.Mesh3D.extrude_polygon([
+        p2(-1.6, 0.0), p2(1.6, 0.0), p2(1.95, 0.2), p2(2.0, 0.5), p2(1.85, 0.6), p2(1.82, 0.45)
+        p2(1.75, 0.25), p2(1.55, 0.08), p2(-1.6, 0.08)
+    ], [], bloodshot.ExtrudeOptions { depth: 0.07 })
+    m.push_mesh(runner, bloodshot.Transform3D.at(v(0.0, 0.0, 0.5)))
+    m.push_mesh(runner, bloodshot.Transform3D.at(v(0.0, 0.0, -0.5)))
+    for k in 0..3 {
+        let x = -1.0 + k.to_f32() * 0.9
+        m.push_strut(v(x, 0.05, 0.5), v(x, 0.4, 0.5), 0.03, 0.03)
+        m.push_strut(v(x, 0.05, -0.5), v(x, 0.4, -0.5), 0.03, 0.03)
+    }
+    // Traces from the sleigh to the team.
+    m.push_strut(v(1.9, 0.5, 0.35), v(6.6, 0.9, 0.35), 0.015, 0.015)
+    m.push_strut(v(1.9, 0.5, -0.35), v(6.6, 0.9, -0.35), 0.015, 0.015)
+    m
+}
+
+/// One reindeer facing +x, hooves near y = 0, at `at`.
+priv fn push_deer(mut m: bloodshot.Mesh3D, at: bloodshot.V3) {
+    let ball = bloodshot.Mesh3D.icosphere(1.0, 2u32)
+    m.push_mesh(ball, bloodshot.Transform3D.at(at.add(v(0.0, 0.85, 0.0))).scaled(0.55, 0.27, 0.24))
+    m.push_mesh(ball, bloodshot.Transform3D.at(at.add(v(0.62, 1.32, 0.0))).scaled(0.2, 0.13, 0.12))
+    m.push_strut(at.add(v(0.4, 0.95, 0.0)), at.add(v(0.58, 1.28, 0.0)), 0.08, 0.08)
+    // Flying gallop: forelegs reach forward, hind legs trail.
+    m.push_strut(at.add(v(0.35, 0.75, 0.12)), at.add(v(0.75, 0.45, 0.12)), 0.035, 0.035)
+    m.push_strut(at.add(v(0.35, 0.75, -0.12)), at.add(v(0.7, 0.5, -0.12)), 0.035, 0.035)
+    m.push_strut(at.add(v(-0.38, 0.75, 0.12)), at.add(v(-0.85, 0.5, 0.12)), 0.035, 0.035)
+    m.push_strut(at.add(v(-0.38, 0.75, -0.12)), at.add(v(-0.8, 0.45, -0.12)), 0.035, 0.035)
+    // Antlers.
+    for sgn in 0..2 {
+        let zz = if sgn == 0 { 0.06 } else { -0.06 }
+        let zo = if sgn == 0 { 0.2 } else { -0.2 }
+        m.push_strut(at.add(v(0.58, 1.42, zz)), at.add(v(0.5, 1.75, zo)), 0.018, 0.018)
+        m.push_strut(at.add(v(0.52, 1.62, zo * 0.7)), at.add(v(0.68, 1.78, zo * 0.9)), 0.015, 0.015)
+    }
+}
+
+priv fn team() -> bloodshot.Mesh3D {
+    let m = bloodshot.Mesh3D {}
+    push_deer(mut m, v(3.4, 0.0, 0.35))
+    push_deer(mut m, v(3.4, 0.0, -0.35))
+    push_deer(mut m, v(5.2, 0.05, 0.35))
+    push_deer(mut m, v(5.2, 0.05, -0.35))
+    push_deer(mut m, v(7.0, 0.1, 0.0))
+    m
+}
+
+// ---- the film ----------------------------------------------------------------------------
+
+@derive(Copy)
+priv struct Settings { exposure: f32, moon: f32, lamps: f32, flakes: u64, spp: u32 }
+
+pub struct Village {
+    priv s: Settings
+    priv kinds: Vec<HouseKind> = []
+    priv houses: Vec<Placed> = []
+    priv firs: Vec<bloodshot.V3> = []
+    priv ground: bloodshot.MeshId, priv panel: bloodshot.MeshId, priv fir: bloodshot.MeshId
+    priv big_fir: bloodshot.MeshId, priv bulbs: Vec<bloodshot.MeshId> = [], priv star: bloodshot.MeshId
+    priv moon: bloodshot.MeshId, priv hill: bloodshot.MeshId
+    priv body: bloodshot.MeshId, priv gold: bloodshot.MeshId, priv deer: bloodshot.MeshId
+    priv nose: bloodshot.MeshId, priv sack: bloodshot.MeshId, priv lantern: bloodshot.MeshId
+}
+
+priv fn smooth(u: f32) -> f32 {
+    let c = ui.clamp01(u)
+    c * c * (3.0 - 2.0 * c)
+}
+
+priv fn camera(t: f32) -> bloodshot.Camera3D {
+    let u = smooth(t / SECONDS)
+    let eye = v(-7.0 + 11.0 * u, 2.4 + 1.8 * u, 21.0 - 4.0 * u)
+    let target = v(-0.5 + 1.5 * u, 3.2 + 1.6 * u, -2.0)
+    bloodshot.Camera3D { eye, target, fov_y_deg: 42.0, focus_distance: target.sub(eye).length() }
+}
+
+/// The team's pose at time t: entering right, leaving left, high behind the village.
+priv fn team_pose(t: f32) -> bloodshot.Transform3D {
+    let u = (t - 1.2) / 7.8
+    let x = 34.0 - 68.0 * u
+    let y = 9.0 + 1.5 * std.f32.sin(PI * ui.clamp01(u)) + 0.15 * std.f32.sin(t * 5.0)
+    // Face -x (yaw by pi) and climb a little as it goes.
+    bloodshot.Transform3D.at(v(x, y, -11.0)).yaw(PI).pitch(0.04).scaled(1.5, 1.5, 1.5)
+}
+
+priv fn mat(albedo: bloodshot.V3, roughness: f32) -> bloodshot.Material3D {
+    bloodshot.Material3D { albedo, roughness }
+}
+
+priv fn glow(c: bloodshot.V3) -> bloodshot.Material3D {
+    bloodshot.Material3D { albedo: v(0.0, 0.0, 0.0), roughness: 1.0, emission: c }
+}
+
+impl bloodshot.Painter for Village {
+    fn draw(r: Village, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut view: ui.View<bloodshot.PreviewMsg>) {
+        view.stack("holiday night", ui.Box { w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut _v => () }
+        let t = bloodshot.secs(sample.t_ns)
+        stage.scene3d.begin_shutter(camera(t), camera(t + stage.shutter_s), bloodshot.Trace3D {
+            spp: r.s.spp, bounces: 5u32, sample_key: .Some(1224u64), denoise_passes: 3u32
+            environment: v(0.006, 0.009, 0.022), zenith: v(0.002, 0.004, 0.014), dome_power: 1.6
+            exposure: r.s.exposure
+        })
+        let snow = bloodshot.Material3D { albedo: v(0.86, 0.9, 0.97), roughness: 0.75 }
+        stage.scene3d.instance(r.ground, bloodshot.Transform3D.at(v(0.0, -0.2, 0.0)), snow)
+        // Low snowy hills close the horizon behind the village.
+        for i in 0..11 {
+            let a = PI * (0.08 + 0.84 * i.to_f32() / 10.0)
+            let rr = 48.0 + 10.0 * hash01(i, 31)
+            stage.scene3d.instance(r.hill, bloodshot.Transform3D.at(v(-rr * std.f32.cos(a), -2.0, -rr * std.f32.sin(a) + 4.0))
+                .scaled(13.0 + 6.0 * hash01(i, 32), 5.0 + 4.0 * hash01(i, 33), 9.0), snow)
+        }
+        // Moon: a glowing disc far off, and its light on the snow.
+        let moon_at = v(-26.0, 30.0, -70.0)
+        stage.scene3d.instance(r.moon, bloodshot.Transform3D.at(moon_at), glow(v(9.0, 9.0, 8.0)))
+        stage.scene3d.directional(r.panel, moon_at.unit(), 1.2, v(0.30, 0.36, 0.52).mul(r.s.moon))
+
+        let warm = v(5.0, 2.9, 1.1)
+        for i in 0..r.houses.len() {
+            let h = r.houses[i]
+            let k = r.kinds[h.kind]
+            let xf = bloodshot.Transform3D.at(v(h.x, 0.0, h.z)).yaw(h.yaw)
+            stage.scene3d.instance(k.walls, xf, mat(h.wall, 0.8))
+            stage.scene3d.instance(k.roof, xf, mat(v(0.30, 0.05, 0.04), 0.6))
+            stage.scene3d.instance(k.snow, xf, snow)
+            stage.scene3d.instance(k.chimney, xf, mat(v(0.35, 0.13, 0.08), 0.9))
+            stage.scene3d.instance(k.door, xf, mat(v(0.22, 0.11, 0.05), 0.7))
+            stage.scene3d.instance(k.windows, xf, glow(warm.mul(r.s.lamps)))
+            // Window light spilling onto the snow in front.
+            let front = xf.point(v(0.0, k.lamp_y, k.front + 0.9))
+            stage.scene3d.point_light(r.panel, bloodshot.PointLight3D { position: front, intensity: v(9.0, 5.2, 2.0).mul(r.s.lamps), softening2: 0.2, radius: 0.3 })
+        }
+        let pine = mat(v(0.03, 0.12, 0.06), 0.85)
+        for i in 0..r.firs.len() {
+            let f = r.firs[i]
+            stage.scene3d.instance(r.fir, bloodshot.Transform3D.at(v(f.x, 0.0, f.z)).scaled(f.y, f.y, f.y), pine)
+        }
+        // The plaza tree, its bulbs twinkling out of step.
+        let plaza = bloodshot.Transform3D.at(v(0.0, 0.0, 3.5))
+        stage.scene3d.instance(r.big_fir, plaza, pine)
+        let colours = [v(6.0, 0.6, 0.4), v(6.0, 4.2, 0.9), v(0.6, 1.6, 6.0)]
+        for c in 0..3 {
+            let tw = 0.65 + 0.35 * std.f32.sin(t * 3.1 + c.to_f32() * 2.1)
+            stage.scene3d.instance(r.bulbs[c], plaza, glow(colours[c].mul(tw * r.s.lamps)))
+        }
+        stage.scene3d.instance(r.star, plaza, glow(v(12.0, 9.0, 3.0)))
+        stage.scene3d.point_light(r.panel, bloodshot.PointLight3D { position: v(0.0, 2.5, 5.2), intensity: v(10.0, 7.0, 4.0).mul(r.s.lamps), softening2: 0.4, radius: 0.5 })
+
+        // The sleigh and its team, blurred along their path within the shutter.
+        let open = team_pose(t)
+        let close = team_pose(t + stage.shutter_s)
+        stage.scene3d.moving_instance_trs(r.body, open, close, bloodshot.Material3D { albedo: v(0.55, 0.03, 0.03), roughness: 0.3, clearcoat: 0.6 })
+        stage.scene3d.moving_instance_trs(r.gold, open, close, bloodshot.Material3D { albedo: v(0.9, 0.65, 0.25), metallic: 1.0, roughness: 0.3 })
+        stage.scene3d.moving_instance_trs(r.deer, open, close, mat(v(0.28, 0.16, 0.08), 0.8))
+        stage.scene3d.moving_instance_trs(r.sack, open, close, mat(v(0.35, 0.22, 0.12), 0.9))
+        stage.scene3d.moving_instance_trs(r.nose, open, close, glow(v(14.0, 0.6, 0.3)))
+        stage.scene3d.moving_instance_trs(r.lantern, open, close, glow(v(8.0, 5.0, 1.8)))
+        stage.scene3d.point_light(r.panel, bloodshot.PointLight3D { position: open.point(v(1.2, 1.9, 0.0)), intensity: v(6.0, 3.8, 1.5).mul(r.s.lamps), softening2: 0.2, radius: 0.15 })
+
+        // Snow: each flake falls at its own speed and sways; it wraps from the ground to the top.
+        let flakes = bloodshot.SphereCloud3D {}
+        for i in 0..r.s.flakes {
+            let fx = -26.0 + 52.0 * hash01(i, 1)
+            let fz = -18.0 + 32.0 * hash01(i, 2)
+            let speed = 0.6 + 0.6 * hash01(i, 3)
+            let fall = SNOW_TOP * hash01(i, 4) - speed * t
+            let k = std.f32.floor(fall / SNOW_TOP)
+            let y = fall - k * SNOW_TOP
+            let ph = 6.2831855 * hash01(i, 5)
+            let sway = 0.25 * std.f32.sin(t * 1.3 + ph)
+            flakes.push(v(fx + sway, y, fz + 0.5 * sway), 0.018 + 0.02 * hash01(i, 6))
+        }
+        stage.scene3d.sphere_cloud(flakes, bloodshot.Transform3D {}, bloodshot.Material3D { albedo: v(0.9, 0.93, 1.0), roughness: 0.6, emission: v(0.35, 0.38, 0.45) })
+        stage.set_cinema_grade(bloodshot.gpu.CinemaGrade { log_contrast: 1.04, bloom_threshold: 1.2, bloom_intensity: 0.08, bloom_radius_px: 16.0, vignette: 0.22 })
+    }
+}
+
+priv fn film(s: Settings) -> bloodshot.Scene<Village> fails { bloodshot.Error } {
+    let g = bloodshot.Geometry3D {}
+    let kinds: Vec<HouseKind> = []
+    kinds.push(house_kind(mut g, 4.0, 3.4, 2.6, 1.6))
+    kinds.push(house_kind(mut g, 3.2, 3.0, 2.3, 1.4))
+    kinds.push(house_kind(mut g, 5.4, 4.2, 3.4, 2.2))
+    let houses: Vec<Placed> = []
+    houses.push(Placed { x: -9.0, z: -1.5, yaw: 0.55, kind: 0, wall: v(0.55, 0.42, 0.30) })
+    houses.push(Placed { x: -4.6, z: -5.0, yaw: 0.22, kind: 1, wall: v(0.25, 0.32, 0.45) })
+    houses.push(Placed { x: 0.6, z: -7.0, yaw: 0.0, kind: 2, wall: v(0.60, 0.25, 0.20) })
+    houses.push(Placed { x: 6.2, z: -4.8, yaw: -0.28, kind: 1, wall: v(0.62, 0.56, 0.42) })
+    houses.push(Placed { x: 10.5, z: -1.0, yaw: -0.6, kind: 0, wall: v(0.30, 0.42, 0.30) })
+    houses.push(Placed { x: -13.0, z: 4.5, yaw: 0.9, kind: 1, wall: v(0.50, 0.30, 0.42) })
+    houses.push(Placed { x: 13.5, z: 5.0, yaw: -0.95, kind: 0, wall: v(0.45, 0.40, 0.55) })
+    let firs: Vec<bloodshot.V3> = []
+    let spots = [v(-11.5, 0.9, -5.5), v(-7.0, 1.1, -9.5), v(-2.2, 1.3, -11.5), v(4.0, 1.2, -11.0)
+                 v(8.8, 1.0, -8.5), v(13.0, 1.2, -5.0), v(-15.5, 1.4, 0.5), v(16.0, 1.3, 1.0)
+                 v(-6.5, 0.7, 3.2), v(7.5, 0.75, 2.8), v(-17.0, 1.1, -9.0), v(18.0, 1.0, -9.5)]
+    for i in 0..spots.len { firs.push(spots[i]) }
+    let bulb_ids: Vec<bloodshot.MeshId> = []
+    for c in 0..3 { bulb_ids.push(g.add(bulbs(1.0, c))) }
+    let star = bloodshot.Mesh3D.octahedron(0.28)
+    let star_m = bloodshot.Mesh3D {}
+    star_m.push_mesh(star, bloodshot.Transform3D.at(v(0.0, 4.65, 0.0)))
+    let nose = bloodshot.Mesh3D {}
+    nose.push_mesh(bloodshot.Mesh3D.icosphere(0.07, 1u32), bloodshot.Transform3D.at(v(7.83, 1.32, 0.0)))
+    let lantern = bloodshot.Mesh3D {}
+    lantern.push_mesh(bloodshot.Mesh3D.icosphere(0.11, 1u32), bloodshot.Transform3D.at(v(1.45, 1.35, 0.0)))
+    let sack = bloodshot.Mesh3D {}
+    sack.push_mesh(bloodshot.Mesh3D.icosphere(1.0, 2u32), bloodshot.Transform3D.at(v(-0.9, 1.2, 0.0)).scaled(0.5, 0.55, 0.45))
+    let village = Village {
+        s, kinds: move kinds, houses: move houses, firs: move firs
+        ground: g.add(bloodshot.Mesh3D.slab(v(160.0, 0.4, 160.0), 0.05)), panel: g.add(bloodshot.Mesh3D.panel())
+        fir: g.add(fir(1.0)), big_fir: g.add(fir(1.0)), bulbs: move bulb_ids, star: g.add(star_m)
+        hill: g.add(bloodshot.Mesh3D.icosphere(1.0, 3u32)), moon: g.add(bloodshot.Mesh3D.icosphere(3.2, 3u32))
+        body: g.add(sleigh_body()), gold: g.add(sleigh_gold()), deer: g.add(team())
+        nose: g.add(nose), sack: g.add(sack), lantern: g.add(lantern)
+    }
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Village")
+    seq.seek(bloodshot.ms(1200))
+    let _ = seq.beat("Sleigh enters")
+    seq.seek(bloodshot.ms(5000))
+    let _ = seq.beat("Overhead")
+    seq.seek(bloodshot.ms(9000))
+    let _ = seq.beat("Sleigh gone")
+    seq.seek(bloodshot.ms(10000))
+    bloodshot.Scene<Village> {
+        title: "Holiday Night", duration_ns: bloodshot.ms(10000), rig: move village, geometry: move g
+        spec: bloodshot.CanvasSpec { fps: bloodshot.Fps(30u32), ..bloodshot.CanvasSpec.hd1080p60() }
+        tl: seq.compile_timeline()?, audio: []
+    }
+}
+
+priv fn controls(mut params: bloodshot.FilmParams) -> Settings fails { bloodshot.Error } {
+    let exposure = params.float(bloodshot.FloatParam {
+        name: "exposure", domain: .Look, initial: 1.0, min: 0.1, max: 8.0, help: "Linear exposure"
+    })?
+    let moon = params.float(bloodshot.FloatParam {
+        name: "moon", domain: .Look, initial: 1.0, min: 0.0, max: 10.0, help: "Moonlight strength"
+    })?
+    let lamps = params.float(bloodshot.FloatParam {
+        name: "lamps", domain: .Look, initial: 1.0, min: 0.0, max: 10.0, help: "Windows, bulbs and their light"
+    })?
+    let flakes = params.integer(bloodshot.IntParam {
+        name: "flakes", domain: .Sim, initial: 2500, min: 0, max: 20000, help: "Falling snowflakes"
+    })?
+    let spp = params.integer(bloodshot.IntParam {
+        name: "spp", domain: .Look, initial: 32, min: 1, max: 1024, help: "Path samples per pixel"
+    })?
+    Settings { exposure: exposure.to_f32(), moon: moon.to_f32(), lamps: lamps.to_f32(), flakes: flakes.to_u64(), spp: spp.to_u32() }
+}
+
+priv fn bind_controls(mut p: bloodshot.FilmParams) -> Result<Settings, bloodshot.Error> {
+    try { .Ok(controls(mut p)?) } catch { e => .Err(e) }
+}
+
+priv fn build_film(s: Settings) -> Result<bloodshot.Scene<Village>, bloodshot.Error> {
+    try { .Ok(film(s)?) } catch { e => .Err(e) }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    bloodshot.run_parametric_cli(args, bind_controls, build_film)
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        run(std.os.args())
+    }
+}
