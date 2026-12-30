@@ -1,8 +1,9 @@
 number = 16
 slug = "bloodshot-xetal"
-status = "in-progress"
+status = "completed"
 description = "The user, 2026-12-29: call Bloodshot from X_eTaL as we do Sculta, Bob and Ble..."
 role = "production"
 context_files = []
 created_at = "2026-12-29T17:07:29"
-commits = []
+completed_at = "2026-12-29T17:44:04"
+commits = ["2f515e2ec590360b92bdc45dd60230eec6aa0e53"]
