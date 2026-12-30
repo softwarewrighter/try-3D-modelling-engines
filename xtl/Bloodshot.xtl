@@ -1,0 +1,128 @@
+## Bloodshot: a scene for Bloodshot's films/xscene.blood, written as JSON
+## text (a library on Sculta.xtl, which writes the numbers). Import it with
+## an alias of your choice: "bs:" u_se< "Bloodshot" (put this directory,
+## xtl/, on XETAL_PATH). Bloodshot (github.com/anomalyco/bloodshot) is a
+## film studio in Blood; xscene reads the scene and renders stills, a
+## video and a GLB: work/bloodshot/bin/xscene --set scene=s.json -o s.mp4.
+## Unlike Sculta, y is up (glTF's axes) and lengths are metres. A scene is
+## meshes (shapes, each made once) and parts (a mesh placed, coloured and
+## moved by keys); the camera orbits a target. Every value here is JSON
+## text; join a list's items (boxed texts) with bs:l_ist.
+## Names with l: are exported; names with h: are private to this file.
+"f:" u_se< "Sculta"
+
+### JSON
+
+## Boxed texts joined with a separator between them.
+h:j_oin := { sep b ->
+  0 = t_ally b ? ""
+  d_isclose '{ x y -> e_nclose (d_isclose x) c_at sep c_at d_isclose y } r_/ b
+}
+
+## A number vector as a JSON array.
+## >> "bs:" u_se< "Bloodshot"
+## >> bs:v_ec 1 2.5 -3
+## [1, 2.5, -3]
+l:v_ec := { v -> "[" c_at (f:a_rgs v) c_at "]" }
+
+## A 2 x N or 3 x N matrix as a JSON array of points, one column a point.
+## >> "bs:" u_se< "Bloodshot"
+## >> bs:v_ecs 2 3 r_eshape 0 1 1 0 0 1
+## [[0, 0], [1, 0], [1, 1]]
+l:v_ecs := { m ->
+  cols := o_\ m
+  p_oint := { k -> l:v_ec k s_elect cols }
+  "[" c_at (", " h:j_oin 'p_oint m_ap r_ange t_ally cols) c_at "]"
+}
+
+## Boxed JSON values as a JSON array.
+## >> "bs:" u_se< "Bloodshot"
+## >> bs:l_ist (e_nclose "1") c_at e_nclose "2"
+## [1, 2]
+l:l_ist := { b -> "[" c_at (", " h:j_oin b) c_at "]" }
+
+## name bs:f_n x: a numeric field. name bs:f_v v: a vector field. name bs:f_t t:
+## a text field. name bs:f_j text: a field holding any JSON text.
+## >> "bs:" u_se< "Bloodshot"
+## >> "radius" bs:f_n 4
+## "radius": 4
+l:f_n := { name x -> (f:q_uote name) c_at ": " c_at f:n_um x }
+l:f_v := { name x -> (f:q_uote name) c_at ": " c_at l:v_ec x }
+l:f_t := { name x -> (f:q_uote name) c_at ": " c_at f:q_uote x }
+l:f_j := { name x -> (f:q_uote name) c_at ": " c_at x }
+
+## Boxed fields as a JSON object.
+## >> "bs:" u_se< "Bloodshot"
+## >> bs:o_bj (e_nclose "a" bs:f_n 1) c_at e_nclose "b" bs:f_t "x"
+## {"a": 1, "b": "x"}
+l:o_bj := { b -> "{" c_at (", " h:j_oin b) c_at "}" }
+
+## field bs:w_ith obj: the object with one more field.
+## >> "bs:" u_se< "Bloodshot"
+## >> ("segs" bs:f_n 96) bs:w_ith 0.1 bs:c_yl 2
+## {"kind": "cylinder", "r": 0.1, "h": 2, "segs": 96}
+l:w_ith := { field obj -> (-1 d_rop obj) c_at ", " c_at field c_at "}" }
+
+### Meshes
+
+## A box of sizes x y z, centred on the origin.
+## >> "bs:" u_se< "Bloodshot"
+## >> bs:b_ox 1 0.05 0.36
+## {"kind": "box", "size": [1, 0.05, 0.36]}
+l:b_ox := { v -> l:o_bj (e_nclose "kind" l:f_t "box") c_at e_nclose "size" l:f_v v }
+
+## r bs:c_yl h: a cylinder along y, centred on the origin (segs= with bs:w_ith).
+l:c_yl := { r h -> l:o_bj (e_nclose "kind" l:f_t "cylinder") c_at (e_nclose "r" l:f_n r) c_at e_nclose "h" l:f_n h }
+
+## A sphere of radius r.
+## >> "bs:" u_se< "Bloodshot"
+## >> bs:s_phere 0.5
+## {"kind": "sphere", "r": 0.5}
+l:s_phere := { r -> l:o_bj (e_nclose "kind" l:f_t "sphere") c_at e_nclose "r" l:f_n r }
+
+## A solid of revolution about y from a 2 x N profile (radii, heights),
+## traced up the outside and back down the inside; segs= with bs:w_ith.
+## >> "bs:" u_se< "Bloodshot"
+## >> bs:l_athe 2 3 r_eshape 0 1 0  0 0 1
+## {"kind": "lathe", "profile": [[0, 0], [1, 0], [0, 1]]}
+l:l_athe := { m -> l:o_bj (e_nclose "kind" l:f_t "lathe") c_at e_nclose "profile" l:f_j l:v_ecs m }
+
+## r bs:t_ube m: a tube of radius r through the columns of a 3 x N matrix.
+l:t_ube := { r m -> l:o_bj (e_nclose "kind" l:f_t "tube") c_at (e_nclose "r" l:f_n r) c_at e_nclose "points" l:f_j l:v_ecs m }
+
+## depth bs:e_xtrude m: a polygon (2 x N, x-y) extruded along z, centred.
+l:e_xtrude := { d m -> l:o_bj (e_nclose "kind" l:f_t "extrude") c_at (e_nclose "depth" l:f_n d) c_at e_nclose "points" l:f_j l:v_ecs m }
+
+### Parts and keys
+
+## t bs:k_ey at: where a part is at time t (seconds); yaw= and pitch=
+## (degrees) and scale= go in with bs:w_ith. Between keys a part eases.
+## >> "bs:" u_se< "Bloodshot"
+## >> ("yaw" bs:f_n 90) bs:w_ith 1.5 bs:k_ey 0 1 0
+## {"t": 1.5, "at": [0, 1, 0], "yaw": 90}
+l:k_ey := { t at -> l:o_bj (e_nclose "t" l:f_n t) c_at e_nclose "at" l:f_v at }
+
+## (mesh, rgb, keys) bs:p_art: mesh (an index into the scene's meshes,
+## from 0) coloured rgb (sRGB, 0 to 1) and placed by keys (boxed, from
+## bs:k_ey; one key is a still part). rough=, metal=, coat=, emit= with bs:w_ith.
+## >> "bs:" u_se< "Bloodshot"
+## >> bs:p_art (0, 0.5 0.5 0.5, e_nclose 0 bs:k_ey 0 0 0)
+## {"mesh": 0, "rgb": [0.5, 0.5, 0.5], "keys": [{"t": 0, "at": [0, 0, 0]}]}
+l:p_art := { (mesh, rgb, keys) -> l:o_bj (e_nclose "mesh" l:f_n mesh) c_at (e_nclose "rgb" l:f_v rgb) c_at e_nclose "keys" l:f_j l:l_ist keys }
+
+### Camera and scene
+
+## (target, radius, height) bs:c_amera: a camera orbiting target at that
+## distance and height; turns= (orbits over the film), start_deg=, rise=
+## (height gained by the end) and fov= with bs:w_ith.
+## >> "bs:" u_se< "Bloodshot"
+## >> bs:c_amera (0 1 0, 4, 1.5)
+## {"target": [0, 1, 0], "radius": 4, "height": 1.5}
+l:c_amera := { (target, radius, height) -> l:o_bj (e_nclose "target" l:f_v target) c_at (e_nclose "radius" l:f_n radius) c_at e_nclose "height" l:f_n height }
+
+## (title, seconds, camera, meshes, parts) bs:s_cene: the whole scene,
+## meshes and parts boxed; ground= (sRGB) and light= (a multiplier) with
+## bs:w_ith. Write it with []N_PUT.
+l:s_cene := { (title, seconds, camera, meshes, parts) ->
+  l:o_bj (e_nclose "title" l:f_t title) c_at (e_nclose "seconds" l:f_n seconds) c_at (e_nclose "camera" l:f_j camera) c_at (e_nclose "meshes" l:f_j l:l_ist meshes) c_at e_nclose "parts" l:f_j l:l_ist parts
+}

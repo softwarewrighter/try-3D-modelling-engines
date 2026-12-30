@@ -1,0 +1,47 @@
+## The castle visitors bar chart for Bloodshot, redone from
+## models/xetal/bar_chart.xtl: the same CSV (models/data/castle_visitors.csv,
+## read with X_eTaL-libraries' Csv), the same layout, but the bars grow
+## month by month, the plains row (in front) a beat after the coast. One
+## unit box, scaled to each bar's height by its keys. Metres, y up: the
+## chart is 4 m long, the tallest bar 1.2 m.
+## Run: XETAL_PATH=xtl:<X_eTaL-libraries' libs/*/src> xetal run models/bloodshot/bar_chart.xtl models/gen/bloodshot/bar_chart.json
+"bs:" u_se< "Bloodshot"
+"cs:" u_se< "Csv"
+
+table := cs:r_ows []N_GET "models/data/castle_visitors.csv"
+months := "month" cs:f_ield table
+coast := "coast" cs:n_umbers table
+plains := "plains" cs:n_umbers table
+n := t_ally months
+
+gap := 0.3
+xs := gap * (f_loat r_ange n) - 0.5 * f_loat n + 1
+top := '{ a b -> a m_ax b } r_/ coast c_at plains
+unit := 1.2 / top
+width := 0.18
+long := 0.2 + gap * f_loat n
+
+## Meshes: 0 the unit bar (1 m tall), 1 the base plate.
+meshes := (e_nclose bs:b_ox width c_at 1 c_at width) c_at e_nclose bs:b_ox long c_at 0.04 1.0
+
+## One castle's bars: bar k grows from flat at time t0 + 0.15 k, over 0.7 s.
+h:b_ars := { (values, z, rgb, t0) ->
+  h := unit * values
+  b_ar := { k ->
+    x := k s_elect xs
+    hk := k s_elect h
+    t := t0 + 0.15 * f_loat k
+    flat := ("scale" bs:f_v 1 0.001 1) bs:w_ith t bs:k_ey x c_at 0.0405 c_at z
+    full := ("scale" bs:f_v 1 c_at hk c_at 1) bs:w_ith (t + 0.7) bs:k_ey x c_at (0.04 + hk / 2) c_at z
+    ("rough" bs:f_n 0.35) bs:w_ith ("coat" bs:f_n 0.5) bs:w_ith bs:p_art (0, rgb, (e_nclose flat) c_at e_nclose full)
+  }
+  'b_ar m_ap r_ange n
+}
+coastBars := h:b_ars (coast, -0.12, 0.2 0.45 0.7, 0.4)
+plainsBars := h:b_ars (plains, 0.12, 0.35 0.62 0.3, 0.9)
+base := ("rough" bs:f_n 0.8) bs:w_ith bs:p_art (1, 0.82 0.8 0.76, e_nclose 0 bs:k_ey 0 0.02 0)
+parts := (e_nclose base) c_at coastBars c_at plainsBars
+
+camera := ("turns" bs:f_n -0.12) bs:w_ith ("start_deg" bs:f_n 28) bs:w_ith ("fov" bs:f_n 36) bs:w_ith bs:c_amera (0 0.45 0, 4.6, 1.6)
+scene := ("ground" bs:f_v 0.2 0.21 0.24) bs:w_ith bs:s_cene ("Castle visitors", 5, camera, meshes, parts)
+written := scene []N_PUT d_isclose f_irst []ARGS

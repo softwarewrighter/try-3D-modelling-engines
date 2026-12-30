@@ -1,0 +1,21 @@
+# Candy canes: two red and white striped sticks with hooks, the stripes true helices
+# (six circle sectors swept along the cane with a twist), standing in a snow mound.
+_r = 0.04
+_h = 0.9
+_R = 0.13
+_path = [(0, 0, _h * j / 60) for j in range(60)] + [(_R - _R * cos(radians(180 * j / 40)), 0, _h + _R * sin(radians(180 * j / 40))) for j in range(41)] + [(2 * _R, 0, _h - 0.02 * j) for j in range(1, 6)]
+def sector(k) = [(0, 0)] + [(_r * cos(radians(60 * k + 7.5 * j)), _r * sin(radians(60 * k + 7.5 * j))) for j in range(9)]
+_tw = 2160
+_red = join(sweep(sector(0), _path, twist=_tw), sweep(sector(2), _path, twist=_tw), sweep(sector(4), _path, twist=_tw))
+stripes_red = join(_red, _red | scale(0.72) | rot(0, 0, 160) | move(0.2, 0.12, 0))
+  | mat("red_candy", color="#d0102a", roughness=0.15, clearcoat=1, subsurface=0.3)
+_white = join(sweep(sector(1), _path, twist=_tw), sweep(sector(3), _path, twist=_tw), sweep(sector(5), _path, twist=_tw))
+stripes_white = join(_white, _white | scale(0.72) | rot(0, 0, 160) | move(0.2, 0.12, 0))
+  | mat("white_candy", color="#f6f2ea", roughness=0.15, clearcoat=1, subsurface=0.3)
+mound = sphere(0.34, segs=48) | scale(1, 1, 0.45) | move(0.1, 0.06, 0) | bisect(normal=(0, 0, -1)) | smooth()
+  | mat("snow", color=(0.93, 0.95, 0.98), subsurface=0.4, sss_radius=0.02, roughness=0.8)
+world(color="#1b2a44", strength=0.7)
+light("area", at=(-1.5, -2.0, 2.2), look=(0.1, 0, 0.5), power=260, size=0.8, color="#fff1dc")
+light("area", at=(1.6, 0.8, 1.2), look=(0.1, 0, 0.5), power=90, size=0.6, color="#b8ccff")
+camera((0.9, -2.2, 0.85), (0.13, 0, 0.55), fov=34)
+render(size=(800, 1100), spp=64)
