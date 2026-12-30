@@ -304,15 +304,27 @@ async function testBloodshot(file) {
   const ids = all.map((c) => c.id).join();
   check(ids.includes("holiday_night") && ids.includes("turntable") && ids.includes("benchmark"), `has the film and benchmark cards (${ids})`);
   check(activeTab(w) === "all" && visible(w).length === all.length, "no hash: All tab shows every card");
-  for (const c of all) {
-    w = load(html, `#g-${c.dataset.group}`);
-    check(activeTab(w) === c.dataset.group && visible(w).join() === c.id, `#g-${c.dataset.group} shows only ${c.id}`);
+  // Each film has a tab of its own; the X_eTaL scenes share one ("xetal").
+  const groups = [...new Set(all.map((c) => c.dataset.group))];
+  for (const g of groups) {
+    const want = all.filter((c) => c.dataset.group === g).map((c) => c.id).join();
+    w = load(html, `#g-${g}`);
+    check(activeTab(w) === g && visible(w).join() === want, `#g-${g} shows only ${want}`);
   }
   w = load(html);
   const bad = [];
-  let videos = 0;
+  let videos = 0, glbs = 0;
   for (const c of cards(w).filter((c) => c.id !== "benchmark")) {
-    if (!c.querySelector(".code pre code")?.textContent.includes("namespace bloodshot.")) bad.push(`${c.id}: no Blood source`);
+    if (c.dataset.group === "xetal") {
+      // An X_eTaL scene: its program (rendered) imports Bloodshot.xtl; a GLB for the 3D tab.
+      if (!c.querySelector(".code pre.xtl code")?.textContent.includes('"Bloodshot"')) bad.push(`${c.id}: no X_eTaL program`);
+      const p3 = c.querySelector('[data-pane="3d"]');
+      if (p3) {
+        glbs++;
+        if (!fs.existsSync(dir + p3.dataset.glb)) bad.push(`${c.id}: ${p3.dataset.glb} is missing`);
+        if (!c.querySelector('.tabs button[data-view="3d"]')) bad.push(`${c.id}: a 3D pane without its tab`);
+      }
+    } else if (!c.querySelector(".code pre code")?.textContent.includes("namespace bloodshot.")) bad.push(`${c.id}: no Blood source`);
     const v = c.querySelector("video");
     if (v) {
       videos++;
@@ -322,7 +334,7 @@ async function testBloodshot(file) {
       }
     } else if (!c.querySelector('[data-pane="render"] .missing')) bad.push(`${c.id}: neither a video nor the fallback line`);
   }
-  check(bad.length === 0, `film sources and videos (${videos})${bad.length ? ": " + bad.slice(0, 4).join("; ") : ""}`);
+  check(bad.length === 0, `film sources, videos (${videos}) and GLBs (${glbs})${bad.length ? ": " + bad.slice(0, 4).join("; ") : ""}`);
   const bench = w.document.getElementById("benchmark");
   const rows = bench ? bench.querySelectorAll('[data-pane="render"] table.bench tbody tr').length : 0;
   check(rows > 0 || !!bench?.querySelector(".missing"), `benchmark table (${rows} runs) or its fallback`);

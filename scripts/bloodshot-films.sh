@@ -16,7 +16,7 @@ B=$W/bin
 S=$W/stills
 mkdir -p "$S"
 
-all=(holiday_night turntable data_chart title_card wrapped)
+all=(holiday_night turntable data_chart title_card wrapped xscene)
 films=("$@"); [[ ${#films[@]} -gt 0 ]] || films=("${all[@]}")
 scripts/bloodshot-build.sh "${films[@]}" | grep -v '^ok:' || true
 for f in "${films[@]}"; do [[ -x "$B/$f" ]] || { echo "bloodshot-films: no $f binary; skipping" >&2; exit 0; }; done
@@ -57,6 +57,18 @@ for f in "${films[@]}"; do
       want "$W/wrapped.mp4" && "$B/$f" --size 540x960 --scale 1 --crf 28 -o "$W/wrapped.mp4" > /dev/null
       want "$S/wrapped/f330.png" && "$B/$f" --size 540x960 --scale 1 --stills "$S/wrapped" --at f40,f120,f200,f330 > /dev/null
       want "$S/wrapped_video.png" && sheet "$W/wrapped.mp4" "$S/wrapped_video.png" 8 240 ;;
+    xscene)  # every scene X_eTaL wrote (models/gen/bloodshot/*.json): video, poster, GLB, sheet
+      mkdir -p "$W/xscene"
+      for json in models/gen/bloodshot/*.json; do
+        n=$(basename "$json" .json); o="$W/xscene/$n"
+        last=$(( $(sed -n 's/.*"seconds": \([0-9.]*\).*/\1/p' "$json" | head -1 | awk '{printf "%d", $1 * 30}') - 1 ))
+        want "$o.mp4" && "$B/$f" --set scene="$json" "${wide[@]}" --crf 28 -o "$o.mp4" > /dev/null
+        want "$o.png" && { rm -rf "$o.stills"; "$B/$f" --set scene="$json" "${wide[@]}" --stills "$o.stills" --at "f$last" > /dev/null; cp "$o.stills/f$last.png" "$o.png"; }
+        want "$o.glb" && "$B/$f" --set scene="$json" --set studio=0 --export-glb "$o.glb" --at "f$last" > /dev/null
+        want "$o.sheet.png" && sheet "$o.mp4" "$o.sheet.png" 4 320
+        want "$o.jpg" && sips -s format jpeg -s formatOptions 82 "$o.png" --out "$o.jpg" > /dev/null
+        echo "   xscene $n: $(du -k "$o.mp4" | cut -f1) KB video, $(du -k "$o.glb" | cut -f1) KB GLB"
+      done ;;
     *) echo "bloodshot-films: no recipe for $f" >&2; exit 1 ;;
   esac
   echo "bloodshot-films: $f ($(( $(date +%s) - start )) s)"

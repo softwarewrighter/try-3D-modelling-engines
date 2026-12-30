@@ -52,6 +52,17 @@ for src in models/anim/*.xtl; do
   echo "   $src -> models/gen/$n.anim.json ($(wc -c < "$dest/$n.anim.json" | tr -d ' ') bytes)"
 done
 
+# Scenes for Bloodshot's films/xscene.blood (xtl/Bloodshot.xtl writes JSON).
+for src in models/bloodshot/*.xtl; do
+  n=$(basename "$src" .xtl)
+  mkdir -p "$dest/bloodshot"
+  if ! xetal run "$src" "$dest/bloodshot/$n.json" > /dev/null; then
+    echo "xetal-to-sculta: $src failed" >&2
+    status=1; continue
+  fi
+  echo "   $src -> models/gen/bloodshot/$n.json ($(wc -c < "$dest/bloodshot/$n.json" | tr -d ' ') bytes)"
+done
+
 if (( check )); then
   if ! diff -r models/gen "$dest" > /dev/null; then
     echo "xetal-to-sculta: models/gen/ is out of date with models/xetal/ (run scripts/build.sh):" >&2

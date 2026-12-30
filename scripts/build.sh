@@ -31,9 +31,11 @@ for f in models/*.sculta models/gen/*.sculta; do
 done
 cp models/*.sculta out/models/
 cp models/xetal/*.xtl out/models/xetal/
-cp models/gen/* out/models/gen/
+cp -R models/gen/. out/models/gen/
 cp xtl/*.xtl out/xtl/
 cp models/anim/*.xtl out/models/anim/
+mkdir -p out/models/bloodshot
+cp models/bloodshot/*.xtl out/models/bloodshot/
 mkdir -p out/models/data && cp models/data/* out/models/data/
 echo "== live (X_eTaL to WebAssembly)"
 scripts/build-live.sh
@@ -74,6 +76,19 @@ for pair in holiday_night_web.mp4:holiday_night.mp4 snowman_web.mp4:turntable_sn
             stills/night/f150.png:holiday_night_poster.png stills/snowman/f0.png:turntable_poster.png; do
   src="work/bloodshot/${pair%%:*}"
   if [[ -f "$src" ]]; then cp "$src" "out/files/bloodshot_${pair##*:}"; fi
+done
+# Posters as JPEG (a video's first look; a PNG is 0.8 MB).
+for png in out/files/bloodshot_*_poster.png; do
+  [[ -f "$png" ]] || continue
+  sips -s format jpeg -s formatOptions 82 "$png" --out "${png%.png}.jpg" > /dev/null && rm "$png"
+done
+# Scenes X_eTaL wrote (models/bloodshot/*.xtl), rendered by films/xscene.blood.
+for json in models/gen/bloodshot/*.json; do
+  n=$(basename "$json" .json)
+  for ext in mp4 jpg glb sheet.png; do
+    src="work/bloodshot/xscene/$n.$ext"
+    if [[ -f "$src" ]]; then cp "$src" "out/files/bloodshot_x_$n.$ext"; fi
+  done
 done
 echo "== X_eTaL-graphics (gx/)"
 scripts/gx-bridge.sh

@@ -1,0 +1,37 @@
+## Turned vases for Bloodshot, redone from models/xetal/vase.xtl: the same
+## computed profile (outer radius r(z) as one array expression, the inner
+## wall moved in by the thickness), revolved by Bloodshot's lathe. Two
+## vases from one function of the swell and neck; they turn on their
+## plinths while the camera circles. Metres, y up.
+## Run: XETAL_PATH=xtl xetal run models/bloodshot/vase.xtl models/gen/bloodshot/vase.json
+"bs:" u_se< "Bloodshot"
+
+## A vase profile (2 x N: radii, heights), height h, swell a, flare b.
+h:p_rofile := { (h, a, b) ->
+  n := 48
+  t := (f_loat (r_ange n) - 1) / f_loat n - 1
+  z := h * t
+  r := 0.045 + (a * s_in (p_i @) * 1.15 * t) + b * t ^ 8
+  wall := 0.004
+  floor := 0.008
+  inner := w_here z >= floor
+  rs := 0.0 c_at r c_at (r_ev inner s_elect r - wall) c_at 0.0
+  zs := 0.0 c_at z c_at (r_ev inner s_elect z) c_at floor
+  (2 c_at t_ally rs) r_eshape rs c_at zs
+}
+
+meshes := (e_nclose ("segs" bs:f_n 96) bs:w_ith bs:l_athe h:p_rofile (0.30, 0.040, 0.035)) c_at (e_nclose ("segs" bs:f_n 96) bs:w_ith bs:l_athe h:p_rofile (0.22, 0.055, 0.012)) c_at e_nclose ("segs" bs:f_n 64) bs:w_ith 0.11 bs:c_yl 0.04
+
+## A part turning a quarter turn over the film, standing at (x, y0, 0).
+h:t_urning := { (mesh, rgb, x, y0, extra) ->
+  keys := (e_nclose 0 bs:k_ey x c_at y0 c_at 0) c_at e_nclose ("yaw" bs:f_n 90) bs:w_ith 6 bs:k_ey x c_at y0 c_at 0
+  extra bs:w_ith bs:p_art (mesh, rgb, keys)
+}
+glaze := h:t_urning (0, 0.16 0.38 0.62, -0.14, 0.04, "coat" bs:f_n 0.8)
+terracotta := h:t_urning (1, 0.78 0.42 0.26, 0.14, 0.04, "rough" bs:f_n 0.8)
+plinths := '{ x -> bs:p_art (2, 0.86 0.84 0.8, e_nclose 0 bs:k_ey x c_at 0.02 0) } m_ap -0.14 0.14
+parts := (e_nclose glaze) c_at (e_nclose terracotta) c_at plinths
+
+camera := ("turns" bs:f_n 0.3) bs:w_ith ("rise" bs:f_n 0.1) bs:w_ith bs:c_amera (0 0.17 0, 0.95, 0.28)
+scene := ("ground" bs:f_v 0.18 0.19 0.22) bs:w_ith bs:s_cene ("Turned vases", 6, camera, meshes, parts)
+written := scene []N_PUT d_isclose f_irst []ARGS

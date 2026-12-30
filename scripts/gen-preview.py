@@ -957,7 +957,7 @@ def bloodshot_card(film: str, video: str, sheet: str, desc: str) -> str:
     src = src_path.read_text() if src_path.exists() else ""
     vid, png = f"files/bloodshot_{video}", f"files/bloodshot_{sheet}"
     has_vid, has_png = (SITE / vid).exists(), (SITE / png).exists()
-    poster = f"files/bloodshot_{film}_poster.png"
+    poster = f"files/bloodshot_{film}_poster.jpg"
     poster_attr = f' poster="{poster}"' if (SITE / poster).exists() else ""
     video_pane = (f'<video src="{vid}"{poster_attr} controls loop muted playsinline preload="metadata"></video>' if has_vid
                   else '<div class="missing">no video yet: see the command</div>')
@@ -991,6 +991,77 @@ def bloodshot_card(film: str, video: str, sheet: str, desc: str) -> str:
       <div class="pane" data-pane="blueprint" hidden>
         {stills_pane}
       </div>
+    </div>
+  </div>
+</section>"""
+
+
+# Scenes written by X_eTaL programs (models/bloodshot/*.xtl, on xtl/Bloodshot.xtl)
+# and rendered by films/xscene.blood: (name, what it redoes, description).
+XSCENES = [
+    ("vase", "models/xetal/vase.xtl",
+     "Turned vases from one computed profile (an array expression for the radius), revolved by "
+     "Bloodshot's lathe; they turn on their plinths while the camera circles."),
+    ("staircase", "models/xetal/staircase.xtl",
+     "The spiral staircase, built in time: one index vector gives each step's angle, height and "
+     "landing time; steps drop in turn, balusters grow with them, the handrail sweeps in last."),
+    ("bar_chart", "models/xetal/bar_chart.xtl",
+     "Castle visitors from a CSV file (X_eTaL-libraries' Csv): one unit box scaled by keys, the "
+     "bars growing month by month."),
+]
+XSCENE_CMD = ("XETAL_PATH=xtl:... xetal run models/bloodshot/{n}.xtl models/gen/bloodshot/{n}.json\n"
+              "xscene --set scene=models/gen/bloodshot/{n}.json --size 960x540 --scale 1 -o {n}.mp4\n"
+              "xscene --set scene=models/gen/bloodshot/{n}.json --set studio=0 --export-glb {n}.glb --at f{last}")
+
+
+def xscene_card(n: str, redoes: str, desc: str) -> str:
+    """One X_eTaL scene: its program (rendered), the JSON it wrote, and the film's
+    video, stills and a 3D tab on the GLB Bloodshot exported."""
+    srcs = Sources(f"x-{n}")
+    rel = f"models/bloodshot/{n}.xtl"
+    jrel = f"models/gen/bloodshot/{n}.json"
+    base = f"files/bloodshot_x_{n}"
+    vid, jpg, glb, sheet = (f"{base}.{e}" for e in ("mp4", "jpg", "glb", "sheet.png"))
+    has = {f: (SITE / f).exists() for f in (vid, jpg, glb, sheet)}
+    try:
+        secs = float(json.loads((ROOT / jrel).read_text())["seconds"])
+    except (OSError, ValueError, KeyError):
+        secs = 0.0
+    last = max(int(secs * 30) - 1, 0)
+    poster = f' poster="{jpg}"' if has[jpg] else ""
+    video_pane = (f'<video src="{vid}"{poster} controls loop muted playsinline preload="metadata"></video>' if has[vid]
+                  else '<div class="missing">no video yet: run scripts/bloodshot-films.sh xscene</div>')
+    stills_pane = (f'<a href="{sheet}"><img src="{sheet}" alt="{n} frames" loading="lazy"></a>' if has[sheet]
+                   else '<div class="missing">no stills yet</div>')
+    tab_3d = '\n        <button data-view="3d">3D</button>' if has[glb] else ""
+    pane_3d = f'\n      <div class="pane" data-pane="3d" hidden data-glb="{glb}"></div>' if has[glb] else ""
+    links = srcs.link(rel) + " " + srcs.link("xtl/Bloodshot.xtl") + " " + srcs.link(redoes, "the Sculta version") + \
+        f' <a href="{jrel}">{n}.json</a>' + (f' <a href="{glb}" download>{n}.glb</a>' if has[glb] else "")
+    return f"""
+<section class="card" id="x-{n}" data-group="xetal">
+  <header>
+    <h2>{n} <span class="timing">X_eTaL to Bloodshot</span></h2>
+    <p>{html.escape(desc)}</p>
+    <nav>{links}</nav>{srcs.panels()}
+  </header>
+  <div class="body">
+    <div class="code">
+      <h3>X_eTaL</h3>
+      <pre class="xtl"><code>{rendered(rel)}</code></pre>
+      <h3>Commands</h3>
+      <pre class="cmd"><code>{html.escape(XSCENE_CMD.format(n=n, last=last))}</code></pre>
+    </div>
+    <div class="views">
+      <div class="tabs" role="tablist">
+        <button class="on" data-view="render">Video</button>
+        <button data-view="blueprint">Stills</button>{tab_3d}
+      </div>
+      <div class="pane" data-pane="render">
+        {video_pane}
+      </div>
+      <div class="pane" data-pane="blueprint" hidden>
+        {stills_pane}
+      </div>{pane_3d}
     </div>
   </div>
 </section>"""
@@ -1048,23 +1119,26 @@ BLOODSHOT_CSS = """<style>
 
 def write_bloodshot(site) -> None:
     """bloodshot.html: Bloodshot films (films/*.blood) and the farm benchmark, a tab each."""
-    groups = [(f, f.replace("_", " ").capitalize(), [f]) for f, *_ in BLOODSHOT_FILMS] + [("benchmark", "Benchmark", ["benchmark"])]
+    groups = ([(f, f.replace("_", " ").capitalize(), [f]) for f, *_ in BLOODSHOT_FILMS]
+              + [("xetal", "From X_eTaL", [n for n, *_ in XSCENES]), ("benchmark", "Benchmark", ["benchmark"])])
     toc = "".join(f'<p class="group"><a href="#g-{gid}">{html.escape(label)}</a></p>' for gid, label, _ in groups)
     tabs = f'<button data-group="all">All<span class="count">{len(groups)}</span></button>' + "".join(
         f'<button data-group="{gid}">{html.escape(label)}</button>' for gid, label, _ in groups)
-    cards = "".join(bloodshot_card(*f) for f in BLOODSHOT_FILMS) + bench_card()
+    cards = "".join(bloodshot_card(*f) for f in BLOODSHOT_FILMS) + "".join(xscene_card(*x) for x in XSCENES) + bench_card()
     lead = ('Films written in <a href="https://github.com/anomalyco/blood">Blood</a> and rendered by '
             '<a href="https://github.com/anomalyco/bloodshot">Bloodshot</a>, a code-first film studio: '
             'each film compiles to one native binary, and every frame is a pure function of its time, so '
             'frames can be rendered in any order on any number of Macs. The benchmark tab times one fixed '
-            'shot on this Mac and through Bloodshot\'s render farm dispatcher, and checks that the frames agree.')
+            'shot on this Mac and through Bloodshot\'s render farm dispatcher, and checks that the frames agree. '
+            'The From X_eTaL tab drives Bloodshot from X_eTaL: a program (on xtl/Bloodshot.xtl) writes a scene '
+            'as JSON, films/xscene.blood renders it, and the same binary exports a GLB for the 3D tab.')
     out = site / "bloodshot.html"
     out.write_text(PAGE.format(title="try-3D-modelling-engines: Bloodshot films", heading="try-3D-modelling-engines: Bloodshot films",
                                lead=lead, switcher=switcher("bloodshot.html"), toc=toc, tabs=tabs, cards=cards,
                                lead_panels="", footer=footer(),
-                               head_js=BLOODSHOT_CSS, viewer_note="", make_viewer="",
+                               head_js=BLOODSHOT_CSS + BOB_HEAD, viewer_note=BOB_NOTE, make_viewer="",
                                source_css=SOURCE_CSS.format(), source_js=SOURCE_JS.format()))
-    print(f"wrote {out.relative_to(ROOT)} ({len(BLOODSHOT_FILMS)} films and the benchmark)")
+    print(f"wrote {out.relative_to(ROOT)} ({len(BLOODSHOT_FILMS)} films, {len(XSCENES)} X_eTaL scenes and the benchmark)")
 
 
 PAGES = [
@@ -1096,7 +1170,7 @@ def switcher(here: str) -> str:
                             ("anim.html", "Animation", len(ANIMATIONS)),
                             ("bob.html", "Bob vs Sculta", len(MODELS) + len(XETAL_MODELS)),
                             ("holiday.html", "Holiday", len(HOLIDAY_MODELS)),
-                            ("bloodshot.html", "Bloodshot", len(BLOODSHOT_FILMS))):
+                            ("bloodshot.html", "Bloodshot", len(BLOODSHOT_FILMS) + len(XSCENES))):
         cls = ' class="here"' if f == here else ""
         links.append(f'<a href="{f}"{cls}>{label} ({count})</a>')
     return "".join(links)

@@ -1,0 +1,252 @@
+/// XScene. Renders a scene that an X_eTaL program wrote (xtl/Bloodshot.xtl): meshes, parts with
+/// keyframed motion and materials, an orbiting camera, on a studio sweep. Silent.
+/// --set scene=models/gen/bloodshot/<name>.json; --export-glb out.glb --at f0 for three.js.
+namespace bloodshot.xscene
+
+// ---- the scene file (y is up, metres) ----------------------------------------------------
+
+@derive(std.Json)
+priv struct MeshDef {
+    kind: str
+    size: Vec<f64> = []
+    r: f64 = 0.5
+    h: f64 = 1.0
+    segs: u64 = 48
+    profile: Vec<Vec<f64>> = []
+    points: Vec<Vec<f64>> = []
+    depth: f64 = 0.1
+}
+
+@derive(std.Json)
+priv struct Key { t: f64 = 0.0, at: Vec<f64> = [], yaw: f64 = 0.0, pitch: f64 = 0.0, scale: Vec<f64> = [] }
+
+@derive(std.Json)
+priv struct PartDef {
+    mesh: u64
+    rgb: Vec<f64> = []
+    rough: f64 = 0.5
+    metal: f64 = 0.0
+    emit: f64 = 0.0
+    coat: f64 = 0.0
+    keys: Vec<Key> = []
+}
+
+@derive(std.Json)
+priv struct CameraDef {
+    target: Vec<f64> = []
+    radius: f64 = 4.0
+    height: f64 = 1.5
+    rise: f64 = 0.0
+    turns: f64 = 0.25
+    start_deg: f64 = 30.0
+    fov: f64 = 38.0
+}
+
+@derive(std.Json)
+priv struct SceneDef {
+    title: str = "XScene"
+    seconds: f64 = 4.0
+    camera: CameraDef = CameraDef {}
+    ground: Vec<f64> = []
+    light: f64 = 1.0
+    meshes: Vec<MeshDef> = []
+    parts: Vec<PartDef> = []
+}
+
+// ---- helpers -----------------------------------------------------------------------------
+
+priv fn v(x: f32, y: f32, z: f32) -> bloodshot.V3 { bloodshot.v3(x, y, z) }
+
+priv fn at(a: [f64], i: u64, d: f32) -> f32 { if i < a.len { a[i].to_f32() } else { d } }
+
+priv fn vec3(a: [f64], d: f32) -> bloodshot.V3 { v(at(a, 0, d), at(a, 1, d), at(a, 2, d)) }
+
+/// sRGB 0..1 to linear albedo.
+priv fn linear(c: bloodshot.V3) -> bloodshot.V3 {
+    v(std.f32.pow(c.x, 2.2), std.f32.pow(c.y, 2.2), std.f32.pow(c.z, 2.2))
+}
+
+priv fn smooth(u: f32) -> f32 {
+    let c = ui.clamp01(u)
+    c * c * (3.0 - 2.0 * c)
+}
+
+priv fn mix3(a: bloodshot.V3, b: bloodshot.V3, u: f32) -> bloodshot.V3 { a.add(b.sub(a).mul(u)) }
+
+priv fn build_mesh(d: MeshDef) -> bloodshot.Mesh3D {
+    if d.kind == "box" {
+        let s = vec3(d.size.view_of(), 1.0).mul(0.5)
+        let m = bloodshot.Mesh3D {}
+        m.push_box(s.mul(-1.0), s, 1.0)
+        return m
+    }
+    if d.kind == "cylinder" { return bloodshot.Mesh3D.cylinder(d.r.to_f32(), d.h.to_f32(), d.segs, true) }
+    if d.kind == "sphere" { return bloodshot.Mesh3D.icosphere(d.r.to_f32(), 3u32) }
+    if d.kind == "lathe" {
+        let prof: Vec<bloodshot.Profile3D> = []
+        for i in 0..d.profile.len() {
+            let p = d.profile[i].view_of()
+            prof.push(bloodshot.profile3d(at(p, 0, 0.0), at(p, 1, 0.0)))
+        }
+        return bloodshot.Mesh3D.lathe(prof.view_of(), d.segs)
+    }
+    if d.kind == "tube" {
+        let m = bloodshot.Mesh3D {}
+        let r = d.r.to_f32()
+        for i in 0..d.points.len() {
+            let a = vec3(d.points[i].view_of(), 0.0)
+            m.push_mesh(bloodshot.Mesh3D.icosphere(r, 2u32), bloodshot.Transform3D.at(a))
+            if i + 1 < d.points.len() {
+                let b = vec3(d.points[i + 1].view_of(), 0.0)
+                m.push_tube(a, b, bloodshot.TubeOptions { r0: r, r1: r, segments: 16, cap: false })
+            }
+        }
+        return m
+    }
+    if d.kind == "extrude" {
+        // A polygon in x-y extruded along z, centred.
+        let pts: Vec<bloodshot.Point2> = []
+        for i in 0..d.points.len() {
+            let p = d.points[i].view_of()
+            pts.push(bloodshot.Point2 { x: at(p, 0, 0.0), y: at(p, 1, 0.0) })
+        }
+        return bloodshot.Mesh3D.extrude_polygon(pts.view_of(), [], bloodshot.ExtrudeOptions { depth: d.depth.to_f32() })
+    }
+    bloodshot.Mesh3D.icosphere(0.05, 1u32)
+}
+
+/// A part's pose at time t (s): keys interpolated with smoothstep, held before the first and after the last.
+priv fn pose(keys: [Key], t: f32) -> bloodshot.Transform3D {
+    if keys.len == 0 { return bloodshot.Transform3D {} }
+    let i: u64 = 0
+    while i + 1 < keys.len && keys[i + 1].t.to_f32() <= t { i += 1 }
+    let a = keys[i]
+    let j = if i + 1 < keys.len { i + 1 } else { i }
+    let b = keys[j]
+    let span = b.t.to_f32() - a.t.to_f32()
+    let u = if j == i || span <= 0.0 { 0.0 } else { smooth((t - a.t.to_f32()) / span) }
+    let p = mix3(vec3(a.at.view_of(), 0.0), vec3(b.at.view_of(), 0.0), u)
+    let s = mix3(vec3(a.scale.view_of(), 1.0), vec3(b.scale.view_of(), 1.0), u)
+    let yaw = (a.yaw + (b.yaw - a.yaw) * u.to_f64()).to_f32() * 0.017453292
+    let pitch = (a.pitch + (b.pitch - a.pitch) * u.to_f64()).to_f32() * 0.017453292
+    bloodshot.Transform3D.at(p).yaw(yaw).pitch(pitch).scaled(s.x, s.y, s.z)
+}
+
+// ---- the film ----------------------------------------------------------------------------
+
+pub struct Rig {
+    priv def: SceneDef
+    priv ids: Vec<bloodshot.MeshId> = []
+    priv panel: bloodshot.MeshId = bloodshot.MeshId { index: 0u32 }
+    priv sweep: bloodshot.MeshId = bloodshot.MeshId { index: 0u32 }
+    priv spp: u32 = 24u32
+    priv studio: bool = true
+}
+
+/// The camera's angle about y (radians) at time t: 0 looks from +z.
+priv fn orbit(c: CameraDef, t: f32, seconds: f32) -> f32 {
+    (c.start_deg.to_f32() + 360.0 * c.turns.to_f32() * ui.clamp01(t / seconds)) * 0.017453292
+}
+
+priv fn camera(c: CameraDef, t: f32, seconds: f32) -> bloodshot.Camera3D {
+    let u = ui.clamp01(t / seconds)
+    let a = orbit(c, t, seconds)
+    let target = vec3(c.target.view_of(), 0.0)
+    let r = c.radius.to_f32()
+    let eye = target.add(v(r * std.f32.sin(a), c.height.to_f32() + c.rise.to_f32() * u, r * std.f32.cos(a)))
+    bloodshot.Camera3D { eye, target, fov_y_deg: c.fov.to_f32(), focus_distance: target.sub(eye).length() }
+}
+
+impl bloodshot.Painter for Rig {
+    fn draw(r: Rig, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut view: ui.View<bloodshot.PreviewMsg>) {
+        view.stack("xscene", ui.Box { w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut _v => () }
+        let t = bloodshot.secs(sample.t_ns)
+        let secs = r.def.seconds.to_f32()
+        stage.scene3d.begin_shutter(camera(r.def.camera, t, secs), camera(r.def.camera, t + stage.shutter_s, secs), bloodshot.Trace3D {
+            sample_key: .Some(5u64), spp: r.spp, bounces: 6u32, denoise_passes: 2u32, exposure: 1.0
+            environment: v(0.030, 0.032, 0.040), zenith: v(0.060, 0.068, 0.088), dome_power: 1.4
+            ..bloodshot.Trace3D {}
+        })
+        // Studio: a sweep on y = 0 and three softboxes, scaled to the camera's distance.
+        let c = vec3(r.def.camera.target.view_of(), 0.0)
+        let k = r.def.camera.radius.to_f32() / 3.6
+        let ground = linear(vec3(r.def.ground.view_of(), 0.2))
+        // The sweep turns with the camera, so its wall stays behind the target.
+        if r.studio { stage.scene3d.instance(r.sweep, bloodshot.Transform3D.at(v(c.x, -0.001, c.z)).yaw(orbit(r.def.camera, t, secs)),
+            bloodshot.Material3D { albedo: ground, roughness: 0.92, base_ior: 1.35 }) }
+        let up = v(0.0, 1.0, 0.0)
+        let flux = r.def.light.to_f32() * k * k
+        stage.scene3d.area_light(r.panel, c.add(v(2.8 * k, 2.6 * k, 2.6 * k)), c, up, 2.6 * k, 2.2 * k, v(1.0, 0.96, 0.90).mul(160.0 * flux))
+        stage.scene3d.area_light(r.panel, c.add(v(-3.2 * k, 1.5 * k, 2.0 * k)), c, up, 3.4 * k, 2.6 * k, v(0.80, 0.88, 1.0).mul(72.0 * flux))
+        stage.scene3d.area_light(r.panel, c.add(v(-1.5 * k, 3.1 * k, -2.8 * k)), c, up, 2.4 * k, 1.2 * k, v(0.94, 0.97, 1.0).mul(110.0 * flux))
+        for i in 0..r.def.parts.len() {
+            let p = r.def.parts[i]
+            if p.mesh >= r.ids.len() { continue }
+            let col = linear(vec3(p.rgb.view_of(), 0.7))
+            let mat = bloodshot.Material3D {
+                albedo: col, roughness: p.rough.to_f32(), metallic: p.metal.to_f32()
+                clearcoat: p.coat.to_f32(), emission: col.mul(p.emit.to_f32())
+            }
+            let open = pose(p.keys.view_of(), t)
+            let close = pose(p.keys.view_of(), t + stage.shutter_s)
+            stage.scene3d.moving_instance_trs(r.ids[p.mesh], open, close, mat)
+        }
+        stage.set_cinema_grade(bloodshot.gpu.CinemaGrade.studio_neutral())
+    }
+}
+
+priv fn build_scene(path: str, spp: u32, studio: bool) -> bloodshot.Scene<Rig> needs { std.sys.Fs } fails { bloodshot.Error } {
+    let data = try { std.sys.Fs.read(path)? } catch {
+        std.sys.IoError { .. } => fail bloodshot.err(bloodshot.ErrorKind.Io, "cannot read '$path'")
+    }
+    let def = try { std.json.decode_bytes<SceneDef>(data.view_of())? } catch {
+        std.json.Bad { at, .. } => fail bloodshot.err(bloodshot.ErrorKind.Io, "'$path': invalid scene JSON at byte $at")
+    }
+    let g = bloodshot.Geometry3D {}
+    let ids: Vec<bloodshot.MeshId> = []
+    for i in 0..def.meshes.len() { ids.push(g.add(build_mesh(def.meshes[i]))) }
+    let k = def.camera.radius.to_f32() / 3.6
+    let panel = g.add(bloodshot.Mesh3D.panel())
+    let sweep = g.add(bloodshot.Mesh3D.cyclorama_arclen(k * 20.0, k * 14.0, -k * 5.5, k * 2.6, k * 12.0))
+    let duration = bloodshot.ms((def.seconds * 1000.0).to_u64())
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Start")
+    seq.seek(duration)
+    let title = def.title.clone()
+    bloodshot.Scene<Rig> {
+        title, duration_ns: duration, geometry: move g
+        rig: Rig { def: move def, ids: move ids, panel, sweep, spp, studio }
+        spec: bloodshot.CanvasSpec { fps: bloodshot.Fps(30u32), ..bloodshot.CanvasSpec.hd1080p60() }
+        tl: seq.compile_timeline()?, audio: []
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        let path = params.text(bloodshot.TextParam {
+            name: "scene", domain: .Geo, initial: "models/gen/bloodshot/vase.json", min_bytes: 1, max_bytes: 4096
+            help: "Scene JSON written by an X_eTaL program (xtl/Bloodshot.xtl)"
+        })?
+        let spp = params.integer(bloodshot.IntParam {
+            name: "spp", domain: .Look, initial: 24, min: 1, max: 1024, help: "Path samples per pixel"
+        })?
+        let studio = params.integer(bloodshot.IntParam {
+            name: "studio", domain: .Look, initial: 1, min: 0, max: 1, help: "1 draws the studio sweep; 0 leaves it out (for --export-glb)"
+        })?
+        let .Some(opts) = params.finish()? else { return 0u8 }
+        bloodshot.run_scene_cli(build_scene(path, spp.to_u32(), studio == 1)?, opts)
+    } catch {
+        e => { std.sys.Stdio.eprintln("XScene: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        run(std.os.args())
+    }
+}

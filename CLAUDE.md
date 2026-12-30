@@ -490,6 +490,11 @@ This file gives Claude Code (and other agentrail-aware agents) the rules for thi
   Notes and timings: docs/bloodshot.md. bloodshot.html (gen-preview.py
   BLOODSHOT_FILMS) shows the films and scripts/bloodshot-bench.sh's
   docs/bloodshot-bench.md; build.sh copies work/bloodshot/ media into out/files/.
+- Bloodshot from X_eTaL: `models/bloodshot/<name>.xtl` (on `xtl/Bloodshot.xtl`,
+  `bs:`) writes `models/gen/bloodshot/<name>.json` (xetal-to-sculta.sh; commit it),
+  rendered by the generic films/xscene.blood (`--set scene=`); y up, metres.
+  `scripts/bloodshot-films.sh [xscene]` makes the media (kept unless FORCE=1);
+  gen-preview.py `XSCENES` lists the cards (the "From X_eTaL" tab).
 - Build: `scripts/build.sh`. Gate: `scripts/check.sh` (run before commits).
   Publish: `scripts/publish.py` (`--check` to preview). Preview: serve a
   site folder with `basic-http-server -a 0.0.0.0:8765 www` (or `out`, or

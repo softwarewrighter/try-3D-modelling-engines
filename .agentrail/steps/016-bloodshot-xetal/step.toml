@@ -1,6 +1,6 @@
 number = 16
 slug = "bloodshot-xetal"
-status = "pending"
+status = "in-progress"
 description = "The user, 2026-12-29: call Bloodshot from X_eTaL as we do Sculta, Bob and Ble..."
 role = "production"
 context_files = []
