@@ -890,12 +890,30 @@ BLOODSHOT_FILMS = [  # (film, video, stills, what it shows)
      "Native Blood: a snowy village at night, a sleigh crossing the sky, 2500 falling flakes; 10 s at 30 fps."),
     ("turntable", "turntable_snowman.mp4", "turntable_sheet.png",
      "One binary for any of our GLBs (Sculta's or Bob's): here Bob's holiday snowman, plus the village and gears."),
+    ("data_chart", "data_chart.mp4", "data_chart_sheet.png",
+     "Remotion's videos-from-data: a bar chart read from a JSON file (films/data/holiday_times.json, Bob's "
+     "times for the holiday set); --set data= renders any other chart with the same binary."),
+    ("title_card", "title_card.mp4", "title_card_sheet.png",
+     "Kinetic typography: a headline rising letter by letter, a credit line swept in, and a lower third "
+     "that slides in and out, over drifting snow."),
+    ("wrapped", "wrapped.mp4", "wrapped_sheet.png",
+     "A vertical (1080x1920) social clip: stat cards that pop in with rolling counters, then an end card."),
 ]
 BLOODSHOT_CMD = {
     "holiday_night": ("scripts/bloodshot-build.sh holiday_night\n"
                       "work/bloodshot/bin/holiday_night --lint\n"
                       "work/bloodshot/bin/holiday_night --size 960x540 --scale 1 \\\n"
                       "  -o work/bloodshot/holiday_night.mp4"),
+    "data_chart": ("scripts/bloodshot-build.sh data_chart\n"
+                   "work/bloodshot/bin/data_chart --lint\n"
+                   "work/bloodshot/bin/data_chart --set data=films/data/holiday_times.json \\\n"
+                   "  --size 960x540 --scale 1 --fps 30 --crf 28 -o work/bloodshot/data_chart.mp4"),
+    "title_card": ("scripts/bloodshot-build.sh title_card\n"
+                   "work/bloodshot/bin/title_card --lint\n"
+                   "work/bloodshot/bin/title_card --size 960x540 --scale 1 --crf 28 -o work/bloodshot/title_card.mp4"),
+    "wrapped": ("scripts/bloodshot-build.sh wrapped\n"
+                "work/bloodshot/bin/wrapped --lint\n"
+                "work/bloodshot/bin/wrapped --size 540x960 --scale 1 --crf 28 -o work/bloodshot/wrapped.mp4"),
     "turntable": ("scripts/bloodshot-build.sh turntable\n"
                   "work/bloodshot/bin/turntable --set glb=www/files/holiday_snowman.glb \\\n"
                   "  --size 960x540 --scale 1 -o work/bloodshot/snowman.mp4"),
@@ -1020,7 +1038,7 @@ def bench_card() -> str:
 
 
 BLOODSHOT_CSS = """<style>
-  .views video { display: block; width: 100%; background: #000; border-radius: 6px; }
+  .views video { display: block; width: 100%; max-height: 80vh; background: #000; border-radius: 6px; object-fit: contain; }
   table.bench { border-collapse: collapse; margin: 8px 0; font-size: 14px; }
   table.bench th, table.bench td { border: 1px solid var(--line); padding: 4px 10px; text-align: left; }
   .notes { color: var(--muted); font-size: 14px; }

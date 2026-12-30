@@ -1,0 +1,126 @@
+/// Wrapped. A vertical social clip (1080x1920), as Remotion does for year-in-review videos:
+/// a title, three stat cards that pop in with rolling counters, and an end card. Silent, 6 s.
+namespace bloodshot.wrapped
+
+priv const BG: ui.Color = ui.Color.srgb(16u8, 14u8, 30u8, 1.0)
+priv const CARD: ui.Color = ui.Color.srgb(32u8, 28u8, 58u8, 1.0)
+priv const EDGE: ui.Color = ui.Color.srgb(70u8, 62u8, 120u8, 1.0)
+priv const PAPER: ui.Color = ui.Color.srgb(246u8, 243u8, 255u8, 1.0)
+priv const MUTED: ui.Color = ui.Color.srgb(170u8, 164u8, 205u8, 1.0)
+priv const HOT: ui.Color = ui.Color.srgb(255u8, 196u8, 92u8, 1.0)
+
+// The canvas is 540 x 960 points (1080 x 1920 pixels at 2x).
+priv const W: f32 = 540.0
+priv const CARD_W: f32 = 440.0
+priv const CARD_H: f32 = 150.0
+
+priv struct Stat { value: str, label: str, at_ms: u64, accent: ui.Color }
+
+priv fn stats() -> [Stat; 3] {
+    [
+        Stat { value: "44", label: "models, three ways to make them", at_ms: 1100, accent: ui.Color.srgb(255u8, 120u8, 110u8, 1.0) }
+        Stat { value: "3", label: "engines: Sculta, Bob, Bloodshot", at_ms: 2000, accent: ui.Color.srgb(120u8, 210u8, 160u8, 1.0) }
+        Stat { value: "5", label: "Bloodshot films, all in Blood", at_ms: 2900, accent: ui.Color.srgb(120u8, 170u8, 255u8, 1.0) }
+    ]
+}
+
+pub struct Film {
+    priv title: bloodshot.TypeBox
+    priv big: bloodshot.TypeBox
+}
+
+/// Ease out with a small overshoot, for a pop.
+priv fn back_out(u: f32) -> f32 {
+    let c = ui.clamp01(u) - 1.0
+    1.0 + 2.70158 * c * c * c + 1.70158 * c * c
+}
+
+impl bloodshot.Painter for Film {
+    fn draw(r: Film, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root = v.style(ui.Style { bg: .Some(BG) })
+        v.stack("root", ui.Box { style: root, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            stage.set_cinema_grade(bloodshot.gpu.CinemaGrade.apple_dark())
+            stage.text(mut v, "title", bloodshot.TextRevealSpec {
+                text: "2026 in 3D", align_x: .Center(W * 0.5), align_y: .CapCenter(112.0), type_box: r.title, ink: PAPER
+                reveal: bloodshot.TextReveal.LetterRise { at_ns: bloodshot.ms(200), lag_ms: 55, sp: bloodshot.spring_smooth(), bg: BG }
+                t_ns: t
+            })
+            let all = stats()
+            for i in 0..3 {
+                let u = bloodshot.ramp(t, bloodshot.ms(all[i].at_ms), bloodshot.ms(520))
+                if u <= 0.0 { continue }
+                let k = back_out(u)
+                let x = (W - CARD_W) * 0.5
+                let y = 200.0 + 180.0 * i.to_f32()
+                stage.layer_begin(v, bloodshot.gpu.LayerTransform {
+                    sx: 0.6 + 0.4 * k, sy: 0.6 + 0.4 * k, anchor_x: W * 0.5, anchor_y: y + CARD_H * 0.5, opacity: ui.clamp01(u * 2.5)
+                })
+                let _ = bloodshot.draw_panel(mut v, "card$i", ui.Rect.new(x, y, CARD_W, CARD_H),
+                    bloodshot.PanelSpec { radius: 22.0, fill: CARD, border: EDGE, border_w: 1.0, shadow_alpha: 0.4 })
+                let _ = bloodshot.draw_panel(mut v, "dot$i", ui.Rect.new(x + CARD_W - 34.0, y + 24.0, 10.0, 10.0), bloodshot.PanelSpec { radius: 5.0, fill: all[i].accent })
+                stage.text(mut v, "num$i", bloodshot.TextRevealSpec {
+                    text: all[i].value.clone(), align_x: .Left(x + 24.0), align_y: .CapCenter(y + 72.0), type_box: r.big, ink: PAPER
+                    reveal: bloodshot.TextReveal.Odometer { at_ns: bloodshot.ms(all[i].at_ms + 120), dur_ns: bloodshot.ms(700), stagger_ms: 90 }
+                    t_ns: t
+                })
+                bloodshot.draw_text(mut v, mut stage, "label$i", all[i].label, bloodshot.TextSpec {
+                    x: x + 24.0, y: y + 112.0, size_pt: 17.0, face: ui.FACE_MEDIUM, ink: MUTED, loose: 1.0
+                })
+                stage.layer_end(v)
+            }
+            let end_in = bloodshot.ramp(t, bloodshot.ms(4200), bloodshot.ms(500))
+            if end_in > 0.0 {
+                stage.layer_begin(v, bloodshot.gpu.LayerTransform { ty: 14.0 * (1.0 - end_in), opacity: end_in })
+                let _ = bloodshot.draw_panel(mut v, "rule", ui.Rect.new(W * 0.5 - 40.0, 768.0, 80.0, 2.0), bloodshot.PanelSpec { fill: HOT })
+                let a = bloodshot.TypeStyle.new(20.0, ui.FACE_SEMIBOLD, PAPER)
+                let line1 = "try-3D-modelling-engines"
+                stage.type_line(mut v, "end1", line1, bloodshot.StyledTextSpec { x: W * 0.5 - a.width(line1) * 0.5, y: 792.0, style: a })
+                let b = bloodshot.TypeStyle.new(14.0, ui.FACE_REGULAR, MUTED)
+                let line2 = "softwarewrighter.github.io"
+                stage.type_line(mut v, "end2", line2, bloodshot.StyledTextSpec { x: W * 0.5 - b.width(line2) * 0.5, y: 826.0, style: b })
+                stage.layer_end(v)
+            }
+        }
+    }
+}
+
+priv fn build_scene() -> bloodshot.Scene<Film> needs { bloodshot.TextHost } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Title")
+    seq.seek(bloodshot.ms(1100))
+    let _ = seq.beat("Models")
+    seq.seek(bloodshot.ms(2000))
+    let _ = seq.beat("Engines")
+    seq.seek(bloodshot.ms(2900))
+    let _ = seq.beat("Films")
+    seq.seek(bloodshot.ms(4200))
+    let _ = seq.beat("End card")
+    seq.seek(bloodshot.ms(6000))
+    bloodshot.Scene<Film> {
+        title: "Wrapped", duration_ns: bloodshot.ms(6000), tl: seq.compile_timeline()?
+        spec: bloodshot.CanvasSpec { width_px: bloodshot.EvenPx(1080u32), height_px: bloodshot.EvenPx(1920u32), ..bloodshot.CanvasSpec.hd1080p60() }
+        audio: []
+        rig: Film { title: bloodshot.TypeBox.measure(46.0, ui.FACE_BOLD), big: bloodshot.TypeBox.measure(56.0, ui.FACE_BOLD) }
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        let .Some(opts) = params.finish()? else { return 0u8 }
+        bloodshot.run_scene_cli(build_scene()?, opts)
+    } catch {
+        e => { std.sys.Stdio.eprintln("Wrapped: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        run(std.os.args())
+    }
+}

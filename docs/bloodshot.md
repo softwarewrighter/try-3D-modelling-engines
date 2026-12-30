@@ -53,6 +53,34 @@ work/bloodshot/bin/holiday_night --size 960x540 --scale 1 --set spp=16 \
 work/bloodshot/bin/holiday_night --size 960x540 --scale 1 -o work/bloodshot/holiday_night.mp4
 ```
 
+## Remotion-style films (2D motion graphics)
+
+Remotion makes videos from React code; Bloodshot does the same from Blood, with
+the same frame-is-a-function-of-time model, plus a CPU verifier (`--lint`)
+that catches pops, jitter, low-contrast text and strobing before a render.
+
+- `films/data_chart.blood`: videos from data. Reads a chart JSON
+  (`--set data=films/data/holiday_times.json`: Bob's times for the holiday set,
+  from docs/holiday.md) and animates title, bars (staggered, ease-out) and
+  counting values. Any other JSON of the same shape renders with the same binary.
+- `films/title_card.blood`: kinetic type. LetterRise headline, InkSweep credit
+  line, a lower third that slides in and out (a deliberate edge bleed), drifting
+  2D snow.
+- `films/wrapped.blood`: a vertical 1080x1920 social clip: stat cards that pop
+  (scale with overshoot) with Odometer counters, then an end card.
+
+All three are `--lint` CLEAN. What the verifier taught: fade with a layer's
+opacity, not by mixing ink into the ground (that reads as low contrast); moving
+text needs `loose: 1.0` under the shutter; a wrapping particle is a one-frame
+jump (strobe), so keep particles inside the frame; an intentional slide from
+off-screen goes between `bleed_begin`/`bleed_end`; title_card's LetterRise
+must render at 60 fps (at 30 its hand-over is a pop). 2D renders at about
+80-110 fps at 960x540; the videos are 0.1-0.3 MB at CRF 28.
+
+`scripts/bloodshot-films.sh` renders every film's web video, stills, poster
+and contact sheet into work/bloodshot/ (kept unless FORCE=1); build.sh copies
+them to out/files/bloodshot_* for bloodshot.html.
+
 ## Timings (2026-12-29, Apple M1 Ultra, 20 cores, 64 GB, bloodshot c5612c0)
 
 | job | size | frames | wall | per frame |

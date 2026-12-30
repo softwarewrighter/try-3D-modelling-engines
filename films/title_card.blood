@@ -1,0 +1,131 @@
+/// Title Card. Kinetic type and a lower third, as Remotion does for intros: a headline rises
+/// letter by letter over drifting snow, a credit line sweeps in, then a lower third slides in
+/// and out. Silent, 5.5 s.
+namespace bloodshot.title_card
+
+priv const BG: ui.Color = ui.Color.srgb(12u8, 20u8, 40u8, 1.0)
+priv const PAPER: ui.Color = ui.Color.srgb(244u8, 241u8, 232u8, 1.0)
+priv const MUTED: ui.Color = ui.Color.srgb(160u8, 176u8, 204u8, 1.0)
+priv const HOT: ui.Color = ui.Color.srgb(255u8, 206u8, 110u8, 1.0)
+priv const RED: ui.Color = ui.Color.srgb(214u8, 58u8, 52u8, 1.0)
+priv const CARD: ui.Color = ui.Color.srgb(22u8, 32u8, 58u8, 1.0)
+priv const FLAKE: ui.Color = ui.Color.srgb(196u8, 210u8, 236u8, 1.0)
+
+priv const HEADLINE: str = "HAPPY HOLIDAYS"
+priv const CREDIT: str = "from try-3D-modelling-engines"
+priv const LT_IN_MS: u64 = 2600
+priv const LT_OUT_MS: u64 = 4600
+priv const LT_W: f32 = 380.0
+
+pub struct Film {
+    priv head: bloodshot.TypeBox
+    priv credit: bloodshot.TypeBox
+}
+
+priv fn hash01(i: u64, salt: u64) -> f32 {
+    let x = (i * 2654435761 + salt * 40503 + 12345) % 4294967296
+    let y = ((x ^ (x / 32768)) * 2246822519) % 4294967296
+    (y % 1000003).to_f32() / 1000003.0
+}
+
+priv fn out3(u: f32) -> f32 {
+    let c = 1.0 - ui.clamp01(u)
+    1.0 - c * c * c
+}
+
+priv fn in3(u: f32) -> f32 {
+    let c = ui.clamp01(u)
+    c * c * c
+}
+
+/// Soft flakes drifting down and a little sideways. None wraps (a wrap is a one-frame jump):
+/// each starts high enough to stay inside the frame for the whole film.
+priv fn snow(mut v: ui.View<bloodshot.PreviewMsg>, t: f32) {
+    for i in 0..110 {
+        let r = 1.0 + 2.2 * hash01(i, 3)
+        let speed = 12.0 + 24.0 * hash01(i, 4)
+        let y = 6.0 + (530.0 - 6.0 - 6.0 * speed) * hash01(i, 1) + speed * t
+        let x = 10.0 + 940.0 * hash01(i, 2) + 4.0 * std.f32.sin(t * 0.6 + 6.28 * hash01(i, 5))
+        let a = 0.25 + 0.55 * hash01(i, 6)
+        let ink = ui.Color { a, ..FLAKE }
+        let _ = bloodshot.draw_panel(mut v, "flake$i", ui.Rect.new(x - r, y - r, 2.0 * r, 2.0 * r), bloodshot.PanelSpec { radius: r, fill: ink })
+    }
+}
+
+impl bloodshot.Painter for Film {
+    fn draw(r: Film, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root = v.style(ui.Style { bg: .Some(BG) })
+        v.stack("root", ui.Box { style: root, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            stage.set_cinema_grade(bloodshot.gpu.CinemaGrade.apple_dark())
+            snow(mut v, bloodshot.secs(t))
+            stage.text(mut v, "headline", bloodshot.TextRevealSpec {
+                text: HEADLINE, align_x: .Center(480.0), align_y: .CapCenter(214.0), type_box: r.head, ink: PAPER
+                reveal: bloodshot.TextReveal.LetterRise { at_ns: bloodshot.ms(300), lag_ms: 45, sp: bloodshot.spring_smooth(), bg: BG }
+                t_ns: t
+            })
+            stage.text(mut v, "credit", bloodshot.TextRevealSpec {
+                text: CREDIT, align_x: .Center(480.0), align_y: .CapCenter(282.0), type_box: r.credit, ink: MUTED
+                reveal: bloodshot.TextReveal.InkSweep { at_ns: bloodshot.ms(1400), dur_ns: bloodshot.ms(800), hot: HOT }
+                t_ns: t
+            })
+            // The lower third: in with a soft landing, out with an accelerating exit.
+            let enter = out3(bloodshot.ramp(t, bloodshot.ms(LT_IN_MS), bloodshot.ms(650)))
+            let leave = in3(bloodshot.ramp(t, bloodshot.ms(LT_OUT_MS), bloodshot.ms(500)))
+            let show = enter * (1.0 - leave)
+            if show > 0.0 {
+                let dx = -(LT_W + 60.0) * (1.0 - enter) - (LT_W + 60.0) * leave
+                stage.bleed_begin(v)
+                stage.layer_begin(v, bloodshot.gpu.LayerTransform { tx: dx, opacity: show })
+                let _ = bloodshot.draw_panel(mut v, "lt_card", ui.Rect.new(40.0, 418.0, LT_W, 72.0),
+                    bloodshot.PanelSpec { radius: 6.0, fill: CARD, shadow_alpha: 0.35 })
+                let _ = bloodshot.draw_panel(mut v, "lt_bar", ui.Rect.new(40.0, 418.0, 5.0, 72.0), bloodshot.PanelSpec { fill: RED })
+                bloodshot.draw_text(mut v, mut stage, "lt_name", "Holiday Night", bloodshot.TextSpec {
+                    x: 60.0, y: 430.0, size_pt: 22.0, face: ui.FACE_SEMIBOLD, ink: PAPER, loose: 1.0
+                })
+                bloodshot.draw_text(mut v, mut stage, "lt_role", "a Bloodshot film, path traced in Blood", bloodshot.TextSpec {
+                    x: 60.0, y: 461.0, size_pt: 14.0, ink: MUTED, loose: 1.0
+                })
+                stage.layer_end(v)
+                stage.bleed_end(v)
+            }
+        }
+    }
+}
+
+priv fn build_scene() -> bloodshot.Scene<Film> needs { bloodshot.TextHost } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Headline")
+    seq.seek(bloodshot.ms(1400))
+    let _ = seq.beat("Credit")
+    seq.seek(bloodshot.ms(LT_IN_MS))
+    let _ = seq.beat("Lower third in")
+    seq.seek(bloodshot.ms(LT_OUT_MS))
+    let _ = seq.beat("Lower third out")
+    seq.seek(bloodshot.ms(5500))
+    bloodshot.Scene<Film> {
+        title: "Title Card", duration_ns: bloodshot.ms(5500), tl: seq.compile_timeline()?
+        spec: bloodshot.CanvasSpec.hd1080p60(), audio: []
+        rig: Film { head: bloodshot.TypeBox.measure(64.0, ui.FACE_SEMIBOLD), credit: bloodshot.TypeBox.measure(20.0, ui.FACE_REGULAR) }
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        let .Some(opts) = params.finish()? else { return 0u8 }
+        bloodshot.run_scene_cli(build_scene()?, opts)
+    } catch {
+        e => { std.sys.Stdio.eprintln("Title Card: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        run(std.os.args())
+    }
+}

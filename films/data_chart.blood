@@ -1,0 +1,150 @@
+/// Data Chart. A video made from a data file, as Remotion does: a titled bar chart whose bars
+/// grow in turn and whose values count up. Silent, 6 s. --set data=films/data/<file>.json.
+namespace bloodshot.data_chart
+
+@derive(std.Json)
+priv struct Bar { label: str, value: f64, rgb: Vec<u64> }
+
+@derive(std.Json)
+priv struct Chart { title: str, subtitle: str = "", unit: str = "", bars: Vec<Bar> }
+
+priv const INK: ui.Color = ui.Color.srgb(14u8, 17u8, 26u8, 1.0)
+priv const PAPER: ui.Color = ui.Color.srgb(238u8, 240u8, 246u8, 1.0)
+priv const MUTED: ui.Color = ui.Color.srgb(140u8, 148u8, 168u8, 1.0)
+priv const RULE: ui.Color = ui.Color.srgb(44u8, 50u8, 66u8, 1.0)
+priv const HOT: ui.Color = ui.Color.srgb(255u8, 214u8, 120u8, 1.0)
+
+priv const LEFT: f32 = 48.0
+priv const BAR_X: f32 = 220.0
+priv const BAR_W: f32 = 640.0
+priv const TOP: f32 = 132.0
+priv const BOTTOM: f32 = 500.0
+priv const GROW_MS: u64 = 900
+priv const START_MS: u64 = 900
+priv const STAGGER_MS: u64 = 160
+
+pub struct Film {
+    priv chart: Chart
+    priv max: f32
+    priv title_box: bloodshot.TypeBox
+}
+
+priv fn colour(rgb: [u64]) -> ui.Color {
+    if rgb.len < 3 { return PAPER }
+    ui.Color.srgb(rgb[0].to_u8(), rgb[1].to_u8(), rgb[2].to_u8(), 1.0)
+}
+
+/// Ease out cubic: fast start, gentle landing.
+priv fn out3(u: f32) -> f32 {
+    let c = 1.0 - ui.clamp01(u)
+    1.0 - c * c * c
+}
+
+/// Snap to the 2x backing pixel grid, so moving type does not shimmer.
+priv fn snap(x: f32) -> f32 { std.f32.floor(x * 2.0 + 0.5) / 2.0 }
+
+/// A value with one decimal ("13.9").
+priv fn tenths(v: f32) -> str {
+    let n = (v * 10.0 + 0.5).to_u64()
+    "${n / 10}.${n % 10}"
+}
+
+impl bloodshot.Painter for Film {
+    fn draw(r: Film, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root = v.style(ui.Style { bg: .Some(INK) })
+        v.stack("root", ui.Box { style: root, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            stage.set_cinema_grade(bloodshot.gpu.CinemaGrade.apple_dark())
+            stage.text(mut v, "title", bloodshot.TextRevealSpec {
+                text: r.chart.title.clone(), align_x: .Left(LEFT), align_y: .Top(36.0), type_box: r.title_box, ink: PAPER
+                reveal: bloodshot.TextReveal.InkSweep { at_ns: bloodshot.ms(150), dur_ns: bloodshot.ms(700), hot: HOT }
+                t_ns: t
+            })
+            let sub_in = bloodshot.ramp(t, bloodshot.ms(500), bloodshot.ms(400))
+            if sub_in > 0.0 {
+                stage.layer_begin(v, bloodshot.gpu.LayerTransform { ty: snap(6.0 * (1.0 - sub_in)), opacity: sub_in })
+                bloodshot.draw_text(mut v, mut stage, "subtitle", r.chart.subtitle, bloodshot.TextSpec {
+                    x: LEFT, y: 82.0, size_pt: 14.0, ink: MUTED
+                })
+                stage.layer_end(v)
+            }
+            let n = r.chart.bars.len()
+            let row = (BOTTOM - TOP) / std.num.max<f32>(n.to_f32(), 1.0)
+            let h = std.num.min<f32>(row * 0.66, 30.0)
+            let axis = ui.Rect.new(BAR_X - 1.0, TOP - 6.0, 1.0, BOTTOM - TOP + 6.0)
+            let _ = bloodshot.draw_panel(mut v, "axis", axis, bloodshot.PanelSpec { fill: RULE })
+            for i in 0..n {
+                let b = r.chart.bars[i]
+                let start = bloodshot.ms(START_MS + STAGGER_MS * i)
+                let u = out3(bloodshot.ramp(t, start, bloodshot.ms(GROW_MS)))
+                let shown = bloodshot.ramp(t, start, bloodshot.ms(200))
+                if shown <= 0.0 { continue }
+                let y = TOP + row * i.to_f32() + (row - h) * 0.5
+                let value = b.value.to_f32()
+                let w = std.num.max<f32>(BAR_W * value / r.max * u, 0.0)
+                let ink = colour(b.rgb.view_of())
+                stage.layer_begin(v, bloodshot.gpu.LayerTransform { opacity: shown })
+                bloodshot.draw_text(mut v, mut stage, "label$i", b.label, bloodshot.TextSpec {
+                    x: LEFT, y: snap(y + h * 0.5 - 9.0), size_pt: 15.0, face: ui.FACE_MEDIUM, ink: PAPER
+                })
+                if w > 0.5 {
+                    let bar = ui.Rect.new(BAR_X, y, w, h)
+                    let _ = bloodshot.draw_panel(mut v, "bar$i", bar, bloodshot.PanelSpec { radius: 4.0, fill: ink })
+                }
+                bloodshot.draw_text(mut v, mut stage, "value$i", "${tenths(value * u)} ${r.chart.unit}", bloodshot.TextSpec {
+                    x: BAR_X + w + 10.0, y: snap(y + h * 0.5 - 9.0), size_pt: 15.0, face: ui.FACE_TABULAR_MONO, ink: PAPER, loose: 1.0
+                })
+                stage.layer_end(v)
+            }
+        }
+    }
+}
+
+priv fn build_scene(path: str) -> bloodshot.Scene<Film> needs { std.sys.Fs, bloodshot.TextHost } fails { bloodshot.Error } {
+    let data = try { std.sys.Fs.read(path)? } catch {
+        std.sys.IoError { .. } => fail bloodshot.err(bloodshot.ErrorKind.Io, "cannot read '$path'")
+    }
+    let chart = try { std.json.decode_bytes<Chart>(data.view_of())? } catch {
+        std.json.Bad { at, .. } => fail bloodshot.err(bloodshot.ErrorKind.Io, "'$path': invalid chart JSON at byte $at")
+    }
+    let max: f32 = 0.0
+    for i in 0..chart.bars.len() { max = std.num.max<f32>(max, chart.bars[i].value.to_f32()) }
+    let n = chart.bars.len()
+    let done = START_MS + STAGGER_MS * n + GROW_MS
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Title")
+    seq.seek(bloodshot.ms(START_MS))
+    let _ = seq.beat("Bars")
+    seq.seek(bloodshot.ms(done))
+    let _ = seq.beat("Hold")
+    seq.seek(bloodshot.ms(6000))
+    bloodshot.Scene<Film> {
+        title: "Data Chart", duration_ns: bloodshot.ms(6000), tl: seq.compile_timeline()?
+        spec: bloodshot.CanvasSpec { shutter_samples: bloodshot.SubSamples(1u8), ..bloodshot.CanvasSpec.hd1080p60() }, audio: []
+        rig: Film { chart: move chart, max: std.num.max<f32>(max, 0.001), title_box: bloodshot.TypeBox.measure(28.0, ui.FACE_SEMIBOLD) }
+    }
+}
+
+pub fn run(args: Vec<str>) -> u8 needs {
+    std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio, std.sys.Clock,
+    ui.WindowHost, bloodshot.Host, bloodshot.TextHost
+} {
+    let params = try { bloodshot.FilmParams.parse(args)? } catch { u => return cli.report(u) }
+    try {
+        params.apply_cli_overrides()?
+        let path = params.text(bloodshot.TextParam {
+            name: "data", domain: .Geo, initial: "films/data/holiday_times.json", min_bytes: 1, max_bytes: 4096
+            help: "Chart JSON: {title, subtitle, unit, bars: [{label, value, rgb: [r, g, b]}]}"
+        })?
+        let .Some(opts) = params.finish()? else { return 0u8 }
+        bloodshot.run_scene_cli(build_scene(path)?, opts)
+    } catch {
+        e => { std.sys.Stdio.eprintln("Data Chart: ${e.detail}"); 1u8 }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        run(std.os.args())
+    }
+}

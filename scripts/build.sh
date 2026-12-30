@@ -64,7 +64,12 @@ if [[ -d work/holiday ]]; then
 fi
 # Bloodshot films' videos and contact sheets (docs/bloodshot.md), for
 # bloodshot.html; absent ones show the page's fallback line.
-for pair in holiday_night.mp4:holiday_night.mp4 snowman.mp4:turntable_snowman.mp4 \
+# (the *_web.mp4 copies are re-encoded small for git: CRF 28, 30 fps.)
+for pair in holiday_night_web.mp4:holiday_night.mp4 snowman_web.mp4:turntable_snowman.mp4 \
+            data_chart.mp4:data_chart.mp4 title_card.mp4:title_card.mp4 wrapped.mp4:wrapped.mp4 \
+            stills/data_chart_video.png:data_chart_sheet.png stills/title_card_video.png:title_card_sheet.png \
+            stills/wrapped_video.png:wrapped_sheet.png stills/chart/f330.png:data_chart_poster.png \
+            stills/title/f250.png:title_card_poster.png stills/wrapped/f330.png:wrapped_poster.png \
             stills/night_video.png:holiday_night_sheet.png stills/sheet2.png:turntable_sheet.png \
             stills/night/f150.png:holiday_night_poster.png stills/snowman/f0.png:turntable_poster.png; do
   src="work/bloodshot/${pair%%:*}"
